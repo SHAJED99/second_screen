@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | FE-03 | done | connection status; paired-but-unreachable reads distinctly from disconnected |
 | 2026-09-22 | FE-02 | done | device card + list + empty state, wired into the shell |
 | 2026-09-22 | ADB-BIN | done | platform-tools 36.0.0 pinned + fetched + verified; NOTICE ships with the package |
 | 2026-09-22 | BE-09 | done | connection state machine from the q14 event table; R-07 state distinct from revoked; N5 tags |

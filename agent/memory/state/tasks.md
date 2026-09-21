@@ -44,7 +44,7 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 EPIC-04  Windows UI shell                               ready
 ├── FE-01  App shell + theme                            done  fa08e72
 ├── FE-02  Device card / list                           done
-├── FE-03  Connection status, incl. unreachable         ready
+├── FE-03  Connection status, incl. unreachable         done
 ├── FE-04  Mode availability + reason                   ready
 ├── FE-05  Resolution dropdown                          ready
 ├── FE-06  Settings shell                               ready
@@ -89,7 +89,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~BE-12~~ **done** `dbeb8ff` | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
 | ~~FE-01~~ **done** `fa08e72` | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
 | ~~FE-02~~ **done** | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | — |
-| FE-03 | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | — |
+| ~~FE-03~~ **done** | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | — |
 | FE-04 | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | — |
 | FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | — |
 | FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | — |
