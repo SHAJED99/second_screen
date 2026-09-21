@@ -9,6 +9,9 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | SH-01 | done | five connection axis types, ADR §5 verbatim; a-e = c4ba1f7 4c1aba3 79917b7 10bdd06 c9f8b98 |
+| 2026-09-22 | OPS-04 | done | verify.ps1 + verify-full.ps1 — 167e713 |
+| 2026-09-22 | OPS-03 | done | native DLL boundary, Dart FFI probe — aa5a005 |
 | 2026-09-22 | MODE | done | guided -> **auto**; applies from SH-01 onward |
 | 2026-09-21 | OPS-01 | done | 2 free OpenCode models added at tier local |
 | 2026-09-21 | OPS-02 | done | Flutter workspace, windows+android, FVM 3.44.8 — b24990c |

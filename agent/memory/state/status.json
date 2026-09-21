@@ -7,30 +7,19 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 1,
+    "done": 8,
     "total": 32,
-    "percent": 3
+    "percent": 25
   },
   "current": null,
   "next": [
-    "OPS-03",
-    "OPS-04",
-    "SH-01a",
-    "SH-01b",
-    "SH-01c",
-    "SH-01d",
-    "SH-01e",
+    "SH-02",
     "SH-03",
+    "BE-07",
+    "BE-10",
     "FE-01"
   ],
   "todo": [
-    "OPS-03",
-    "OPS-04",
-    "SH-01a",
-    "SH-01b",
-    "SH-01c",
-    "SH-01d",
-    "SH-01e",
     "SH-02",
     "SH-03",
     "SH-04",
@@ -126,7 +115,7 @@
     }
   ],
   "updated": {
-    "at": "2026-09-21",
-    "commit": "b24990cb15709284c6aff73d3269b88868032f7c"
+    "at": "2026-09-22",
+    "commit": "c9f8b98"
   }
 }
