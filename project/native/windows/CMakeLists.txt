@@ -1,0 +1,32 @@
+# TabBridge native boundary — Windows.
+# OPS-03: one no-op symbol, built as a shared library so Dart FFI can load it.
+
+cmake_minimum_required(VERSION 3.14)
+
+set(TABBRIDGE_NATIVE_TARGET "tabbridge_native")
+
+add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
+  "src/tabbridge_native.cpp"
+  "include/tabbridge/tabbridge_native.h"
+)
+
+target_include_directories(${TABBRIDGE_NATIVE_TARGET}
+  PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+
+# Exports the symbol when building this library; importers see dllimport.
+target_compile_definitions(${TABBRIDGE_NATIVE_TARGET}
+  PRIVATE TABBRIDGE_NATIVE_BUILDING)
+
+target_compile_features(${TABBRIDGE_NATIVE_TARGET} PUBLIC cxx_std_17)
+
+if(MSVC)
+  # Matches the runner's settings: warnings are errors.
+  target_compile_options(${TABBRIDGE_NATIVE_TARGET} PRIVATE /W4 /WX /EHsc)
+  target_compile_definitions(${TABBRIDGE_NATIVE_TARGET} PRIVATE "_HAS_EXCEPTIONS=0")
+  target_compile_definitions(${TABBRIDGE_NATIVE_TARGET} PRIVATE "$<$<CONFIG:Debug>:_DEBUG>")
+endif()
+
+# Emit the DLL beside the runner executable so the app resolves it at runtime
+# and the Dart test can find it at a predictable path.
+set_target_properties(${TABBRIDGE_NATIVE_TARGET} PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/runner/$<CONFIG>")

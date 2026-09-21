@@ -52,6 +52,12 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
+# TabBridge native boundary (OPS-03). Lives outside the Flutter package
+# because it is a peer stack, per project/docs/architecture.md.
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../native/windows"
+                 "${CMAKE_BINARY_DIR}/tabbridge_native")
+target_link_libraries(${BINARY_NAME} PRIVATE tabbridge_native)
+
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
