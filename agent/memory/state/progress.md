@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | SH-04 | done | channel schema, header+Dart pinned by a parsing test; EPIC-01 closed — f2acf59 |
 | 2026-09-22 | SH-03 | done | DeviceIdentity + DisplayMetrics, map round-trip, typed boundary errors — 53ea275 |
 | 2026-09-22 | SH-02 | done | UnavailabilityReason, five values; the three D-05 cases pinned distinct — 408e21a |
 | 2026-09-22 | SH-01 | done | five connection axis types, ADR §5 verbatim; a-e = c4ba1f7 4c1aba3 79917b7 10bdd06 c9f8b98 |

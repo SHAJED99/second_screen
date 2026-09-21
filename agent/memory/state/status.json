@@ -7,22 +7,21 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 10,
+    "done": 11,
     "total": 32,
-    "percent": 31
+    "percent": 34
   },
   "current": null,
   "next": [
-    "SH-04",
+    "FE-01",
     "BE-01",
     "BE-07",
     "BE-08",
     "BE-10",
     "BE-12",
-    "FE-01"
+    "INT-02"
   ],
   "todo": [
-    "SH-04",
     "BE-01",
     "BE-02",
     "BE-03",
@@ -116,6 +115,6 @@
   ],
   "updated": {
     "at": "2026-09-22",
-    "commit": "53ea275"
+    "commit": "f2acf59"
   }
 }
