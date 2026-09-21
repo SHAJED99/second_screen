@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | BE-09 | done | connection state machine from the q14 event table; R-07 state distinct from revoked; N5 tags |
 | 2026-09-22 | FE-01 | done | app shell, seeded theme, rail navigation; colour/TextStyle guard over all of lib — fa08e72 |
 | 2026-09-22 | BE-08 | done | ADR §5 derivation, 288 combos vs an independent reimplementation; no persisted field |
 | 2026-09-22 | BE-07 | done | D-05 path selection, native+pure; all 72 combos tested; header indices pinned |
