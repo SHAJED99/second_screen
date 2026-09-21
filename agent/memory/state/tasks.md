@@ -22,13 +22,13 @@ EPIC-01  Shared contracts                               running
 │   ├── SH-01d  DeviceCapabilities                      done  10bdd06
 │   └── SH-01e  HostCapabilities                        done  c9f8b98
 ├── SH-02  UnavailabilityReason enum                    done  408e21a
-├── SH-03  DeviceIdentity + DisplayMetrics              ready
-└── SH-04  Native↔Dart channel schema                   blocked: SH-03
+├── SH-03  DeviceIdentity + DisplayMetrics              done  53ea275
+└── SH-04  Native↔Dart channel schema                   ready
 
-EPIC-02  Device layer (ADB)                             blocked: SH-03
-├── BE-01  listDevices()                                blocked: SH-03
+EPIC-02  Device layer (ADB)                             ready
+├── BE-01  listDevices()                                ready
 ├── BE-02  readAuthorisation()                          blocked: BE-01
-├── BE-03  readDisplayMetrics()                         blocked: SH-03, BE-01
+├── BE-03  readDisplayMetrics()                         blocked: BE-01
 └── BE-11  APK install / verify / remove                blocked: BE-01
 
 EPIC-03  Capability + connection                        blocked: EPIC-01
@@ -39,11 +39,11 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-08  deriveModeAvailability()     pure            ready
 ├── BE-09  ConnectionStateMachine                       blocked: BE-08
 ├── BE-10  ReachabilityWatcher                          ready
-└── BE-12  resolutionOptions()          pure            blocked: SH-03
+└── BE-12  resolutionOptions()          pure            ready
 
 EPIC-04  Windows UI shell                               blocked: SH-04
 ├── FE-01  App shell + theme                            ready
-├── FE-02  Device card / list                           blocked: SH-03, SH-04
+├── FE-02  Device card / list                           blocked: SH-04
 ├── FE-03  Connection status, incl. unreachable         blocked: SH-04
 ├── FE-04  Mode availability + reason                   blocked: SH-04
 ├── FE-05  Resolution dropdown                          blocked: BE-12, SH-04
@@ -73,11 +73,11 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~SH-01d~~ **done** `10bdd06` | — | `DeviceCapabilities {uhid, aoa, renderer}` with their enums | yes | `…/device_capabilities.dart` | `uhid` has DENIED_POLICY; `aoa` has NO_HOST_DRIVER | ADR §5, R-01/02 | OPS-02 |
 | ~~SH-01e~~ **done** `c9f8b98` | — | `HostCapabilities {displayDriver, inputCapture}` | yes | `…/host_capabilities.dart` | both fields present | ADR §5 | OPS-02 |
 | ~~SH-02~~ **done** `408e21a` | — | `UnavailabilityReason` enum distinguishing uhidDeniedByPolicy, noHostUsbDriver, notConnected, noRenderer, noDisplayDriver | yes | `…/unavailability_reason.dart` | the three D-05 cases are distinct values | R-06, ADR D-05 | — |
-| SH-03 | — | `DeviceIdentity {serial, manufacturer, model, release, sdk, buildId, abi}`, `DisplayMetrics {w, h, density}` | yes | `…/domain/device/` | round-trips to/from map | R-01, R-15 | OPS-02 |
-| SH-04 | the above types | channel method + event schema, versioned | no | `…/platform/contract.dart` + native header | schema doc and Dart side agree; unknown method → typed error | ADR D-08, R-17 | SH-03 |
-| BE-01 | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | SH-03 |
+| ~~SH-03~~ **done** `53ea275` | — | `DeviceIdentity {serial, manufacturer, model, release, sdk, buildId, abi}`, `DisplayMetrics {w, h, density}` | yes | `…/domain/device/` | round-trips to/from map | R-01, R-15 | OPS-02 |
+| SH-04 | the above types | channel method + event schema, versioned | no | `…/platform/contract.dart` + native header | schema doc and Dart side agree; unknown method → typed error | ADR D-08, R-17 | — |
+| BE-01 | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | — |
 | BE-02 | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | BE-01 |
-| BE-03 | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | SH-03, BE-01 |
+| BE-03 | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | BE-01 |
 | BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | BE-01 |
 | BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | BE-01 |
 | BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | BE-01 |
@@ -86,9 +86,9 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | BE-09 | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | BE-08 |
 | BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |
 | BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | BE-01 |
-| BE-12 | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | SH-03 |
+| BE-12 | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
 | FE-01 | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
-| FE-02 | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | SH-03, SH-04 |
+| FE-02 | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | SH-04 |
 | FE-03 | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | SH-04 |
 | FE-04 | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | SH-04 |
 | FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | BE-12, SH-04 |
