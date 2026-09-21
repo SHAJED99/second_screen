@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | SH-02 | done | UnavailabilityReason, five values; the three D-05 cases pinned distinct — 408e21a |
 | 2026-09-22 | SH-01 | done | five connection axis types, ADR §5 verbatim; a-e = c4ba1f7 4c1aba3 79917b7 10bdd06 c9f8b98 |
 | 2026-09-22 | OPS-04 | done | verify.ps1 + verify-full.ps1 — 167e713 |
 | 2026-09-22 | OPS-03 | done | native DLL boundary, Dart FFI probe — aa5a005 |
