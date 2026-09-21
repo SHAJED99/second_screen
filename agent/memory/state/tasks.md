@@ -51,7 +51,7 @@ EPIC-04  Windows UI shell                               ready
 └── FE-07  System tray                                  blocked: FE-01
 
 INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02, EPIC-03, EPIC-04
-INT-02  Guard test: no platform logic in Dart           ready
+INT-02  Guard test: no platform logic in Dart           done  2d158f6
 ```
 
 done · running · ready · blocked
@@ -95,7 +95,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | FE-01 |
 | FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | FE-01 |
 | INT-01 | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
-| INT-02 | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
+| ~~INT-02~~ **done** `2d158f6` | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
 
 ## Explicitly NOT decomposed — gated
 

@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | INT-02 | done | R-17/D-08 guard reads lib/, fails on FFI outside lib/platform — 2d158f6 |
 | 2026-09-22 | BE-12 | done | native aspect-locked resolution options; native geometry passed through verbatim — dbeb8ff |
 | 2026-09-22 | SH-04 | done | channel schema, header+Dart pinned by a parsing test; EPIC-01 closed — f2acf59 |
 | 2026-09-22 | SH-03 | done | DeviceIdentity + DisplayMetrics, map round-trip, typed boundary errors — 53ea275 |
@@ -43,6 +44,9 @@ at the bottom.
 | display layer build | **D-09** frame path (VDD/DDA vs own IddCx/swapchain) |
 | elevated-window input | **D-10** user process vs SYSTEM service |
 | gated implementation (Mode 1 frames, Mode 2 capture, transport, codec) | D-09, D-10, Q-03, Q-05 - see tasks.md |
+| EPIC-04 UI shell (FE-01..FE-07) | **UI-STACK** - adopt the getx_mvc template or not; AGENT.md and tasks.md disagree |
+| EPIC-02 device layer (BE-01/02/03/11) | **ADB-INT** - how native reaches adb; no document says |
+| BE-07, BE-08 | **REASONS** - UnavailabilityReason cannot express three reachable states |
 
 ## Loop counter
 
