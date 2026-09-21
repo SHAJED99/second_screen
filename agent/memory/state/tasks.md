@@ -25,16 +25,16 @@ EPIC-01  Shared contracts                               done
 ├── SH-03  DeviceIdentity + DisplayMetrics              done  53ea275
 └── SH-04  Native↔Dart channel schema                   done  f2acf59
 
-EPIC-02  Device layer (ADB)                             ready
-├── BE-01  listDevices()                                ready
-├── BE-02  readAuthorisation()                          blocked: BE-01
-├── BE-03  readDisplayMetrics()                         blocked: BE-01
-└── BE-11  APK install / verify / remove                blocked: BE-01
+EPIC-02  Device layer (ADB)                             running
+├── BE-01  listDevices()                                done
+├── BE-02  readAuthorisation()                          ready
+├── BE-03  readDisplayMetrics()                         ready
+└── BE-11  APK install / verify / remove                ready
 
 EPIC-03  Capability + connection                        blocked: EPIC-01
-├── BE-04  probeUhid()                                  blocked: BE-01
-├── BE-05  probeAoa()                                   blocked: BE-01
-├── BE-06  CapabilityCache                              blocked: BE-01
+├── BE-04  probeUhid()                                  ready
+├── BE-05  probeAoa()                                   ready
+├── BE-06  CapabilityCache                              ready
 ├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            done
 ├── BE-09  ConnectionStateMachine                       done
@@ -50,7 +50,7 @@ EPIC-04  Windows UI shell                               done
 ├── FE-06  Settings shell                               done
 └── FE-07  System tray                                  done
 
-INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02, EPIC-03, EPIC-04
+INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02  (INT-01a JSON boundary done 643a31a)
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
 ```
 
@@ -75,17 +75,17 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~SH-02~~ **done** `408e21a` | — | `UnavailabilityReason` enum distinguishing uhidDeniedByPolicy, noHostUsbDriver, notConnected, noRenderer, noDisplayDriver, aoaUnsupported, usbRequired, capabilitiesUnknown | yes | `…/unavailability_reason.dart` | the three D-05 cases are distinct values; every state BE-07/BE-08 can reach has a reason | R-06, ADR D-05 | — |
 | ~~SH-03~~ **done** `53ea275` | — | `DeviceIdentity {serial, manufacturer, model, release, sdk, buildId, abi}`, `DisplayMetrics {w, h, density}` | yes | `…/domain/device/` | round-trips to/from map | R-01, R-15 | OPS-02 |
 | ~~SH-04~~ **done** `f2acf59` | the above types | channel method + event schema, versioned | no | `…/platform/contract.dart` + native header | schema doc and Dart side agree; unknown method → typed error | ADR D-08, R-17 | — |
-| BE-01 | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | — |
-| BE-02 | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | BE-01 |
-| BE-03 | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | BE-01 |
-| BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | BE-01 |
-| BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | BE-01 |
-| BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | BE-01 |
+| ~~BE-01~~ **done** | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | — |
+| BE-02 | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | — |
+| BE-03 | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | — |
+| BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | — |
+| BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | — |
+| BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | — |
 | ~~BE-07~~ **done** | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
 | ~~BE-08~~ **done** | the five axes | `{mode1: bool, mode2: bool, reasons}` | **yes** | native, pure | matches ADR §5 formulas exactly; **no persisted availability field exists** | R-05, R-06 | — |
 | ~~BE-09~~ **done** | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | — |
 | BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |
-| BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | BE-01 |
+| BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | — |
 | ~~BE-12~~ **done** `dbeb8ff` | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
 | ~~FE-01~~ **done** `fa08e72` | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
 | ~~FE-02~~ **done** | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | — |

@@ -7,24 +7,21 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 23,
+    "done": 25,
     "total": 32,
-    "percent": 72
+    "percent": 78
   },
   "current": null,
   "next": [
-    "BE-01",
-    "BE-10",
     "BE-02",
     "BE-03",
     "BE-04",
     "BE-05",
     "BE-06",
-    "BE-11",
-    "INT-01"
+    "BE-10",
+    "BE-11"
   ],
   "todo": [
-    "BE-01",
     "BE-02",
     "BE-03",
     "BE-04",
@@ -62,10 +59,6 @@
     {
       "what": "V2b",
       "on": "EV certificate"
-    },
-    {
-      "what": "EPIC-02 device layer (BE-01/02/03/11)",
-      "on": "adb integration decision"
     }
   ],
   "questions": [
@@ -73,8 +66,7 @@
     "D-10",
     "Q-03",
     "Q-05",
-    "HW",
-    "ADB-INT"
+    "HW"
   ],
   "agents": [
     {
@@ -110,6 +102,6 @@
   ],
   "updated": {
     "at": "2026-09-22",
-    "commit": "FE-07"
+    "commit": "91f8dfa"
   }
 }
