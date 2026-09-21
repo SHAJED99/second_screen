@@ -28,7 +28,7 @@ void main() {
       // FE-02 replaced the placeholder; with no list supplied yet it shows
       // the empty state rather than nothing at all.
       expect(find.text('No devices'), findsOneWidget);
-      expect(find.text('Coming with FE-06'), findsNothing);
+      expect(find.text('Second screen'), findsNothing);
     });
 
     testWidgets('navigates between sections', (tester) async {
@@ -37,7 +37,7 @@ void main() {
       await tester.tap(find.byIcon(AppSection.settings.icon));
       await tester.pumpAndSettle();
 
-      expect(find.text('Coming with FE-06'), findsOneWidget);
+      expect(find.text('Settings'), findsWidgets);
       expect(find.text('No devices'), findsNothing);
     });
 

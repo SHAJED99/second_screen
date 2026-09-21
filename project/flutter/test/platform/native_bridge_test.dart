@@ -21,7 +21,8 @@ void main() {
       expect(
         bridge.probe(),
         kTabBridgeProbeOk,
-        reason: 'the native library loaded but tabbridge_probe returned an '
+        reason:
+            'the native library loaded but tabbridge_probe returned an '
             'unexpected value — the C ABI and the Dart signature disagree',
       );
     });
@@ -37,8 +38,14 @@ void main() {
       // landing next to tabbridge.exe, the shipped app cannot load it even
       // though the test above would still pass from the build directory.
       final beside = File(
-        ['build', 'windows', 'x64', 'runner', 'Debug', 'tabbridge_native.dll']
-            .join(Platform.pathSeparator),
+        [
+          'build',
+          'windows',
+          'x64',
+          'runner',
+          'Debug',
+          'tabbridge_native.dll',
+        ].join(Platform.pathSeparator),
       );
 
       expect(

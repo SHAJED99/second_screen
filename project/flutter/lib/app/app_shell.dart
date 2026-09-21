@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/device/device_identity.dart';
 import '../features/devices/device_list.dart';
+import '../features/settings/settings_screen.dart';
 
 /// The sections of the Windows controller.
 ///
@@ -41,9 +42,7 @@ class _AppShellState extends State<AppShell> {
 
   Widget _body() => switch (_section) {
     AppSection.devices => const DeviceList(devices: _devices),
-    AppSection.settings => const _SectionPlaceholder(
-      section: AppSection.settings,
-    ),
+    AppSection.settings => const SettingsScreen(),
   };
 
   @override
@@ -67,46 +66,6 @@ class _AppShellState extends State<AppShell> {
           ),
           const VerticalDivider(width: 1),
           Expanded(child: _body()),
-        ],
-      ),
-    );
-  }
-}
-
-/// Stands in until the feature tasks land. Each section names the task that
-/// will replace it, so an empty pane is obviously scaffolding and not a bug.
-class _SectionPlaceholder extends StatelessWidget {
-  const _SectionPlaceholder({required this.section});
-
-  final AppSection section;
-
-  static const Map<AppSection, String> _owner = <AppSection, String>{
-    AppSection.devices: 'FE-02',
-    AppSection.settings: 'FE-06',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Icon(
-            section.selectedIcon,
-            size: 48,
-            color: theme.colorScheme.outline,
-          ),
-          const SizedBox(height: 12),
-          Text(section.label, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Coming with ${_owner[section]}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.outline,
-            ),
-          ),
         ],
       ),
     );
