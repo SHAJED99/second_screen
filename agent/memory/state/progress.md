@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-21 | OPS-01 | done | 2 free OpenCode models added at tier local |
 | 2026-09-21 | Q-06/Q-07 | done | licensing matrix + input matrix analysed; raised Q-08, Q-09 |
 | 2026-09-21 | Q-01 | done | Mode 1 + Mode 2 architecture analysed; raised Q-06, Q-07 |
 | 2026-09-21 | DOCS | done | BRD saved verbatim; PRD written from it |

@@ -23,7 +23,7 @@ A cache. `agent/models.md` is the truth — if that file is newer than
 | doc formatting | low | haiku | claude-code | |
 | summaries / rollups | low | haiku | claude-code | |
 
-fallback: mid → high when unavailable
+fallback: mid → local when unavailable · mid → high on repeated failure
 unresolved: none
 
 Set `locked: yes` on a row to protect a manual choice from regeneration.
