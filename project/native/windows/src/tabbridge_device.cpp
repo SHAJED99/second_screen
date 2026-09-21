@@ -1,0 +1,260 @@
+#include "tabbridge/tabbridge_device.h"
+
+#include <windows.h>
+
+#include <string>
+#include <vector>
+
+#include "tabbridge/tabbridge_json_internal.h"
+
+namespace {
+
+// adb answers in well under a second. Anything beyond this is wedged, and a
+// wedged child must not take the caller with it.
+constexpr DWORD kAdbTimeoutMs = 15000;
+
+// Set by tabbridge_set_adb_path; empty means "use the default".
+std::string g_adb_path;
+
+std::string ExecutableDirectory() {
+  wchar_t buffer[MAX_PATH] = {0};
+  const DWORD length = GetModuleFileNameW(nullptr, buffer, MAX_PATH);
+  if (length == 0 || length == MAX_PATH) {
+    return std::string();
+  }
+
+  std::wstring path(buffer, length);
+  const size_t slash = path.find_last_of(L'\\');
+  if (slash == std::wstring::npos) {
+    return std::string();
+  }
+  path.resize(slash);
+
+  const int size = WideCharToMultiByte(CP_UTF8, 0, path.c_str(),
+                                       static_cast<int>(path.size()), nullptr,
+                                       0, nullptr, nullptr);
+  std::string utf8(static_cast<size_t>(size), '\0');
+  WideCharToMultiByte(CP_UTF8, 0, path.c_str(), static_cast<int>(path.size()),
+                      &utf8[0], size, nullptr, nullptr);
+  return utf8;
+}
+
+std::string ResolveAdbPath() {
+  if (!g_adb_path.empty()) {
+    return g_adb_path;
+  }
+  // ADB-BIN: bundled beside the app, never from PATH.
+  const std::string dir = ExecutableDirectory();
+  return dir.empty() ? std::string("adb.exe") : dir + "\\adb\\adb.exe";
+}
+
+std::wstring ToWide(const std::string& value) {
+  if (value.empty()) {
+    return std::wstring();
+  }
+  const int size = MultiByteToWideChar(CP_UTF8, 0, value.c_str(),
+                                       static_cast<int>(value.size()), nullptr,
+                                       0);
+  std::wstring wide(static_cast<size_t>(size), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, value.c_str(),
+                      static_cast<int>(value.size()), &wide[0], size);
+  return wide;
+}
+
+// Runs adb with `arguments` and captures stdout. Returns false if the process
+// could not be started at all, which is the only case the caller reports as a
+// failure — a non-zero exit with output is adb telling us something.
+bool RunAdb(const std::string& arguments, std::string* out) {
+  out->clear();
+
+  SECURITY_ATTRIBUTES security{};
+  security.nLength = sizeof(security);
+  security.bInheritHandle = TRUE;
+
+  HANDLE read_end = nullptr;
+  HANDLE write_end = nullptr;
+  if (!CreatePipe(&read_end, &write_end, &security, 0)) {
+    return false;
+  }
+  // The child must not inherit our read end, or the pipe never reports EOF.
+  SetHandleInformation(read_end, HANDLE_FLAG_INHERIT, 0);
+
+  STARTUPINFOW startup{};
+  startup.cb = sizeof(startup);
+  startup.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+  startup.hStdOutput = write_end;
+  startup.hStdError = write_end;
+  startup.hStdInput = nullptr;
+  // adb is a console program; without this every call flashes a window.
+  startup.wShowWindow = SW_HIDE;
+
+  std::wstring command =
+      L"\"" + ToWide(ResolveAdbPath()) + L"\" " + ToWide(arguments);
+  // CreateProcessW may write to the command line buffer.
+  std::vector<wchar_t> mutable_command(command.begin(), command.end());
+  mutable_command.push_back(L'\0');
+
+  PROCESS_INFORMATION process{};
+  const BOOL started =
+      CreateProcessW(nullptr, mutable_command.data(), nullptr, nullptr, TRUE,
+                     CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+
+  CloseHandle(write_end);
+  if (!started) {
+    CloseHandle(read_end);
+    return false;
+  }
+
+  char buffer[4096];
+  DWORD read = 0;
+  while (ReadFile(read_end, buffer, sizeof(buffer), &read, nullptr) &&
+         read > 0) {
+    out->append(buffer, read);
+  }
+
+  CloseHandle(read_end);
+
+  // Never wait forever. adb normally answers in well under a second, and a
+  // wedged child must not take the UI with it — an unbounded wait here froze
+  // the whole test run once.
+  if (WaitForSingleObject(process.hProcess, kAdbTimeoutMs) == WAIT_TIMEOUT) {
+    TerminateProcess(process.hProcess, 1);
+    WaitForSingleObject(process.hProcess, kAdbTimeoutMs);
+  }
+
+  CloseHandle(process.hProcess);
+  CloseHandle(process.hThread);
+  return true;
+}
+
+std::string Trim(const std::string& value) {
+  const size_t first = value.find_first_not_of(" \t\r\n");
+  if (first == std::string::npos) {
+    return std::string();
+  }
+  const size_t last = value.find_last_not_of(" \t\r\n");
+  return value.substr(first, last - first + 1);
+}
+
+// Serials of devices in the "device" state.
+//
+// Deliberately excludes "unauthorized", "offline" and "no permissions": those
+// are authorisation and reachability, which BE-02 and BE-10 own. Listing them
+// here would collapse axes ADR N1 keeps apart.
+std::vector<std::string> ParseDeviceSerials(const std::string& output) {
+  std::vector<std::string> serials;
+  size_t start = 0;
+
+  while (start <= output.size()) {
+    const size_t end = output.find('\n', start);
+    const std::string line =
+        Trim(output.substr(start, end == std::string::npos ? std::string::npos
+                                                           : end - start));
+    start = (end == std::string::npos) ? output.size() + 1 : end + 1;
+
+    if (line.empty() || line.rfind("List of devices", 0) == 0 ||
+        line.rfind("*", 0) == 0) {
+      continue;
+    }
+
+    const size_t tab = line.find_first_of(" \t");
+    if (tab == std::string::npos) {
+      continue;
+    }
+    const std::string serial = line.substr(0, tab);
+    const std::string state = Trim(line.substr(tab));
+
+    if (serial.empty() || state.rfind("device", 0) != 0) {
+      continue;
+    }
+    serials.push_back(serial);
+  }
+  return serials;
+}
+
+// Pulls one property out of `getprop` output, which is one
+// "[key]: [value]" per line.
+std::string PropertyValue(const std::string& properties,
+                          const std::string& key) {
+  const std::string needle = "[" + key + "]: [";
+  const size_t at = properties.find(needle);
+  if (at == std::string::npos) {
+    return std::string();
+  }
+  const size_t value_start = at + needle.size();
+  const size_t value_end = properties.find(']', value_start);
+  if (value_end == std::string::npos) {
+    return std::string();
+  }
+  // Verbatim, per SH-03: no trimming, no case folding. Two devices can
+  // legitimately differ only by whitespace.
+  return properties.substr(value_start, value_end - value_start);
+}
+
+void AppendString(std::string* json, const char* key,
+                  const std::string& value) {
+  *json += "\"";
+  *json += key;
+  *json += "\":\"";
+  *json += tabbridge::EscapeJson(value);
+  *json += "\"";
+}
+
+}  // namespace
+
+extern "C" void tabbridge_set_adb_path(const char* path) {
+  g_adb_path = (path == nullptr) ? std::string() : std::string(path);
+}
+
+extern "C" char* tabbridge_get_adb_path(void) {
+  return tabbridge::DuplicateUtf8(ResolveAdbPath());
+}
+
+extern "C" char* tabbridge_list_devices(void) {
+  std::string listing;
+  if (!RunAdb("devices", &listing)) {
+    // adb itself could not be started. Distinct from "no devices".
+    return nullptr;
+  }
+
+  const std::vector<std::string> serials = ParseDeviceSerials(listing);
+
+  std::string json = "[";
+  for (size_t i = 0; i < serials.size(); ++i) {
+    const std::string& serial = serials[i];
+
+    std::string properties;
+    if (!RunAdb("-s " + serial + " shell getprop", &properties)) {
+      continue;
+    }
+
+    const std::string sdk = PropertyValue(properties, "ro.build.version.sdk");
+
+    if (i != 0 && json.size() > 1) {
+      json += ",";
+    }
+    json += "{";
+    AppendString(&json, "serial", serial);
+    json += ",";
+    AppendString(&json, "manufacturer",
+                 PropertyValue(properties, "ro.product.manufacturer"));
+    json += ",";
+    AppendString(&json, "model", PropertyValue(properties, "ro.product.model"));
+    json += ",";
+    AppendString(&json, "release",
+                 PropertyValue(properties, "ro.build.version.release"));
+    json += ",";
+    // sdk is a number in the schema. An unreadable value becomes 0 rather than
+    // a guess; D-03 forbids a version floor, so nothing compares it anyway.
+    json += "\"sdk\":";
+    json += sdk.empty() ? "0" : std::to_string(std::atoi(sdk.c_str()));
+    json += ",";
+    AppendString(&json, "buildId", PropertyValue(properties, "ro.build.id"));
+    json += ",";
+    AppendString(&json, "abi", PropertyValue(properties, "ro.product.cpu.abi"));
+    json += "}";
+  }
+  json += "]";
+
+  return tabbridge::DuplicateUtf8(json);
+}

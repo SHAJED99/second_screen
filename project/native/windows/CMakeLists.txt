@@ -12,10 +12,12 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_capability.cpp"
   "src/tabbridge_connection.cpp"
   "src/tabbridge_json.cpp"
+  "src/tabbridge_device.cpp"
   "include/tabbridge/tabbridge_native.h"
   "include/tabbridge/tabbridge_display.h"
   "include/tabbridge/tabbridge_capability.h"
   "include/tabbridge/tabbridge_json.h"
+  "include/tabbridge/tabbridge_device.h"
   "include/tabbridge/tabbridge_json_internal.h"
 )
 

@@ -63,6 +63,15 @@ extern "C" void tabbridge_free_string(char* value) {
   std::free(value);
 }
 
+extern "C" char* tabbridge_alloc_string(int32_t bytes) {
+  if (bytes <= 0) {
+    return nullptr;
+  }
+  // Zeroed, so a caller that writes fewer bytes still hands back a terminated
+  // string rather than reading past its own data.
+  return static_cast<char*>(std::calloc(static_cast<size_t>(bytes), 1));
+}
+
 extern "C" char* tabbridge_sample_json(int32_t which) {
   switch (which) {
     case 0:

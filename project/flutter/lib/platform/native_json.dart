@@ -17,7 +17,11 @@ import 'native_library.dart';
 typedef _FreeNative = Void Function(Pointer<Uint8>);
 typedef _FreeDart = void Function(Pointer<Uint8>);
 
+typedef _AllocNative = Pointer<Uint8> Function(Int32);
+typedef _AllocDart = Pointer<Uint8> Function(int);
+
 _FreeDart? _free;
+_AllocDart? _alloc;
 
 _FreeDart _bindFree() => _free ??= openNativeLibrary()
     .lookupFunction<_FreeNative, _FreeDart>('tabbridge_free_string');
@@ -88,4 +92,35 @@ List<Map<String, Object?>> consumeNativeJsonList(
           '$context: array holds ${entry.runtimeType}, not objects',
         ),
   ];
+}
+
+_AllocDart _bindAlloc() => _alloc ??= openNativeLibrary()
+    .lookupFunction<_AllocNative, _AllocDart>('tabbridge_alloc_string');
+
+/// Passes a Dart string into native as UTF-8, and frees it afterwards.
+///
+/// The inbound half of D-11. Dart has no native allocator — `package:ffi` is
+/// deliberately absent — so native allocates, Dart fills, Dart frees. Using
+/// one allocator for both directions means nothing can be freed by the wrong
+/// one.
+///
+/// The buffer is valid only for the duration of [action]; the callee must copy
+/// anything it keeps.
+T withNativeString<T>(String value, T Function(Pointer<Uint8>) action) {
+  final bytes = utf8.encode(value);
+  final buffer = _bindAlloc()(bytes.length + 1);
+
+  if (buffer == nullptr) {
+    throw NativeJsonError('could not allocate ${bytes.length + 1} bytes');
+  }
+
+  try {
+    for (var i = 0; i < bytes.length; i++) {
+      buffer[i] = bytes[i];
+    }
+    buffer[bytes.length] = 0;
+    return action(buffer);
+  } finally {
+    _bindFree()(buffer);
+  }
 }

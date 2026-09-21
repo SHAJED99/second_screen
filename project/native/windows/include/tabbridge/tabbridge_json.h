@@ -32,6 +32,17 @@ extern "C" {
 // call without branching. Calling it twice on the same pointer is not safe.
 TABBRIDGE_API void tabbridge_free_string(char* value);
 
+// Allocates `bytes` of zeroed memory for the caller to fill with a UTF-8,
+// null-terminated string and pass back in.
+//
+// The inbound half of D-11: Dart has no native allocator, so native provides
+// one. The caller fills it, passes it to a tabbridge_* function that copies
+// what it needs, then frees it with tabbridge_free_string. The same allocator
+// on both sides means nothing can be freed by the wrong one.
+//
+// Returns NULL if bytes is not positive or allocation fails.
+TABBRIDGE_API char* tabbridge_alloc_string(int32_t bytes);
+
 // Returns a fixed sample payload, so the D-11 rules — UTF-8, allocate/free
 // ownership, and the NULL-means-failure convention — can be exercised without
 // a device attached. The caller frees it like any other returned string.
