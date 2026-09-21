@@ -1,7 +1,8 @@
 ---
 updated: 2026-09-21
-status: draft
+status: draft — scope updated by ADR decisions 2026-09-21
 source: project/docs/BRD.md
+decisions: project/docs/ADR.md
 ---
 
 # PRD — TabBridge
@@ -45,6 +46,10 @@ Problem, in three lines:
 | F-27 Clipboard sync, file transfer, audio forwarding | power user | could | no |
 | F-28 Android touch input forwarding | power user | could | no |
 | F-29 Per-device profiles, automatic mode switching | power user | could | no |
+| **F-30 Runtime capability probe (UHID / AOA / renderer)** | all | **must** | yes |
+| **F-31 Automatic AOA fallback when UHID is unavailable** | all | **must** | yes |
+| **F-32 Auto-install the Android renderer APK over ADB** | all | **must** | yes |
+| **F-33 State the reason a mode is unavailable** | all | **must** | yes |
 
 priority: `must` · `should` · `could`
 
@@ -61,6 +66,20 @@ Straight from BRD §19 — the two modes are exclusive on display, shared on inp
 | resolution selection | yes | n/a |
 | transport pressure | bandwidth | latency |
 
+### Compatibility posture (ADR D-05)
+
+TabBridge makes **no universal Android compatibility claim**. Support is
+determined at runtime, per device:
+
+| probe result | Mode 2 |
+|---|---|
+| UHID available | works, USB or Wi-Fi |
+| UHID denied by OEM policy, AOA available, USB connected | works, **USB only** |
+| neither | unavailable, with the reason shown (F-33) |
+
+There is no fixed OEM or device support list, and no minimum Android version.
+Platform requirements surface as runtime capabilities.
+
 ## Out of scope
 
 | not doing | why |
@@ -72,6 +91,9 @@ Straight from BRD §19 — the two modes are exclusive on display, shared on inp
 | Any remote-control window as a prerequisite for input | the product principle is "move → cross edge → control", not "open → click → control" (BRD §7) |
 | Duplicating Android system settings in the Windows app | Windows is the control centre for *TabBridge*, not for Android (BRD §20) |
 | Multiple devices, clipboard sync, file transfer, audio, touch forwarding | BRD §21 — future, not v1 |
+| A published OEM/device support list | ADR D-05 — compatibility is probed at runtime, not promised in advance |
+| Forking GPL components (Sunshine, Moonlight, Deskflow) | ADR D-01 — closed-source; GPL code is reference only |
+| Headless Mode 1 rendering with no APK | ADR D-06 — the APK is auto-installed instead; the headless path was never demonstrated |
 
 ## Success
 
@@ -91,6 +113,8 @@ SRS turns these into checkable `done when` lines.
 | M-09 Mode 2 principle | M-05 … M-08 all happen without opening or focusing any remote-control window |
 | M-10 Connection visibility | the current device state is readable from Windows at all times |
 | M-11 Tray operation | the product is usable with the main window closed |
+| M-12 Capability transparency | when a mode is unavailable, the UI states which capability is missing and why |
+| M-13 Renderer install | the user reaches Mode 1 without manually installing an APK |
 
 ### Not yet quantified
 
@@ -107,6 +131,10 @@ requirements, and the numbers depend on open questions:
 
 ## Open questions
 
-Tracked in `agent/memory/state/questions.md`: Q-01 display driver, Q-02
-Windows app shell, Q-03 transport, Q-04 ADB requirement, Q-05 codec. Q-01 and
-Q-02 gate the architecture; Q-03 and Q-05 gate the numbers above.
+Research closed 2026-09-21 (`project/docs/research/README.md`). What remains
+is not research:
+
+| | |
+|---|---|
+| architecture decisions | `ADR.md` D-01 - D-08, product-owner input required |
+| the numbers above | `validation-plan.md` M1-M9, one hardware sweep |

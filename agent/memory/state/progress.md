@@ -10,6 +10,15 @@ at the bottom.
 | date | task | status | note |
 |---|---|---|---|
 | 2026-09-21 | OPS-01 | done | 2 free OpenCode models added at tier local |
+| 2026-09-21 | DECOMP | done | partial decomposition: 32 tasks, gated work excluded |
+| 2026-09-21 | VP-001 | ready | clean-host V1/V2a/V2b procedure written; not executed |
+| 2026-09-21 | VR-002 | done | P1.1: AOAv2 confirmed on D3; O2 resolved; accessory iface is MTP not WinUSB |
+| 2026-09-21 | VR-001 | done | Phase 0 harness + P1.3 read-only WCID probe; MS OS desc found on D3 |
+| 2026-09-21 | ADR | accepted | D-01,03,05,06,07,08 decided; D-09/D-10 open; docs updated |
+| 2026-09-21 | ADR | done | ADR + validation plan written; docs layered; 8 decisions open |
+| 2026-09-21 | Q-12/13/14 | done | Mode 1 renderer options, AOA-on-Windows risk, factored state model. **Research closed** |
+| 2026-09-21 | Q-10/Q-11 | done | headless Mode 2 confirmed via scrcpy; reboot state machine; raised Q-12/13/14 |
+| 2026-09-21 | Q-08/Q-09 | done | UHID floor is OEM-policy not version; app audit; raised Q-10, Q-11 |
 | 2026-09-21 | Q-06/Q-07 | done | licensing matrix + input matrix analysed; raised Q-08, Q-09 |
 | 2026-09-21 | Q-01 | done | Mode 1 + Mode 2 architecture analysed; raised Q-06, Q-07 |
 | 2026-09-21 | DOCS | done | BRD saved verbatim; PRD written from it |
@@ -19,10 +28,12 @@ at the bottom.
 
 | what | blocked on |
 |---|---|
-| SRS non-functional numbers | Q-03, Q-05 |
-| architecture baseline | Q-02, Q-06 |
-| Q-07 input path | Q-08 (UHID floor, needs hardware), Q-09 (app needed?) |
-| decomposition into tasks | SRS + architecture |
+| SRS non-functional numbers (N-01..N-09) | hardware sweep M1-M9 |
+| V1/V2a | clean Windows 11 host - product owner |
+| V2b | EV certificate + Partner Center - product owner |
+| display layer build | **D-09** frame path (VDD/DDA vs own IddCx/swapchain) |
+| elevated-window input | **D-10** user process vs SYSTEM service |
+| gated implementation (Mode 1 frames, Mode 2 capture, transport, codec) | D-09, D-10, Q-03, Q-05 - see tasks.md |
 
 ## Loop counter
 

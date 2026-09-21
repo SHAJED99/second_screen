@@ -1,0 +1,239 @@
+﻿# E-02-pnp-all.txt
+# captured: 2026-09-21T21:57:53+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+
+Status   Class             FriendlyName                                                     InstanceId                                                                                              
+------   -----             ------------                                                     ----------                                                                                              
+Error                                                                                       ACPI\INTC1085\2&DABA3FF&0                                                                               
+OK                                                                                          HTREE\ROOT\0                                                                                            
+Error                      Base System Device                                               PCI\VEN_8086&DEV_A74F&SUBSYS_7E071462&REV_01\3&11583659&0&40                                            
+OK                         Bluetooth Peripheral Device                                      BTHENUM\{00001800-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK                         Bluetooth Peripheral Device                                      BTHENUM\{0000FEF3-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK                         Bluetooth Peripheral Device                                      BTHENUM\{00001801-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK                         Bluetooth Peripheral Device                                      BTHENUM\{00001855-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK                         Bluetooth Peripheral Device                                      BTHENUM\{0000FCF1-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK                         Intel Tile Device                                                {2F2B7B01-597A-434C-8DD6-D27CD46EF73C}\INTELTILEDEVICE\6&23CA681A&0                                     
+OK                         JL_SPP                                                           BTHENUM\{FE010000-1234-5678-ABCD-00805F9B34FB}_VID&000105D6_PID&000A\7&2E75FB9A&1&588161B04FCB_C00000000
+OK                         NearbySharing                                                    BTHENUM\{A82EFA21-AE5C-3DDE-9BBC-F16DA7B16C5A}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+Error                      PCI Data Acquisition and Signal Processing Controller            PCI\VEN_8086&DEV_A77D&SUBSYS_00000000&REV_01\3&11583659&0&50                                            
+Error                      PCI Device                                                       PCI\VEN_8086&DEV_7A24&SUBSYS_7E071462&REV_11\3&11583659&0&FD                                            
+Error                      SM Bus Controller                                                PCI\VEN_8086&DEV_7A23&SUBSYS_7E071462&REV_11\3&11583659&0&FC                                            
+OK                         SMS/MMS                                                          BTHENUM\{00001132-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       AudioEndpoint     BenQ GW2283 (HD Audio Driver for Display Audio)                  SWD\MMDEVAPI\{0.0.0.00000000}.{BAC5D311-D5A8-4CB9-93C1-BA509264744B}                                    
+OK       AudioEndpoint     Headphones (M-105BT Stereo)                                      SWD\MMDEVAPI\{0.0.0.00000000}.{02275CB6-B6B9-4FE0-986C-A6C1548568F4}                                    
+OK       AudioEndpoint     Microphone (Realtek USB Audio)                                   SWD\MMDEVAPI\{0.0.1.00000000}.{C7908D5C-439F-4F3D-9FC8-C479C3A9AFD0}                                    
+OK       AudioEndpoint     Speakers (Realtek USB Audio)                                     SWD\MMDEVAPI\{0.0.0.00000000}.{1563A3C4-AA86-477C-B7CA-1480236B1B75}                                    
+OK       Bluetooth         Bluetooth Device (RFCOMM Protocol TDI)                           BTH\MS_RFCOMM\6&23CA681A&0&0                                                                            
+OK       Bluetooth         Headset Audio Gateway Service                                    BTHENUM\{00001112-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         HOCO ES64 Ultra                                                  BTHENUM\DEV_588161B04FCB\7&2E75FB9A&1&BLUETOOTHDEVICE_588161B04FCB                                      
+OK       Bluetooth         HOCO ES64 Ultra Avrcp Transport                                  BTHENUM\{0000110C-0000-1000-8000-00805F9B34FB}_VID&000105D6_PID&000A\7&2E75FB9A&1&588161B04FCB_C00000000
+OK       Bluetooth         HOCO ES64 Ultra Avrcp Transport                                  BTHENUM\{0000110E-0000-1000-8000-00805F9B34FB}_VID&000105D6_PID&000A\7&2E75FB9A&1&588161B04FCB_C00000000
+OK       Bluetooth         Intel(R) Wireless Bluetooth(R)                                   USB\VID_8087&PID_0033\5&14876EA3&0&14                                                                   
+OK       Bluetooth         M-105BT                                                          BTHENUM\DEV_B19DFF4FB0C2\7&2E75FB9A&1&BLUETOOTHDEVICE_B19DFF4FB0C2                                      
+OK       Bluetooth         M-105BT Avrcp Transport                                          BTHENUM\{0000110E-0000-1000-8000-00805F9B34FB}_LOCALMFG&0002\7&2E75FB9A&1&B19DFF4FB0C2_C00000000        
+OK       Bluetooth         Microsoft Bluetooth Enumerator                                   BTH\MS_BTHBRB\6&23CA681A&0&1                                                                            
+OK       Bluetooth         Microsoft Bluetooth LE Enumerator                                BTH\MS_BTHLE\6&23CA681A&0&3                                                                             
+OK       Bluetooth         Object Push Service                                              BTHENUM\{00001105-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         Personal Area Network NAP Service                                BTHENUM\{00001116-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         Personal Area Network Service                                    BTHENUM\{00001115-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         Phonebook Access Pse Service                                     BTHENUM\{0000112F-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         Sim Access Service                                               BTHENUM\{0000112D-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         SRPhone P8                                                       BTHLE\DEV_B8DB387CD4BF\7&356EEFB9&1&B8DB387CD4BF                                                        
+OK       Bluetooth         SRPhone P8                                                       BTHENUM\DEV_B8DB387CD4BF\7&2E75FB9A&1&BLUETOOTHDEVICE_B8DB387CD4BF                                      
+OK       Bluetooth         SRPhone P8 Avrcp Transport                                       BTHENUM\{0000110E-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Bluetooth         SRPhone P8 Avrcp Transport                                       BTHENUM\{0000110C-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       Computer          ACPI x64-based PC                                                ROOT\ACPI_HAL\0000                                                                                      
+OK       DiskDrive         Samsung SSD 970 EVO Plus 1TB                                     SCSI\DISK&VEN_NVME&PROD_SAMSUNG_SSD_970\5&1864D3E0&0&000000                                             
+OK       DiskDrive         StoreJet  SCSI Disk Device                                       SCSI\DISK&VEN_STOREJET&PROD_\6&1BEE451E&0&000000                                                        
+OK       DiskDrive         StoreJet Transcend USB Device                                    USBSTOR\DISK&VEN_STOREJET&PROD_TRANSCEND&REV_0\____________C120ST7K&0                                   
+OK       DiskDrive         TOSHIBA HDWD320                                                  SCSI\DISK&VEN_TOSHIBA&PROD_HDWD320\4&141EDA72&0&040000                                                  
+OK       Display           Intel(R) Arc(TM) A770 Graphics                                   PCI\VEN_8086&DEV_56A0&SUBSYS_15131EF7&REV_08\6&A45CF21&0&00080008                                       
+OK       Display           Intel(R) UHD Graphics 770                                        PCI\VEN_8086&DEV_A780&SUBSYS_7E071462&REV_04\3&11583659&0&10                                            
+OK       Display           spacedesk Graphics Adapter                                       SWD\{1BAAD4AC-CD9D-4207-B4FF-C4F160604B13}\0000                                                         
+OK       Firmware          Device Firmware                                                  UEFI\RES_{86A885EE-D71E-2ED6-0FC1-9D6CCC9677EB}\0                                                       
+OK       Firmware          System Firmware                                                  UEFI\RES_{9142CB68-2822-5904-8DD8-9608E6D5E3ED}\0                                                       
+OK       HDC               Standard SATA AHCI Controller                                    PCI\VEN_8086&DEV_7A62&SUBSYS_7E071462&REV_11\3&11583659&0&B8                                            
+OK       HIDClass          HID-compliant consumer control device                            HID\VID_09DA&PID_2268&MI_01&COL01\8&151B7FEC&0&0000                                                     
+OK       HIDClass          HID-compliant device                                             HID\VID_1462&PID_7E07\6&38946615&0&0000                                                                 
+OK       HIDClass          HID-compliant system controller                                  HID\VID_09DA&PID_2268&MI_01&COL02\8&151B7FEC&0&0001                                                     
+OK       HIDClass          HID-compliant vendor-defined device                              HID\VID_0DB0&PID_D1D7&MI_07\7&E92BFBF&0&0000                                                            
+OK       HIDClass          USB Input Device                                                 USB\VID_0DB0&PID_D1D7&MI_07\6&1A5AC4F7&0&0007                                                           
+OK       HIDClass          USB Input Device                                                 USB\VID_046D&PID_C077\5&14876EA3&0&11                                                                   
+OK       HIDClass          USB Input Device                                                 USB\VID_09DA&PID_2268&MI_00\7&110B991D&1&0000                                                           
+OK       HIDClass          USB Input Device                                                 USB\VID_09DA&PID_2268&MI_01\7&110B991D&1&0001                                                           
+OK       HIDClass          USB Input Device                                                 USB\VID_1462&PID_7E07\7E0722120205                                                                      
+OK       Keyboard          HID Keyboard Device                                              HID\VID_09DA&PID_2268&MI_00\8&38F2BDAE&0&0000                                                           
+OK       MEDIA             HD Audio Driver for Display Audio                                HDAUDIO\FUNC_01&VEN_8086&DEV_2819&SUBSYS_80860101&REV_1000\7&6C90304&0&0201                             
+OK       MEDIA             HD Audio Driver for Display Audio                                HDAUDIO\SUBFUNC_01&VEN_8086&DEV_2819&NID_0001&SUBSYS_00000000&REV_1000\8&323AF31&0&0002&00000018        
+OK       MEDIA             HOCO ES64 Ultra Hands-Free AG Audio                              BTHHFENUM\BTHHFPAUDIO\8&67E8CC1&0&97                                                                    
+OK       MEDIA             HOCO ES64 Ultra Stereo                                           BTHENUM\{0000110B-0000-1000-8000-00805F9B34FB}_VID&000105D6_PID&000A\7&2E75FB9A&1&588161B04FCB_C00000000
+OK       MEDIA             M-105BT Stereo                                                   BTHENUM\{0000110B-0000-1000-8000-00805F9B34FB}_LOCALMFG&0002\7&2E75FB9A&1&B19DFF4FB0C2_C00000000        
+OK       MEDIA             Realtek USB Audio                                                USB\VID_0DB0&PID_D1D7&MI_00\6&1A5AC4F7&0&0000                                                           
+OK       MEDIA             SRPhone P8 A2DP SNK                                              BTHENUM\{0000110A-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       MEDIA             SRPhone P8 Hands-Free HF Audio                                   BTHHFENUM\BTHHFPAUDIO\8&35D47E96&0&97                                                                   
+OK       Monitor           Generic PnP Monitor                                              DISPLAY\BNQ78E9\7&3A236007&B&UID41010                                                                   
+OK       Mouse             HID-compliant mouse                                              HID\VID_046D&PID_C077\6&2985D59&1&0000                                                                  
+OK       Net               Bluetooth Device (Personal Area Network)                         BTH\MS_BTHPAN\6&23CA681A&0&2                                                                            
+OK       Net               Hyper-V Virtual Ethernet Adapter                                 ROOT\VMS_MP\0000                                                                                        
+OK       Net               Hyper-V Virtual Switch Extension Adapter                         ROOT\VMS_VSMP\0000                                                                                      
+OK       Net               Intel(R) Ethernet Controller (3) I225-V                          PCI\VEN_8086&DEV_15F3&SUBSYS_7E071462&REV_03\047C16FFFFD094D200                                         
+OK       Net               Intel(R) Wi-Fi 6E AX211 160MHz                                   PCI\VEN_8086&DEV_7A70&SUBSYS_00948086&REV_11\3&11583659&0&A3                                            
+OK       Net               Microsoft Kernel Debug Network Adapter                           ROOT\KDNIC\0000                                                                                         
+OK       Net               Microsoft Wi-Fi Direct Virtual Adapter                           {5D624F94-8850-40C3-A3FA-A4FD2080BAF3}\VWIFIMP_WFD\4&1C066CA&0&11                                       
+OK       Net               Microsoft Wi-Fi Direct Virtual Adapter #2                        {5D624F94-8850-40C3-A3FA-A4FD2080BAF3}\VWIFIMP_WFD\4&1C066CA&0&12                                       
+OK       Net               OpenVPN Data Channel Offload                                     ROOT\NET\0002                                                                                           
+OK       Net               Tailscale Tunnel                                                 SWD\WINTUN\{37217669-42DA-4657-A55B-0D995D328250}                                                       
+OK       Net               TAP-Windows Adapter V9 for OpenVPN Connect                       ROOT\NET\0001                                                                                           
+OK       Net               VirtualBox Host-Only Ethernet Adapter                            ROOT\NET\0000                                                                                           
+OK       Net               WAN Miniport (IKEv2)                                             SWD\MSRRAS\MS_AGILEVPNMINIPORT                                                                          
+OK       Net               WAN Miniport (IP)                                                SWD\MSRRAS\MS_NDISWANIP                                                                                 
+OK       Net               WAN Miniport (IPv6)                                              SWD\MSRRAS\MS_NDISWANIPV6                                                                               
+OK       Net               WAN Miniport (L2TP)                                              SWD\MSRRAS\MS_L2TPMINIPORT                                                                              
+OK       Net               WAN Miniport (Network Monitor)                                   SWD\MSRRAS\MS_NDISWANBH                                                                                 
+OK       Net               WAN Miniport (PPPOE)                                             SWD\MSRRAS\MS_PPPOEMINIPORT                                                                             
+OK       Net               WAN Miniport (PPTP)                                              SWD\MSRRAS\MS_PPTPMINIPORT                                                                              
+OK       Net               WAN Miniport (SSTP)                                              SWD\MSRRAS\MS_SSTPMINIPORT                                                                              
+OK       Ports             Standard Serial over Bluetooth link (COM3)                       BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_VID&000105D6_PID&000A\7&81CE15B&1&588161B04FCB_C00000000 
+OK       Ports             Standard Serial over Bluetooth link (COM4)                       BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\7&81CE15B&1&000000000000_00000002          
+OK       Ports             Standard Serial over Bluetooth link (COM6)                       BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&81CE15B&1&B8DB387CD4BF_C00000000 
+OK       Ports             Standard Serial over Bluetooth link (COM7)                       BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\7&81CE15B&1&000000000000_00000003          
+OK       PrintQueue        Fax                                                              SWD\PRINTENUM\{39569D7F-80F8-465A-BEB2-8DD1E198C063}                                                    
+OK       PrintQueue        Microsoft Print to PDF                                           SWD\PRINTENUM\{15E2C443-78D1-44A8-8C32-72E48FC70C55}                                                    
+OK       PrintQueue        Microsoft XPS Document Writer                                    SWD\PRINTENUM\{08BE2800-BCEE-41E4-8B7D-101D0ED0424E}                                                    
+OK       PrintQueue        Root Print Queue                                                 SWD\PRINTENUM\PRINTQUEUES                                                                               
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\7                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\2                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\6                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\3                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\1                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\0                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\5                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\4                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\D                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\12                
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\C                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\F                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\E                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\13                
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\11                
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\9                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\B                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\A                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\8                 
+OK       Processor         13th Gen Intel(R) Core(TM) i5-13600K                             ACPI\GENUINEINTEL_-_INTEL64_FAMILY_6_MODEL_183_-_13TH_GEN_INTEL(R)_CORE(TM)_I5-13600K\10                
+OK       SCSIAdapter       Microsoft Storage Spaces Controller                              ROOT\SPACEPORT\0000                                                                                     
+OK       SCSIAdapter       Microsoft VHD Loopback Controller                                {8E7BD593-6E6C-4C52-86A6-77175494DD8E}\MSVHDHBA\1&3030E83&0&01                                          
+OK       SCSIAdapter       Standard NVM Express Controller                                  PCI\VEN_144D&DEV_A808&SUBSYS_A801144D&REV_00\4&2DF509FF&0&00DC                                          
+OK       SCSIAdapter       USB Attached SCSI (UAS) Mass Storage Device                      USB\VID_8564&PID_7000\MSFT30____________WN947LWY                                                        
+OK       SecurityDevices   Trusted Platform Module 2.0                                      ACPI\MSFT0101\1                                                                                         
+OK       SoftwareComponent Intel(R) Dynamic Application Loader Host Interface               SWD\DRIVERENUM\OEM_DAL_COMPONENT&4&27BAC290&0                                                           
+OK       SoftwareComponent Intel(R) Graphics Software                                       SWD\DRIVERENUM\IGS&4&321F7E7&1                                                                          
+OK       SoftwareComponent Intel(R) iCLS Client                                             SWD\DRIVERENUM\OEM_ES_COMPONENT&4&27BAC290&0                                                            
+OK       SoftwareComponent Intel(R) Management Engine WMI Provider                          SWD\DRIVERENUM\OEM_WMI_COMPONENT&4&27BAC290&0                                                           
+OK       SoftwareComponent Realtek Asio Component                                           SWD\DRIVERENUM\{C3A63EDD-2D27-4B66-B155-5E94B43D926A}#REALTEKASIO&7&975700D&0                           
+OK       SoftwareComponent Realtek Audio Effects Component (USB)                            SWD\DRIVERENUM\{C3A63EDD-2D27-4B66-B155-5E94B43D926A}#REALTEKAPO&7&975700D&0                            
+OK       SoftwareComponent Realtek Audio Universal Service                                  SWD\DRIVERENUM\{C3A63EDD-2D27-4B66-B155-5E94B43D926A}#REALTEKSRV&7&975700D&0                            
+OK       SoftwareComponent Realtek Hardware Support Application                             SWD\DRIVERENUM\{C3A63EDD-2D27-4B66-B155-5E94B43D926A}#REALTEKHSA&7&975700D&0                            
+OK       SoftwareDevice    Bluetooth                                                        SWD\RADIO\BLUETOOTH_AC198E6A559E                                                                        
+OK       SoftwareDevice    Microsoft Device Association Root Enumerator                     SWD\MSDAS\{CE958E9A-424F-4C88-86F4-11314821E75A}                                                        
+OK       SoftwareDevice    Microsoft GS Wavetable Synth                                     SWD\MMDEVAPI\MICROSOFTGSWAVETABLESYNTH                                                                  
+OK       SoftwareDevice    Microsoft Radio Device Enumeration Bus                           SWD\RADIO\{3DB5895D-CC28-44B3-AD3D-6F01A782B8D2}                                                        
+OK       SoftwareDevice    Microsoft RRAS Root Enumerator                                   SWD\MSRRAS\{5E259276-BC7E-40E3-B93B-8F89B5F3ABC0}                                                       
+OK       SoftwareDevice    WiFi                                                             SWD\RADIO\{BC3FC096-440A-4110-A7C4-4E8E8DA262A5}                                                        
+OK       System            ACPI Fan                                                         ACPI\PNP0C0B\3                                                                                          
+OK       System            ACPI Fan                                                         ACPI\PNP0C0B\0                                                                                          
+OK       System            ACPI Fan                                                         ACPI\PNP0C0B\2                                                                                          
+OK       System            ACPI Fan                                                         ACPI\PNP0C0B\1                                                                                          
+OK       System            ACPI Fan                                                         ACPI\PNP0C0B\4                                                                                          
+OK       System            ACPI Fixed Feature Button                                        ACPI\FIXEDBUTTON\2&DABA3FF&0                                                                            
+OK       System            ACPI Power Button                                                ACPI\PNP0C0C\2&DABA3FF&0                                                                                
+OK       System            ACPI Processor Aggregator                                        ACPI\ACPI000C\2&DABA3FF&0                                                                               
+OK       System            ACPI Sleep Button                                                ACPI\PNP0C0E\2&DABA3FF&0                                                                                
+OK       System            ACPI Thermal Zone                                                ACPI\THERMALZONE\TZ00                                                                                   
+OK       System            ACPI Wake Alarm                                                  ACPI\ACPI000E\2&DABA3FF&0                                                                               
+OK       System            Composite Bus Enumerator                                         ROOT\COMPOSITEBUS\0000                                                                                  
+OK       System            High Definition Audio Controller                                 PCI\VEN_8086&DEV_7A50&SUBSYS_7E071462&REV_11\3&11583659&0&FB                                            
+OK       System            High Definition Audio Controller                                 PCI\VEN_8086&DEV_4F90&SUBSYS_13031EF7&REV_00\6&1CFFCE3E&0&00200008                                      
+OK       System            High precision event timer                                       ACPI\PNP0103\0                                                                                          
+OK       System            HOCO ES64 Ultra Hands-Free AG                                    BTHENUM\{0000111E-0000-1000-8000-00805F9B34FB}_VID&000105D6_PID&000A\7&2E75FB9A&1&588161B04FCB_C00000000
+OK       System            Intel(R) CTA Child driver node                                   DISPLAY\INTC_CTA\7&3A236007&B&UID26041                                                                  
+OK       System            Intel(R) Graphics System Controller Auxiliary Firmware Interface {55BC022C-955B-4D87-A88D-D3E68CBEB2F4}\CT_28BB0E51-B4B0-4509-9E51-78D48DAAE82B\8&376EA66&0&00           
+OK       System            Intel(R) Graphics System Controller Firmware Interface           DISPLAY\INTC_HECI_2\7&3A236007&B&UID257042                                                              
+OK       System            Intel(R) Management Engine Interface #1                          PCI\VEN_8086&DEV_7A68&SUBSYS_7E071462&REV_11\3&11583659&0&B0                                            
+OK       System            Intel(R) Power Engine Plug-in                                    ACPI\INT33A1\1                                                                                          
+OK       System            Microsoft ACPI-Compliant System                                  ACPI_HAL\PNP0C08\0                                                                                      
+OK       System            Microsoft Basic Display Driver                                   ROOT\BASICDISPLAY\0000                                                                                  
+OK       System            Microsoft Basic Render Driver                                    ROOT\BASICRENDER\0000                                                                                   
+OK       System            Microsoft Hyper-V PCI Server                                     ROOT\VPCIVSP\0000                                                                                       
+OK       System            Microsoft Hyper-V Virtual Disk Server                            ROOT\STORVSP\0000                                                                                       
+OK       System            Microsoft Hyper-V Virtual Machine Bus Provider                   ROOT\VMBUS\0000                                                                                         
+OK       System            Microsoft Hyper-V Virtualization Infrastructure Driver           ROOT\VID\0000                                                                                           
+Degraded System            Microsoft RemoteFX Synth3D VSP Driver                            ROOT\SYNTH3DVSP\0000                                                                                    
+OK       System            Microsoft System Management BIOS Driver                          ROOT\MSSMBIOS\0000                                                                                      
+OK       System            Microsoft UEFI-Compliant System                                  ACPI_HAL\UEFI\0                                                                                         
+OK       System            Microsoft Virtual Drive Enumerator                               ROOT\VDRVROOT\0000                                                                                      
+OK       System            Microsoft Windows Management Interface for ACPI                  ACPI\PNP0C14\TESTDEV                                                                                    
+OK       System            Microsoft Windows Management Interface for ACPI                  ACPI\PNP0C14\MFBI                                                                                       
+OK       System            Microsoft Windows Management Interface for ACPI                  ACPI\PNP0C14\DSARDEV                                                                                    
+OK       System            Microsoft Windows Management Interface for ACPI                  ACPI\PNP0C14\WMIC                                                                                       
+OK       System            Microsoft Windows Management Interface for ACPI                  ACPI\PNP0C14\MXM2                                                                                       
+OK       System            Motherboard resources                                            ACPI\INTC109C\4&20B08D7F&0                                                                              
+OK       System            Motherboard resources                                            ACPI\PNP0C02\IOTRAPS                                                                                    
+OK       System            Motherboard resources                                            ACPI\INT340E\2&DABA3FF&0                                                                                
+OK       System            Motherboard resources                                            ACPI\PNP0C02\ISCLK                                                                                      
+OK       System            Motherboard resources                                            ACPI\PNP0C02\2                                                                                          
+OK       System            Motherboard resources                                            ACPI\PNP0C02\0                                                                                          
+OK       System            Motherboard resources                                            ACPI\PNP0C02\1                                                                                          
+OK       System            Motherboard resources                                            ACPI\PNP0C02\5                                                                                          
+OK       System            MSI Software Component Interface                                 ACPI\MBID0002\1                                                                                         
+OK       System            NDIS Virtual Network Adapter Enumerator                          ROOT\NDISVIRTUALBUS\0000                                                                                
+OK       System            PCI Express Downstream Switch Port                               PCI\VEN_8086&DEV_4FA4&SUBSYS_00008086&REV_00\5&5B6B174&0&200008                                         
+OK       System            PCI Express Downstream Switch Port                               PCI\VEN_8086&DEV_4FA4&SUBSYS_4FA48086&REV_00\5&5B6B174&0&080008                                         
+OK       System            PCI Express Root Complex                                         ACPI\PNP0A08\0                                                                                          
+OK       System            PCI Express Root Port                                            PCI\VEN_8086&DEV_A70D&SUBSYS_7E071462&REV_01\3&11583659&0&08                                            
+OK       System            PCI Express Root Port                                            PCI\VEN_8086&DEV_7A40&SUBSYS_00000000&REV_11\3&11583659&0&D8                                            
+OK       System            PCI Express Root Port                                            PCI\VEN_8086&DEV_7A44&SUBSYS_7E071462&REV_11\3&11583659&0&DC                                            
+OK       System            PCI Express Root Port                                            PCI\VEN_8086&DEV_7A38&SUBSYS_00000000&REV_11\3&11583659&0&E0                                            
+OK       System            PCI Express Root Port                                            PCI\VEN_8086&DEV_7A3B&SUBSYS_7E071462&REV_11\3&11583659&0&E3                                            
+OK       System            PCI Express Upstream Switch Port                                 PCI\VEN_8086&DEV_4FA0&SUBSYS_00000000&REV_01\4&28FC6C&0&0008                                            
+OK       System            PCI standard host CPU bridge                                     PCI\VEN_8086&DEV_A704&SUBSYS_7E071462&REV_01\3&11583659&0&00                                            
+OK       System            PCI standard ISA bridge                                          PCI\VEN_8086&DEV_7A04&SUBSYS_7E071462&REV_11\3&11583659&0&F8                                            
+OK       System            PCI standard RAM Controller                                      PCI\VEN_8086&DEV_7A27&SUBSYS_00000000&REV_11\3&11583659&0&A2                                            
+OK       System            Plug and Play Software Device Enumerator                         ROOT\SYSTEM\0000                                                                                        
+OK       System            Programmable interrupt controller                                ACPI\PNP0000\4&20B08D7F&0                                                                               
+OK       System            Remote Desktop Camera Bus                                        UMB\UMB\1&841921D&0&RDCAMERA_BUS                                                                        
+OK       System            Remote Desktop Device Redirector Bus                             ROOT\RDPBUS\0000                                                                                        
+OK       System            Remote Desktop USB Hub                                           TS_USB_HUB_ENUMERATOR\UMB\2&30D3618&0&TS_USB_HUB                                                        
+OK       System            spacedesk Android Control                                        ROOT\SPACEDESK_ANDROID_CONTROL\0000                                                                     
+OK       System            spacedesk virtual Bus                                            ROOT\SPACEDESK_VIRTUAL_BUS\0000                                                                         
+OK       System            SRPhone P8 Hands-Free HF                                         BTHENUM\{0000111F-0000-1000-8000-00805F9B34FB}_VID&000100E0_PID&410D\7&2E75FB9A&1&B8DB387CD4BF_C00000000
+OK       System            System timer                                                     ACPI\PNP0100\4&20B08D7F&0                                                                               
+OK       System            UMBus Enumerator                                                 UMB\UMB\1&841921D&0&TSBUS                                                                               
+OK       System            UMBus Enumerator                                                 UMB\UMB\1&841921D&0&TS_USB_HUB_ENUMERATOR                                                               
+OK       System            UMBus Enumerator                                                 UMB\UMB\1&841921D&0&TERMINPUT_BUS                                                                       
+OK       System            UMBus Root Bus Enumerator                                        ROOT\UMBUS\0000                                                                                         
+OK       System            Volume Manager                                                   ROOT\VOLMGR\0000                                                                                        
+OK       USB               Generic USB Hub                                                  USB\VID_05E3&PID_0608\5&14876EA3&0&12                                                                   
+OK       USB               Generic USB Hub                                                  USB\VID_05E3&PID_0608\5&14876EA3&0&13                                                                   
+OK       USB               Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft)  PCI\VEN_8086&DEV_7A60&SUBSYS_7E071462&REV_11\3&11583659&0&A0                                            
+OK       USB               SAMSUNG Mobile USB Composite Device                              USB\VID_18D1&PID_2D01\E4813F500601                                                                      
+OK       USB               USB Composite Device                                             USB\VID_09DA&PID_2268\6&369FA55F&0&1                                                                    
+OK       USB               USB Composite Device                                             USB\VID_0DB0&PID_D1D7\5&14876EA3&0&5                                                                    
+OK       USB               USB Mass Storage Device                                          USB\VID_8564&PID_7000\____________C120ST7K                                                              
+OK       USB               USB Root Hub (USB 3.0)                                           USB\ROOT_HUB30\4&3362E24A&0&0                                                                           
+OK       USBDevice         ADB Interface                                                    USB\VID_18D1&PID_2D01&ADB\6&1FE3FA9A&0&0001                                                             
+OK       USBDevice         spacedesk Android USB Device                                     USB\VID_18D1&PID_2D01&MS_COMP_MTP&REDMI_10_2022\6&1FE3FA9A&0&0000                                       
+OK       Volume            Volume                                                           STORAGE\VOLUME\{5101D16A-AB6C-11EF-B2A0-806E6F6E6963}#0000000006500000                                  
+OK       Volume            Volume                                                           STORAGE\VOLUME\{5101D16A-AB6C-11EF-B2A0-806E6F6E6963}#0000000000100000                                  
+OK       Volume            Volume                                                           STORAGE\VOLUME\{5101D16A-AB6C-11EF-B2A0-806E6F6E6963}#0000000007500000                                  
+OK       Volume            Volume                                                           STORAGE\VOLUME\{5101D16A-AB6C-11EF-B2A0-806E6F6E6963}#000000E8BE200000                                  
+OK       Volume            Volume                                                           STORAGE\VOLUME\{5101D169-AB6C-11EF-B2A0-806E6F6E6963}#0000000000100000                                  
+OK       Volume            Volume                                                           STORAGE\VOLUME\{5101D169-AB6C-11EF-B2A0-806E6F6E6963}#000000E8E0900000                                  
+OK       Volume            Volume                                                           STORAGE\VOLUME\{0DC58A8A-6101-11F1-B360-806E6F6E6963}#0000000000100000                                  
+OK       VolumeSnapshot    Generic volume shadow copy                                       STORAGE\VOLUMESNAPSHOT\HARDDISKVOLUMESNAPSHOT2                                                          
+OK       WPD               Transcend                                                        SWD\WPDBUSENUM\{0DC58A8A-6101-11F1-B360-806E6F6E6963}#0000000000100000                                  
+
+
+

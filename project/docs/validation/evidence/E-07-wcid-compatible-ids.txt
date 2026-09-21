@@ -1,0 +1,19 @@
+﻿# E-07-wcid-compatible-ids.txt (CORRECTED)
+# captured: 
+2026-09-21T21:43:34+06:00
+# host: SRPPC3
+# READ-ONLY capture
+# NOTE: first run searched InstanceId only, which misses compatible IDs that
+
+#       do not appear in the instance path. Corrected to search CompatibleIds.
+
+== Nodes advertising USB\MS_COMP_WINUSB as a COMPATIBLE ID ==
+  FriendlyName : ADB Interface
+  InstanceId   : USB\VID_18D1&PID_2D01&ADB\6&1FE3FA9A&0&0001
+  CompatibleIds: USB\MS_COMP_WINUSB | USB\Class_ff&SubClass_42&Prot_01 | USB\Class_ff&SubClass_42 | USB\Class_ff | USB\SAMSUNG_MOBILE&ADB | USB\Vid_18D1&Pid_2D01&MI_01 | USB\Vid_18D1&Pid_2D01&Class_ff&SubClass_42&Prot_01 | USB\SAMSUNG_MOBILE&Class_ff&SubClass_42&Prot_01
+  BoundService : WINUSB   InfSection: WINUSB.NT   Provider: Microsoft
+
+== All MS_COMP_* compatible IDs present on this host ==
+  TS_USB\MS_COMP_MTP   [first seen on: spacedesk Android USB Device]
+  USB\MS_COMP_MTP   [first seen on: spacedesk Android USB Device]
+  USB\MS_COMP_WINUSB   [first seen on: ADB Interface]

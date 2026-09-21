@@ -1,0 +1,65 @@
+﻿# E-06-msos-usbflags.txt
+# captured: 2026-09-21T21:53:31+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+usbflags cache - HKLM\SYSTEM\CurrentControlSet\Control\usbflags
+
+--- 18D12D010404
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14E110414
+    osvc = [0x00 0x00]
+
+--- 18D14EE10515
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EE10601
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EE20601
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+    NewInterfaceUsage = 0
+
+--- 18D14EE70404
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EE70515
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EE70601
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EEA0515
+    osvc = [0x00 0x00]
+
+--- 18D14EEB0601
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EEC0601
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EED0515
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EEE0515
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D14EEE0601
+    osvc = [0x01 0x01]
+    SkipContainerIdQuery = [0x01 0x00]
+
+--- 18D1D00D0100
+    osvc = [0x00 0x00]
+

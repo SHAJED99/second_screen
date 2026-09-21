@@ -16,3 +16,10 @@ stacks.
 | ADB | Android Debug Bridge — device discovery, authorization, control channel |
 | scrcpy | open-source Android mirroring/control tool; reused here as the device-control layer |
 | native aspect ratio | the Android device's own screen ratio; every offered resolution must preserve it |
+| UHID | Linux kernel interface for creating a virtual HID device; Android's `/dev/uhid` |
+| AOA / AOAv2 | Android Open Accessory; lets a USB host present itself as a physical HID device |
+| IddCx | Windows Indirect Display Driver class extension - how a software display becomes a real monitor |
+| VDD | VirtualDrivers/Virtual-Display-Driver, MIT, a ready IddCx driver |
+| DDA | Desktop Duplication API - Windows screen capture |
+| capability probe | detecting UHID/AOA support per device at runtime instead of shipping a support list |
+| authorised but unreachable | paired and trusted, but the device is not listening; the state BRD 16 lacked |

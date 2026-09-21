@@ -1,0 +1,47 @@
+﻿# E-03-target-vid-nodes.txt
+# captured: 2026-09-21T21:42:20+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+=== SAMSUNG Mobile USB Composite Device 
+    Status      : OK
+    Class       : USB
+    InstanceId  : USB\VID_18D1&PID_2D01\E4813F500601
+    HardwareIds = USB\VID_18D1&PID_2D01&REV_0404 | USB\VID_18D1&PID_2D01
+    CompatibleIds = USB\DevClass_00&SubClass_00&Prot_00 | USB\DevClass_00&SubClass_00 | USB\DevClass_00 | USB\COMPOSITE
+    Service = dg_ssudbus
+    DriverInfSection = ssud.Install.Ext
+    DriverProvider = SAMSUNG Electronics Co., Ltd. 
+    DriverVersion = 2.21.0.0
+    DriverDate = 09/23/2024 06:00:00
+    Parent = USB\ROOT_HUB30\4&3362e24a&0&0
+    BusReportedDeviceDesc = Redmi 10 2022
+
+=== spacedesk Android USB Device
+    Status      : OK
+    Class       : USBDevice
+    InstanceId  : USB\VID_18D1&PID_2D01&MS_COMP_MTP&REDMI_10_2022\6&1FE3FA9A&0&0000
+    HardwareIds = USB\VID_18D1&PID_2D01&REV_0404&MS_COMP_MTP&Redmi_10_2022 | USB\VID_18D1&PID_2D01&MS_COMP_MTP&Redmi_10_2022 | USB\SAMSUNG_MOBILE&MS_COMP_MTP&Redmi_10_2022 | USB\SAMSUNG_MOBILE&MI_00 | USB\Vid_18D1&Pid_2D01&MI_00 | USB\Vid_18D1&Pid_2D01&Class_FF&SubClass_FF&Prot_00 | USB\SAMSUNG_MOBILE&Class_FF&SubClass_FF&Prot_00
+    CompatibleIds = USB\MS_COMP_MTP | TS_USB\MS_COMP_MTP | USB\Class_ff&SubClass_ff&Prot_00 | USB\Class_ff&SubClass_ff | USB\Class_ff
+    Service = spacedeskAndroidUsb
+    DriverInfSection = spacedeskAndroidUsb_Device.NT
+    DriverProvider = datronicsoft Technology GmbH
+    DriverVersion = 1.0.486.13
+    DriverDate = 12/01/2025 06:00:00
+    Parent = USB\VID_18D1&PID_2D01\e4813f500601
+    BusReportedDeviceDesc = Android Accessory Interface
+
+=== ADB Interface
+    Status      : OK
+    Class       : USBDevice
+    InstanceId  : USB\VID_18D1&PID_2D01&ADB\6&1FE3FA9A&0&0001
+    HardwareIds = USB\VID_18D1&PID_2D01&REV_0404&ADB | USB\VID_18D1&PID_2D01&ADB | USB\SAMSUNG_MOBILE&ADB | USB\SAMSUNG_MOBILE&MI_01 | USB\Vid_18D1&Pid_2D01&MI_01 | USB\Vid_18D1&Pid_2D01&Class_FF&SubClass_42&Prot_01 | USB\SAMSUNG_MOBILE&Class_FF&SubClass_42&Prot_01
+    CompatibleIds = USB\MS_COMP_WINUSB | USB\Class_ff&SubClass_42&Prot_01 | USB\Class_ff&SubClass_42 | USB\Class_ff | USB\SAMSUNG_MOBILE&ADB | USB\Vid_18D1&Pid_2D01&MI_01 | USB\Vid_18D1&Pid_2D01&Class_ff&SubClass_42&Prot_01 | USB\SAMSUNG_MOBILE&Class_ff&SubClass_42&Prot_01
+    Service = WINUSB
+    DriverInfSection = WINUSB.NT
+    DriverProvider = Microsoft
+    DriverVersion = 10.0.19041.1
+    DriverDate = 06/21/2006 06:00:00
+    Parent = USB\VID_18D1&PID_2D01\e4813f500601
+    BusReportedDeviceDesc = ADB Interface
+

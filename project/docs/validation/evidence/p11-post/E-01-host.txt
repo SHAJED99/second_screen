@@ -1,0 +1,10 @@
+﻿# E-01-host.txt
+# captured: 2026-09-21T21:57:53+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+Caption      : Microsoft Windows 10 Pro
+Version      : 10.0.19045
+BuildNumber  : 19045
+Architecture : 64-bit
+TestSigning/SecureBoot and BCD state are NOT queried (would need elevation)

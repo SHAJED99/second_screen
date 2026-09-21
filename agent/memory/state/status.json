@@ -1,23 +1,125 @@
 {
   "project": {
     "name": "TabBridge",
-    "phase": "idea",
+    "phase": "decomposed (partial)",
     "harness_version": "2.0.0",
     "harness_branch": "main"
   },
   "mode": "guided",
-  "progress": { "done": 0, "total": 0, "percent": 0 },
+  "progress": {
+    "done": 0,
+    "total": 31,
+    "percent": 0
+  },
   "current": null,
-  "next": [],
-  "todo": [],
-  "blockers": [],
-  "questions": [],
-  "agents": [
-    { "name": "planner", "role": "docs", "status": "idle", "last_run": null },
-    { "name": "decomposer", "role": "task tree", "status": "idle", "last_run": null },
-    { "name": "coder", "role": "implement", "status": "idle", "last_run": null },
-    { "name": "tester", "role": "verify", "status": "idle", "last_run": null },
-    { "name": "reviewer", "role": "review", "status": "idle", "last_run": null }
+  "next": [
+    "OPS-02"
   ],
-  "updated": { "at": "2026-09-21", "commit": "fb6dbab" }
+  "todo": [
+    "OPS-02",
+    "OPS-03",
+    "OPS-04",
+    "SH-01a",
+    "SH-01b",
+    "SH-01c",
+    "SH-01d",
+    "SH-01e",
+    "SH-02",
+    "SH-03",
+    "SH-04",
+    "BE-01",
+    "BE-02",
+    "BE-03",
+    "BE-04",
+    "BE-05",
+    "BE-06",
+    "BE-07",
+    "BE-08",
+    "BE-09",
+    "BE-10",
+    "BE-11",
+    "BE-12",
+    "FE-01",
+    "FE-02",
+    "FE-03",
+    "FE-04",
+    "FE-05",
+    "FE-06",
+    "FE-07",
+    "INT-01",
+    "INT-02"
+  ],
+  "blockers": [
+    {
+      "what": "Mode 1 frame path",
+      "on": "D-09"
+    },
+    {
+      "what": "Mode 2 elevation",
+      "on": "D-10"
+    },
+    {
+      "what": "transport",
+      "on": "Q-03"
+    },
+    {
+      "what": "codec",
+      "on": "Q-05"
+    },
+    {
+      "what": "all performance targets",
+      "on": "HW sweep"
+    },
+    {
+      "what": "V1/V2a",
+      "on": "clean Windows 11 host"
+    },
+    {
+      "what": "V2b",
+      "on": "EV certificate"
+    }
+  ],
+  "questions": [
+    "D-09",
+    "D-10",
+    "Q-03",
+    "Q-05",
+    "HW"
+  ],
+  "agents": [
+    {
+      "name": "planner",
+      "role": "docs",
+      "status": "idle",
+      "last_run": null
+    },
+    {
+      "name": "decomposer",
+      "role": "task tree",
+      "status": "idle",
+      "last_run": null
+    },
+    {
+      "name": "coder",
+      "role": "implement",
+      "status": "idle",
+      "last_run": null
+    },
+    {
+      "name": "tester",
+      "role": "verify",
+      "status": "idle",
+      "last_run": null
+    },
+    {
+      "name": "reviewer",
+      "role": "review",
+      "status": "idle",
+      "last_run": null
+    }
+  ],
+  "updated": {
+    "at": "2026-09-21",
+    "commit": "fb6dbab"
+  }
 }

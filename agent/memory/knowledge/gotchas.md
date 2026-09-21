@@ -10,3 +10,9 @@ in `harness/stacks/<stack>/gotchas.md` instead.
 
 | trap | what happens | do this |
 |---|---|---|
+| dev host has spacedesk + Samsung USB driver installed | spacedesk owns a display driver and claims a USB function on the test phone; Samsung `dg_ssudbus` claims VID_18D1 on a *Xiaomi* device | this host is W-DIRTY - never use it for V1 clean-host validation |
+| Windows caches MS OS descriptor results per VID+PID+bcdDevice | key `Control\usbflags\<VID><PID><BCD>`, value `osvc` | read the cache instead of re-querying; a bcdDevice change forces a fresh query |
+| PnP compatible IDs are not always in the instance path | searching InstanceId for MS_COMP_WINUSB gives a false NOT FOUND | query `DEVPKEY_Device_CompatibleIds` instead |
+| adb.exe holds the ADB WinUSB interface exclusively | CreateFile on the interface returns win32=5 ACCESS_DENIED | stop every adb.exe first; scrcpy_tray can respawn it |
+| AOA accessory session is single-owner | all AOA control requests return success yet the accessory stays with whoever holds it (spacedesk here) | check `adb shell dumpsys usb` -> current_accessory before assuming a takeover worked |
+| PowerShell 5.1 has no [ushort] accelerator, and 0xC0000000 parses as a negative int | Add-Type/P-Invoke calls fail with confusing cast errors | use [uint16] and [uint32]3221225472 |

@@ -1,0 +1,11 @@
+﻿# E-07-wcid-compatible-ids.txt
+# captured: 2026-09-21T21:57:53+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+Searching enumerated IDs for MS_COMP_* (compatible-ID descriptors Windows already honoured)
+
+USB\VID_18D1&PID_2D01&MS_COMP_MTP&REDMI_10_2022\6&1FE3FA9A&0&0000   [spacedesk Android USB Device]
+
+WINUSB compatible-id specifically:
+  NOT FOUND

@@ -1,5 +1,7 @@
 ---
 updated: 2026-09-21
+scope: partial decomposition — stable-under-ADR work only
+excluded gates: D-09 · D-10 · Q-03 · Q-05 · HW sweep · W-CLEAN · EV cert
 ---
 
 # Tasks
@@ -7,25 +9,106 @@ updated: 2026-09-21
 ## Tree
 
 ```
-(empty — run /next-task after the docs are written)
+EPIC-00  Foundations                                    ready
+├── OPS-02  Flutter workspace, Windows + Android        ready   ← first
+├── OPS-03  Native component skeleton + build wiring    blocked: OPS-02
+└── OPS-04  Analyzer/lint + CI task runner              blocked: OPS-02
+
+EPIC-01  Shared contracts                               blocked: OPS-02
+├── SH-01  Connection axis types                        blocked: OPS-02
+│   ├── SH-01a  Authorisation enum                      blocked: OPS-02
+│   ├── SH-01b  Reachability enum                       blocked: OPS-02
+│   ├── SH-01c  TransportSession enum                   blocked: OPS-02
+│   ├── SH-01d  DeviceCapabilities                      blocked: OPS-02
+│   └── SH-01e  HostCapabilities                        blocked: OPS-02
+├── SH-02  UnavailabilityReason enum                    blocked: SH-01d
+├── SH-03  DeviceIdentity + DisplayMetrics              blocked: OPS-02
+└── SH-04  Native↔Dart channel schema                   blocked: SH-01, SH-02, SH-03
+
+EPIC-02  Device layer (ADB)                             blocked: SH-03
+├── BE-01  listDevices()                                blocked: SH-03
+├── BE-02  readAuthorisation()                          blocked: SH-01a, BE-01
+├── BE-03  readDisplayMetrics()                         blocked: SH-03, BE-01
+└── BE-11  APK install / verify / remove                blocked: BE-01
+
+EPIC-03  Capability + connection                        blocked: EPIC-01
+├── BE-04  probeUhid()                                  blocked: SH-01d, BE-01
+├── BE-05  probeAoa()                                   blocked: SH-01d, BE-01
+├── BE-06  CapabilityCache                              blocked: SH-01d, BE-01
+├── BE-07  selectMode2Path()            pure            blocked: SH-01d
+├── BE-08  deriveModeAvailability()     pure            blocked: SH-01, SH-02
+├── BE-09  ConnectionStateMachine                       blocked: SH-01, BE-08
+├── BE-10  ReachabilityWatcher                          blocked: SH-01b
+└── BE-12  resolutionOptions()          pure            blocked: SH-03
+
+EPIC-04  Windows UI shell                               blocked: SH-04
+├── FE-01  App shell + theme                            blocked: OPS-02
+├── FE-02  Device card / list                           blocked: SH-03, SH-04
+├── FE-03  Connection status, incl. unreachable         blocked: SH-01, SH-04
+├── FE-04  Mode availability + reason                   blocked: SH-02, SH-04
+├── FE-05  Resolution dropdown                          blocked: BE-12, SH-04
+├── FE-06  Settings shell                               blocked: FE-01
+└── FE-07  System tray                                  blocked: FE-01
+
+INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02, EPIC-03, EPIC-04
+INT-02  Guard test: no platform logic in Dart           blocked: SH-04
 ```
 
 done · running · ready · blocked
 
 ## Blocks
 
-Each task carries its own block. The tree shows structure; `depends:` shows
-truth. When they disagree, `depends:` wins.
+Contract table rather than one block per task: 30 blocks would run past the
+~200-line limit in `harness/conventions.md`. Fields are the same.
+Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 
-```
-### ID  title
-in      :
-out     :
-throws  :
-pure    :
-file    :
-test    :
-depends : —
-```
+| id | in | out | pure | file (under `project/`) | test / done-when | req | depends |
+|---|---|---|---|---|---|---|---|
+| OPS-02 | — | Flutter workspace targeting Windows + Android | no | `flutter/` | `fvm flutter analyze` clean; both targets build | ADR D-08 | — |
+| OPS-03 | — | native component skeleton + plugin boundary | no | `flutter/windows/`, `native/` | a no-op native call returns through the boundary | ADR D-08 | OPS-02 |
+| OPS-04 | — | analyzer + test runner wired | no | repo root | one command runs analyze + tests | conventions | OPS-02 |
+| SH-01a | — | `Authorisation` enum: UNKNOWN, UNAUTHORISED, AUTH_USB, AUTH_WIFI, AUTH_BOTH, REVOKED | yes | `flutter/lib/domain/connection/authorisation.dart` | all six values exist; exhaustive switch compiles | ADR §5 | OPS-02 |
+| SH-01b | — | `Reachability` enum: UNREACHABLE, USB_PRESENT, DISCOVERABLE, REACHABLE | yes | `…/reachability.dart` | four values; exhaustive switch | ADR §5, R-07 | OPS-02 |
+| SH-01c | — | `TransportSession` enum: NONE, CONNECTING, USB, WIFI, BOTH, FAILED | yes | `…/transport_session.dart` | six values | ADR §5 | OPS-02 |
+| SH-01d | — | `DeviceCapabilities {uhid, aoa, renderer}` with their enums | yes | `…/device_capabilities.dart` | `uhid` has DENIED_POLICY; `aoa` has NO_HOST_DRIVER | ADR §5, R-01/02 | OPS-02 |
+| SH-01e | — | `HostCapabilities {displayDriver, inputCapture}` | yes | `…/host_capabilities.dart` | both fields present | ADR §5 | OPS-02 |
+| SH-02 | — | `UnavailabilityReason` enum distinguishing uhidDeniedByPolicy, noHostUsbDriver, notConnected, noRenderer, noDisplayDriver | yes | `…/unavailability_reason.dart` | the three D-05 cases are distinct values | R-06, ADR D-05 | SH-01d |
+| SH-03 | — | `DeviceIdentity {serial, manufacturer, model, release, sdk, buildId, abi}`, `DisplayMetrics {w, h, density}` | yes | `…/domain/device/` | round-trips to/from map | R-01, R-15 | OPS-02 |
+| SH-04 | the above types | channel method + event schema, versioned | no | `…/platform/contract.dart` + native header | schema doc and Dart side agree; unknown method → typed error | ADR D-08, R-17 | SH-01, SH-02, SH-03 |
+| BE-01 | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | SH-03 |
+| BE-02 | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | SH-01a, BE-01 |
+| BE-03 | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | SH-03, BE-01 |
+| BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | SH-01d, BE-01 |
+| BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | SH-01d, BE-01 |
+| BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | SH-01d, BE-01 |
+| BE-07 | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | SH-01d |
+| BE-08 | the five axes | `{mode1: bool, mode2: bool, reasons}` | **yes** | native, pure | matches ADR §5 formulas exactly; **no persisted availability field exists** | R-05, R-06 | SH-01, SH-02 |
+| BE-09 | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | SH-01, BE-08 |
+| BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | SH-01b |
+| BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | BE-01 |
+| BE-12 | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | SH-03 |
+| FE-01 | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
+| FE-02 | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | SH-03, SH-04 |
+| FE-03 | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | SH-01, SH-04 |
+| FE-04 | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | SH-02, SH-04 |
+| FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | BE-12, SH-04 |
+| FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | FE-01 |
+| FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | FE-01 |
+| INT-01 | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
+| INT-02 | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | SH-04 |
 
-Prefixes: `FE-` `BE-` `SH-` `INT-` `OPS-` `EPIC-`
+## Explicitly NOT decomposed — gated
+
+| area | requirement | gate |
+|---|---|---|
+| Mode 1 frame delivery, virtual display | R-14, R-19 | **D-09** |
+| Renderer APK content (decode + present) | R-14 | **D-09** — BE-11 installs *an* APK; the APK itself is out of scope |
+| Applying a chosen resolution to the driver | R-15 (apply half) | **D-09** |
+| Mode 2 capture, edge FSM, elevation | R-10…R-13, R-20 | **D-10** |
+| Transport selection | R-21 | **Q-03** |
+| Codec / frame pipeline | R-22 | **Q-05** |
+| Production AOA signing + INF install | R-18 | **EV cert**, VP-001 V2b |
+| All performance targets | N-01…N-09 | **HW sweep** M1–M9 |
+
+Prefixes: `FE-` Flutter UI · `BE-` native Windows · `SH-` shared contracts ·
+`INT-` integration · `OPS-` build/scaffold · `EPIC-` parent, never implemented.

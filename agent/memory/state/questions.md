@@ -4,19 +4,35 @@ updated: 2026-09-21
 
 # Open questions
 
-Asked but unanswered. Each blocks at least one task.
+Research is **closed** (`project/docs/research/README.md`). Six architecture
+decisions were made on 2026-09-21 and are recorded in `project/docs/ADR.md`.
+What remains is listed below - none of it is a research question.
 
-| id | question | blocks | asked | options |
+## Decided 2026-09-21
+
+| id | was | outcome |
+|---|---|---|
+| Q-02 | Flutter or native Windows shell? | **ADR D-08** - Flutter for UI, native for all OS-level work |
+| Q-04 | Is ADB/USB debugging required? | **ADR D-03/D-05** - surfaced as a runtime capability; AOA needs none |
+| Q-06 | Open or closed source? | **ADR D-01** - closed-source, proprietary |
+| Q-07 | Mode 2 injection path? | **ADR D-07** - both UHID and AOA |
+| Q-08 | Real UHID support floor? | **ADR D-05** - no list; probed at runtime, validated on hardware |
+| Q-09 | Is an Android app required? | **ADR D-06** - yes, auto-installed over ADB |
+| Q-10 | Headless Mode 2? | answered yes, but **D-06/D-07** make it moot as a design |
+| Q-11 | Reboot/reconnect model | modelled; accepted as **ADR C6** |
+| Q-12 | Headless Mode 1 rendering? | **ADR D-06** - struck as primary; APK instead |
+| Q-13 | AOA on Windows? | kept via **D-07**; the WinUSB INF is in the D-01 signing plan; validate V1-V6 |
+| Q-14 | Connection state model | adopted as the **ADR §5** contract |
+
+## Open
+
+| id | item | kind | blocks | resolved by |
 |---|---|---|---|---|
-| Q-01 | Indirect display driver for Mode 1 — write our own IddCx driver, or license/reuse an existing one? | architecture, Mode 1 | 2026-09-21 | analysed: `project/docs/research/mode1-display.md`. A) own IddCx driver (from MS sample)  B) adopt VirtualDrivers VDD, MIT  C) Amyuni usbmmidd |
-| Q-02 | Is Flutter the right shell for the Windows app, given driver, tray, global hooks and video decode are all native? | architecture, all Windows tasks | 2026-09-21 | A) Flutter + native plugins  B) native Windows shell, Flutter on Android only  C) decide after Q-01 |
-| Q-03 | Transport per mode — reuse scrcpy's channel, custom TCP/UDP, or both? | architecture, Mode 1, Mode 2 | 2026-09-21 | A) one transport  B) bandwidth path + latency path  C) spike |
-| Q-04 | Does the user have to enable USB debugging, or is there a pairing path that avoids ADB? | onboarding, connection management | 2026-09-21 | A) ADB required  B) companion-app pairing  C) both, ADB as fallback |
-| Q-05 | Codec and frame pipeline for Mode 1 (H.264/H.265, HW encode on Windows, HW decode on Android)? | Mode 1 performance | 2026-09-21 | A) H.264 HW both ends  B) H.265  C) benchmark first |
-| Q-06 | Is TabBridge open-source or closed-source? | driver signing cost, whether GPL prior art is reusable, revenue model | 2026-09-21 | analysed: `project/docs/research/q06-licensing.md`. A) closed (EV cert, moat, GPL = reference only)  B) open GPL-3 (fork Sunshine, free signing)  C) open MIT/Apache (free signing, no GPL fork) |
-| Q-07 | Mode 2 Android injection path? | Mode 2, onboarding | 2026-09-21 | analysed: `project/docs/research/q07-android-input.md`. Narrowed to O1 UHID/ADB, O2 AOA/USB, O3 both, O4 Shizuku. **Blocked on Q-08 + Q-09** |
-| Q-08 | What is the real UHID Android version floor, and which devices must TabBridge support? | Q-07 choice; whether O3 (UHID+AOA) is mandatory or optional | 2026-09-21 | needs measurement on real hardware + a stated device-support target from the human |
-| Q-09 | Does Mode 2 need an Android app installed at all? UHID and AOA both work with no app present. | BRD 10 scope, onboarding, whether one app serves both modes | 2026-09-21 | A) yes, shared with Mode 1  B) no, Mode 2 is app-free  C) optional app for status only |
+| D-09 | Mode 1 frame path: adopt VDD (DDA) or build our own IddCx driver (swapchain) | decision | R-19, display layer build | partly M8, partly appetite for driver maintenance |
+| D-10 | Input capture: user-process hooks or a SYSTEM service | decision | R-20, elevated-window coverage | deferrable to implementation; decide before Mode 2 is called complete |
+| Q-03 | Transport per mode | measurement-gated | R-21, N-01/02/03/05/07/08 | hardware sweep M1, M2, M3, M5, M9 |
+| Q-05 | Codec and frame pipeline | measurement-gated | R-22, N-04/05/06 | hardware sweep M6, M7, M8 |
+| HW | The validation sweep itself | execution | all non-functional rows | `project/docs/validation-plan.md`; needs devices + a clean Windows image |
 
-Answer here or in chat. Once answered, the agent records the choice in
-`knowledge/decisions.md` and unblocks the task.
+Nothing here is a research question. No new ones will be opened without a new
+blocking technical finding.

@@ -1,0 +1,35 @@
+﻿# E-09-setupapi-excerpt.txt
+# captured: 2026-09-21T21:57:53+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+10767:      dvi: 01:43:53.871      Needs Reinstall: USB\VID_18D1&PID_4EE1\45281FDJG000SX
+10768:      dvi: 01:43:53.875      Needs Reinstall: USB\VID_18D1&PID_4EE2&MI_00\6&184E83FB&3&0000
+10769:      dvi: 01:43:53.879      Needs Reinstall: USB\VID_18D1&PID_4EE2&MI_01\6&184E83FB&3&0001
+10772:      dvi: 01:43:53.892      Needs Reinstall: USB\VID_18D1&PID_4EE7\E4813F500601
+10774:      dvi: 01:43:53.900      Needs Reinstall: USB\VID_18D1&PID_4EE7\45281FDJG000SX
+10815:      dvi: 01:44:01.199      Needs Reinstall: USB\VID_18D1&PID_4EE1\45281FDJG000SX
+10816:      dvi: 01:44:01.204      Needs Reinstall: USB\VID_18D1&PID_4EE2&MI_00\6&184E83FB&3&0000
+10817:      dvi: 01:44:01.208      Needs Reinstall: USB\VID_18D1&PID_4EE2&MI_01\6&184E83FB&3&0001
+10820:      dvi: 01:44:01.223      Needs Reinstall: USB\VID_18D1&PID_4EE7\E4813F500601
+10822:      dvi: 01:44:01.233      Needs Reinstall: USB\VID_18D1&PID_4EE7\45281FDJG000SX
+10839: >>>  [Device Install (Hardware initiated) - USB\VID_18D1&PID_2D01\e4813f500601]
+10842:      utl: 01:44:06.899 {Select Drivers - USB\VID_18D1&PID_2D01\e4813f500601}
+10848:      utl: 01:44:06.903           Configuration  - USB\VID_18D1&PID_2D01
+10856:      utl: 01:44:06.907           Configuration  - USB\VID_18D1&PID_2D01
+10871:      dvi: 01:44:06.919      usb\vid_18d1&pid_2d01&rev_0404
+10872:      dvi: 01:44:06.919      usb\vid_18d1&pid_2d01
+10888:      dvi: 01:44:06.937      {Install Device - USB\VID_18D1&PID_2D01\E4813F500601}
+11046:      dvi: 01:44:07.013                               Matching DeviceID=usb\vid_18d1&pid_2d01
+11047:      dvi: 01:44:07.016                               Strong Name=oem16.inf:79e1c011fef6779e:ssud.Install.Ext:2.21.0.0:usb\vid_18d1&pid_2d01
+11074:      dvi: 01:44:07.049                          Start: USB\VID_18D1&PID_2D01\E4813F500601
+11093: >>>  [Device Install (Hardware initiated) - USB\VID_18D1&PID_2D01&MS_COMP_MTP&Redmi_10_2022\6&1fe3fa9a&0&0000]
+11096:      utl: 01:44:07.102 {Select Drivers - USB\VID_18D1&PID_2D01&MS_COMP_MTP&Redmi_10_2022\6&1fe3fa9a&0&0000}
+11102:      utl: 01:44:07.105           Configuration  - USB\Vid_18D1&Pid_2D01&MI_00
+11123:      dvi: 01:44:07.113      {Configure Device - USB\VID_18D1&PID_2D01&MS_COMP_MTP&Redmi_10_2022\6&1fe3fa9a&0&0000}
+11125:      dvi: 01:44:07.114           Parent Device: USB\VID_18D1&PID_2D01\e4813f500601
+11129:      sto: 01:44:07.115                Source Filter  = USB\Vid_18D1&Pid_2D01&MI_00
+11136:      inf: 01:44:07.119                     USB\Vid_18D1&Pid_2D01&MI_00
+11158:      inf: 01:44:07.130                     Compatible Id = USB\VID_18D1&PID_2D01&MI_00
+11189:      dvi: 01:44:07.144                Configuration: oem84.inf:USB\Vid_18D1&Pid_2D01&MI_00,*
+11193:      dvi: 01:44:07.162                Start: USB\VID_18D1&PID_2D01&MS_COMP_MTP&REDMI_10_2022\6&1FE3FA9A&0&0000

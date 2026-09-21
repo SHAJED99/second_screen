@@ -1,0 +1,89 @@
+﻿# E-08-device-parameters.txt
+# captured: 2026-09-21T21:57:53+06:00
+# host: SRPPC3
+# READ-ONLY capture
+
+=== VID_18D1&PID_2D01\e4813f500601
+    EnumerationRetryCount = 0
+    SymbolicName = \??\USB#VID_18D1&PID_2D01#e4813f500601#{a5dcbf10-6530-11d2-901f-00c04fb951ed}
+
+=== VID_18D1&PID_2D01&ADB\6&1fe3fa9a&0&0001
+    ExtPropDescSemaphore = 1
+    DeviceInterfaceGUID = {F72FE0D4-CBCB-407D-8814-9ED673D0DD6B}
+
+=== VID_18D1&PID_2D01&MS_COMP_MTP&Redmi_10_2022\6&1fe3fa9a&0&0000
+    ExtPropDescSemaphore = 1
+
+=== VID_18D1&PID_4EE1\45281FDJG000SX
+    ExtPropDescSemaphore = 1
+    RevisionId = 1537
+    VendorRevision = 0
+    DeviceIdleEnabled = 1
+    DeviceIdleIgnoreWakeEnable = 1
+    DefaultIdleState = 1
+    UserSetDeviceIdleEnabled = 1
+    DefaultIdleTimeout = 30000
+    DevicePowerUpOnS0Entry = 1
+    EnableDefaultAutoPlaySupport = 1
+    EnableLegacySupport = 3
+    ReportJPGFormatForEXIF = 1
+    TSRedirFlags = 1
+    EnumerationRetryCount = 0
+    SymbolicName = \??\USB#VID_18D1&PID_4EE1#45281FDJG000SX#{a5dcbf10-6530-11d2-901f-00c04fb951ed}
+    PortableDeviceType = 3
+    Icons = %SystemRoot%\system32\wpdshext.dll,-703
+    WMDMSPCLSID = {77F7F122-20B0-4117-A2FB-059D1FC88256}
+    UseExtendedWmdm = 1
+    DeviceHandlers = WpdDeviceHandler_{DC28BC38-3370-5E79-91C1-1AA5847CD483}
+    Label = Pixel 8 Pro
+
+=== VID_18D1&PID_4EE2\45281FDJG000SX
+    EnumerationRetryCount = 0
+    SymbolicName = \??\USB#VID_18D1&PID_4EE2#45281FDJG000SX#{a5dcbf10-6530-11d2-901f-00c04fb951ed}
+
+=== VID_18D1&PID_4EE2&MI_00\6&184e83fb&3&0000
+    VendorRevision = 0
+    RevisionId = 1537
+    ExtPropDescSemaphore = 1
+    DeviceIdleEnabled = 1
+    DeviceIdleIgnoreWakeEnable = 1
+    DefaultIdleState = 1
+    UserSetDeviceIdleEnabled = 1
+    DefaultIdleTimeout = 30000
+    DevicePowerUpOnS0Entry = 1
+    EnableDefaultAutoPlaySupport = 1
+    EnableLegacySupport = 3
+    ReportJPGFormatForEXIF = 1
+    TSRedirFlags = 1
+    PortableDeviceType = 3
+    Icons = %SystemRoot%\system32\wpdshext.dll,-703
+    WMDMSPCLSID = {77F7F122-20B0-4117-A2FB-059D1FC88256}
+    UseExtendedWmdm = 1
+    DeviceHandlers = WpdDeviceHandler_{B62ACDD5-3981-5907-A45D-3BE4FE0241CE}
+    Label = Pixel 8 Pro
+
+=== VID_18D1&PID_4EE2&MI_01\6&184e83fb&3&0001
+    DeviceInterfaceGUIDs = {F72FE0D4-CBCB-407d-8814-9ED673D0DD6B}
+    VendorRevision = 0
+    RevisionId = 1537
+    ExtPropDescSemaphore = 1
+    DeviceInterfaceGUID = {F72FE0D4-CBCB-407D-8814-9ED673D0DD6B}
+
+=== VID_18D1&PID_4EE7\45281FDJG000SX
+    DeviceInterfaceGUIDs = {F72FE0D4-CBCB-407d-8814-9ED673D0DD6B}
+    ExtPropDescSemaphore = 1
+    RevisionId = 1537
+    VendorRevision = 0
+    DeviceInterfaceGUID = {F72FE0D4-CBCB-407D-8814-9ED673D0DD6B}
+    EnumerationRetryCount = 0
+    SymbolicName = \??\USB#VID_18D1&PID_4EE7#45281FDJG000SX#{a5dcbf10-6530-11d2-901f-00c04fb951ed}
+
+=== VID_18D1&PID_4EE7\e4813f500601
+    DeviceInterfaceGUIDs = {F72FE0D4-CBCB-407d-8814-9ED673D0DD6B}
+    ExtPropDescSemaphore = 1
+    RevisionId = 1028
+    VendorRevision = 0
+    DeviceInterfaceGUID = {F72FE0D4-CBCB-407D-8814-9ED673D0DD6B}
+    EnumerationRetryCount = 1
+    SymbolicName = \??\USB#VID_18D1&PID_4EE7#e4813f500601#{a5dcbf10-6530-11d2-901f-00c04fb951ed}
+
