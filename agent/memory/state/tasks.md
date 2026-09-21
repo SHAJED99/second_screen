@@ -9,20 +9,20 @@ excluded gates: D-09 · D-10 · Q-03 · Q-05 · HW sweep · W-CLEAN · EV cert
 ## Tree
 
 ```
-EPIC-00  Foundations                                    ready
-├── OPS-02  Flutter workspace, Windows + Android        ready   ← first
-├── OPS-03  Native component skeleton + build wiring    blocked: OPS-02
-└── OPS-04  Analyzer/lint + CI task runner              blocked: OPS-02
+EPIC-00  Foundations                                    running
+├── OPS-02  Flutter workspace, Windows + Android        done  b24990c
+├── OPS-03  Native component skeleton + build wiring    ready
+└── OPS-04  Analyzer/lint + CI task runner              ready
 
-EPIC-01  Shared contracts                               blocked: OPS-02
-├── SH-01  Connection axis types                        blocked: OPS-02
-│   ├── SH-01a  Authorisation enum                      blocked: OPS-02
-│   ├── SH-01b  Reachability enum                       blocked: OPS-02
-│   ├── SH-01c  TransportSession enum                   blocked: OPS-02
-│   ├── SH-01d  DeviceCapabilities                      blocked: OPS-02
-│   └── SH-01e  HostCapabilities                        blocked: OPS-02
+EPIC-01  Shared contracts                               ready
+├── SH-01  Connection axis types                        ready
+│   ├── SH-01a  Authorisation enum                      ready
+│   ├── SH-01b  Reachability enum                       ready
+│   ├── SH-01c  TransportSession enum                   ready
+│   ├── SH-01d  DeviceCapabilities                      ready
+│   └── SH-01e  HostCapabilities                        ready
 ├── SH-02  UnavailabilityReason enum                    blocked: SH-01d
-├── SH-03  DeviceIdentity + DisplayMetrics              blocked: OPS-02
+├── SH-03  DeviceIdentity + DisplayMetrics              ready
 └── SH-04  Native↔Dart channel schema                   blocked: SH-01, SH-02, SH-03
 
 EPIC-02  Device layer (ADB)                             blocked: SH-03
@@ -42,7 +42,7 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 └── BE-12  resolutionOptions()          pure            blocked: SH-03
 
 EPIC-04  Windows UI shell                               blocked: SH-04
-├── FE-01  App shell + theme                            blocked: OPS-02
+├── FE-01  App shell + theme                            ready
 ├── FE-02  Device card / list                           blocked: SH-03, SH-04
 ├── FE-03  Connection status, incl. unreachable         blocked: SH-01, SH-04
 ├── FE-04  Mode availability + reason                   blocked: SH-02, SH-04
@@ -64,7 +64,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 
 | id | in | out | pure | file (under `project/`) | test / done-when | req | depends |
 |---|---|---|---|---|---|---|---|
-| OPS-02 | — | Flutter workspace targeting Windows + Android | no | `flutter/` | `fvm flutter analyze` clean; both targets build | ADR D-08 | — |
+| ~~OPS-02~~ **done** `b24990c` | — | Flutter workspace targeting Windows + Android | no | `flutter/` | analyze clean · tests pass · windows + apk built | ADR D-08 | — |
 | OPS-03 | — | native component skeleton + plugin boundary | no | `flutter/windows/`, `native/` | a no-op native call returns through the boundary | ADR D-08 | OPS-02 |
 | OPS-04 | — | analyzer + test runner wired | no | repo root | one command runs analyze + tests | conventions | OPS-02 |
 | SH-01a | — | `Authorisation` enum: UNKNOWN, UNAUTHORISED, AUTH_USB, AUTH_WIFI, AUTH_BOTH, REVOKED | yes | `flutter/lib/domain/connection/authorisation.dart` | all six values exist; exhaustive switch compiles | ADR §5 | OPS-02 |
