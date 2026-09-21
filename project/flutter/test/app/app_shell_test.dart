@@ -25,7 +25,9 @@ void main() {
     testWidgets('starts on devices', (tester) async {
       await tester.pumpWidget(const TabBridgeApp());
 
-      expect(find.text('Coming with FE-02'), findsOneWidget);
+      // FE-02 replaced the placeholder; with no list supplied yet it shows
+      // the empty state rather than nothing at all.
+      expect(find.text('No devices'), findsOneWidget);
       expect(find.text('Coming with FE-06'), findsNothing);
     });
 
@@ -36,7 +38,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Coming with FE-06'), findsOneWidget);
-      expect(find.text('Coming with FE-02'), findsNothing);
+      expect(find.text('No devices'), findsNothing);
     });
 
     testWidgets('renders in dark mode too', (tester) async {

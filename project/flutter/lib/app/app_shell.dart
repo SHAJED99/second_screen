@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../domain/device/device_identity.dart';
+import '../features/devices/device_list.dart';
+
 /// The sections of the Windows controller.
 ///
 /// One entry per contracted UI task, so the shell has somewhere to put each as
@@ -31,6 +34,18 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   AppSection _section = AppSection.devices;
 
+  /// The devices pane renders whatever list it is given. Discovery is BE-01
+  /// and lives native (D-08); INT-01 is the task that supplies this list, so
+  /// until then it is empty and the pane shows its empty state.
+  static const List<DeviceIdentity> _devices = <DeviceIdentity>[];
+
+  Widget _body() => switch (_section) {
+    AppSection.devices => const DeviceList(devices: _devices),
+    AppSection.settings => const _SectionPlaceholder(
+      section: AppSection.settings,
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,7 +66,7 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: _SectionPlaceholder(section: _section)),
+          Expanded(child: _body()),
         ],
       ),
     );
