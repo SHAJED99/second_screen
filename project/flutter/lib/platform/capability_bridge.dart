@@ -6,10 +6,13 @@ library;
 
 import 'dart:ffi';
 
+import '../domain/connection/authorisation.dart';
+import '../domain/connection/connection_state.dart';
 import '../domain/connection/device_capabilities.dart';
 import '../domain/connection/mode2_path.dart';
 import '../domain/connection/mode2_selection.dart';
 import '../domain/connection/mode_availability.dart';
+import '../domain/connection/reachability.dart';
 import '../domain/connection/host_capabilities.dart';
 import '../domain/connection/transport_session.dart';
 import '../domain/connection/unavailability_reason.dart';
@@ -27,8 +30,13 @@ typedef _SelectDart = int Function(int, int, int);
 typedef _DeriveNative = Int64 Function(Int32, Int32, Int32, Int32, Int32);
 typedef _DeriveDart = int Function(int, int, int, int, int);
 
+typedef _ApplyNative =
+    Int64 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32);
+typedef _ApplyDart = int Function(int, int, int, int, int, int, int, int);
+
 _SelectDart? _select;
 _DeriveDart? _derive;
+_ApplyDart? _apply;
 
 _SelectDart _bind() => _select ??= openNativeLibrary()
     .lookupFunction<_SelectNative, _SelectDart>('tabbridge_select_mode2_path');
@@ -111,5 +119,52 @@ ModeAvailability deriveModeAvailability({
       for (final reason in UnavailabilityReason.values)
         if (packed & (1 << (reason.index + 8)) != 0) reason,
     },
+  );
+}
+
+_ApplyDart _bindApply() =>
+    _apply ??= openNativeLibrary().lookupFunction<_ApplyNative, _ApplyDart>(
+      'tabbridge_apply_connection_event',
+    );
+
+int _nibble(int packed, int index) => (packed >> (index * 4)) & 0xF;
+
+/// Applies one [event] to [state] (R-07, ADR N1/N5).
+///
+/// The host's display driver is passed through unchanged — no device event
+/// installs or removes it — and input capture is not passed at all, being a
+/// property of the Windows install.
+ConnectionTransition applyConnectionEvent(
+  ConnectionState state,
+  ConnectionEvent event, {
+  DisplayDriverCapability displayDriver = DisplayDriverCapability.absent,
+}) {
+  final packed = _bindApply()(
+    state.authorisation.index,
+    state.reachability.index,
+    state.transport.index,
+    state.capabilities.uhid.index,
+    state.capabilities.aoa.index,
+    state.capabilities.renderer.index,
+    displayDriver.index,
+    event.index,
+  );
+
+  if (packed == _invalidInput) {
+    throw CapabilityBridgeError('native rejected $state on ${event.name}');
+  }
+
+  return ConnectionTransition(
+    state: ConnectionState(
+      authorisation: Authorisation.values[_nibble(packed, 0)],
+      reachability: Reachability.values[_nibble(packed, 1)],
+      transport: TransportSession.values[_nibble(packed, 2)],
+      capabilities: DeviceCapabilities(
+        uhid: UhidCapability.values[_nibble(packed, 3)],
+        aoa: AoaCapability.values[_nibble(packed, 4)],
+        renderer: RendererCapability.values[_nibble(packed, 5)],
+      ),
+    ),
+    recovery: Recovery.values[_nibble(packed, 7)],
   );
 }

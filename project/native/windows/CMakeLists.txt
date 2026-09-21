@@ -10,6 +10,7 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_native.cpp"
   "src/tabbridge_display.cpp"
   "src/tabbridge_capability.cpp"
+  "src/tabbridge_connection.cpp"
   "include/tabbridge/tabbridge_native.h"
   "include/tabbridge/tabbridge_display.h"
   "include/tabbridge/tabbridge_capability.h"

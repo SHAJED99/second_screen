@@ -101,6 +101,61 @@ TABBRIDGE_API int64_t tabbridge_derive_availability(int32_t uhid, int32_t aoa,
                                                     int32_t display_driver,
                                                     int32_t transport);
 
+// Authorisation
+#define TABBRIDGE_AUTH_UNKNOWN 0
+#define TABBRIDGE_AUTH_UNAUTHORISED 1
+#define TABBRIDGE_AUTH_USB 2
+#define TABBRIDGE_AUTH_WIFI 3
+#define TABBRIDGE_AUTH_BOTH 4
+#define TABBRIDGE_AUTH_REVOKED 5
+
+// Reachability
+#define TABBRIDGE_REACH_UNREACHABLE 0
+#define TABBRIDGE_REACH_USB_PRESENT 1
+#define TABBRIDGE_REACH_DISCOVERABLE 2
+#define TABBRIDGE_REACH_REACHABLE 3
+
+// ConnectionEvent — the event table in research/q14-connection-state-model.md.
+#define TABBRIDGE_EVENT_USB_ATTACHED 0
+#define TABBRIDGE_EVENT_USB_DETACHED 1
+#define TABBRIDGE_EVENT_WIFI_CONNECTED 2
+#define TABBRIDGE_EVENT_WIFI_LOST 3
+#define TABBRIDGE_EVENT_IP_CHANGED 4
+#define TABBRIDGE_EVENT_MDNS_SEEN 5
+#define TABBRIDGE_EVENT_ANDROID_REBOOTED_USB 6
+#define TABBRIDGE_EVENT_ANDROID_REBOOTED_WIFI 7
+#define TABBRIDGE_EVENT_WIRELESS_DEBUGGING_DISABLED 8
+#define TABBRIDGE_EVENT_WINDOWS_REBOOTED 9
+#define TABBRIDGE_EVENT_AUTH_REVOKED 10
+#define TABBRIDGE_EVENT_PROBE_UHID_FAILED 11
+#define TABBRIDGE_EVENT_PROBE_AOA_NO_DRIVER 12
+#define TABBRIDGE_EVENT_MODE_START 13
+#define TABBRIDGE_EVENT_MODE_STOP 14
+#define TABBRIDGE_EVENT_MAX 14
+
+// Recovery — ADR N5 requires every transition to carry one of these.
+#define TABBRIDGE_RECOVERY_AUTO 0
+#define TABBRIDGE_RECOVERY_NEEDS_USER 1
+
+// BE-09 — applies one event to the connection state (R-07, ADR N1/N5).
+//
+// Axes go in as their enum indices and come back packed, 4 bits each:
+//   0-3 authorisation   4-7 reachability   8-11 transport
+//   12-15 uhid          16-19 aoa          20-23 renderer
+//   24-27 display_driver                   28-31 recovery
+//
+// input_capture is not passed: it is a property of the Windows install, and
+// no device event can change it.
+//
+// ADR N1 keeps authorisation and reachability separate, which is what makes
+// AUTH_* with UNREACHABLE — authorised but unreachable — expressible at all.
+//
+// Returns TABBRIDGE_CAPABILITY_INVALID_INPUT for an out-of-range input.
+TABBRIDGE_API int64_t tabbridge_apply_connection_event(
+    int32_t authorisation, int32_t reachability, int32_t transport,
+    int32_t uhid, int32_t aoa, int32_t renderer, int32_t display_driver,
+    int32_t event);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif
