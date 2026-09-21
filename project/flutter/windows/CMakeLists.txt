@@ -81,6 +81,11 @@ set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 
+# ADB-BIN: third-party notices ship with the product, not just the repo.
+# Apache-2.0 requires the notice to travel with the redistributed binary.
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../packaging/third-party-licenses"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)
+
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 

@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | ADB-BIN | done | platform-tools 36.0.0 pinned + fetched + verified; NOTICE ships with the package |
 | 2026-09-22 | BE-09 | done | connection state machine from the q14 event table; R-07 state distinct from revoked; N5 tags |
 | 2026-09-22 | FE-01 | done | app shell, seeded theme, rail navigation; colour/TextStyle guard over all of lib — fa08e72 |
 | 2026-09-22 | BE-08 | done | ADR §5 derivation, 288 combos vs an independent reimplementation; no persisted field |
@@ -49,8 +50,7 @@ at the bottom.
 | display layer build | **D-09** frame path (VDD/DDA vs own IddCx/swapchain) |
 | elevated-window input | **D-10** user process vs SYSTEM service |
 | gated implementation (Mode 1 frames, Mode 2 capture, transport, codec) | D-09, D-10, Q-03, Q-05 - see tasks.md |
-| EPIC-02 device layer (BE-01/02/03/11) | decided: bundle adb.exe; blocked only on the binary itself |
-| adb.exe binary + pinned platform-tools version | **ADB-BIN** - packaging detail not in any document |
+| BE-01 done-when (a device attached) | HW sweep - the adb question itself is closed |
 
 ## Loop counter
 
