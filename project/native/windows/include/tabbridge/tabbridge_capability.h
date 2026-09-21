@@ -68,6 +68,39 @@ extern "C" {
 TABBRIDGE_API int32_t tabbridge_select_mode2_path(int32_t uhid, int32_t aoa,
                                                   int32_t transport);
 
+// RendererCapability
+#define TABBRIDGE_RENDERER_NONE 0
+#define TABBRIDGE_RENDERER_APK 1
+
+// DisplayDriverCapability
+#define TABBRIDGE_DISPLAY_DRIVER_ABSENT 0
+#define TABBRIDGE_DISPLAY_DRIVER_INSTALLED 1
+
+// BE-08 — derived mode availability (R-05, R-06).
+//
+// ADR.md §5, verbatim:
+//
+//   mode2_available = (uhid == AVAILABLE and transport in {USB, WIFI, BOTH})
+//                  or (aoa  == AVAILABLE and transport == USB)
+//
+//   mode1_available = display_driver == INSTALLED
+//                  and renderer == APK
+//                  and transport in {USB, WIFI, BOTH}
+//
+// ADR N3 makes this derived and never stored: it is recomputed on every call
+// and nothing here caches a result.
+//
+// Returns bit 0 = mode 1 available, bit 1 = mode 2 available, and bits 8 and
+// up a mask of (1 << TABBRIDGE_REASON_*) for every reason that applies. A
+// reason set is returned rather than one value because more than one can hold
+// at once and picking between them is the UI's job, not this function's.
+//
+// Returns TABBRIDGE_CAPABILITY_INVALID_INPUT for an out-of-range input.
+TABBRIDGE_API int64_t tabbridge_derive_availability(int32_t uhid, int32_t aoa,
+                                                    int32_t renderer,
+                                                    int32_t display_driver,
+                                                    int32_t transport);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif

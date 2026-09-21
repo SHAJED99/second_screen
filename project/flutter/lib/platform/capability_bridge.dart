@@ -9,6 +9,8 @@ import 'dart:ffi';
 import '../domain/connection/device_capabilities.dart';
 import '../domain/connection/mode2_path.dart';
 import '../domain/connection/mode2_selection.dart';
+import '../domain/connection/mode_availability.dart';
+import '../domain/connection/host_capabilities.dart';
 import '../domain/connection/transport_session.dart';
 import '../domain/connection/unavailability_reason.dart';
 import 'native_library.dart';
@@ -22,7 +24,11 @@ const int _invalidInput = -1;
 typedef _SelectNative = Int32 Function(Int32, Int32, Int32);
 typedef _SelectDart = int Function(int, int, int);
 
+typedef _DeriveNative = Int64 Function(Int32, Int32, Int32, Int32, Int32);
+typedef _DeriveDart = int Function(int, int, int, int, int);
+
 _SelectDart? _select;
+_DeriveDart? _derive;
 
 _SelectDart _bind() => _select ??= openNativeLibrary()
     .lookupFunction<_SelectNative, _SelectDart>('tabbridge_select_mode2_path');
@@ -65,4 +71,45 @@ Mode2Selection selectMode2Path(
     return Mode2Selection.path(path);
   }
   return Mode2Selection.unavailable(UnavailabilityReason.values[reasonCode]);
+}
+
+_DeriveDart _bindDerive() =>
+    _derive ??= openNativeLibrary().lookupFunction<_DeriveNative, _DeriveDart>(
+      'tabbridge_derive_availability',
+    );
+
+/// Derives whether each mode can run, and every reason it cannot (R-05, R-06).
+///
+/// ADR N3: derived on every call, never stored. There is deliberately no
+/// setter and no cache here — a persisted availability field is exactly what
+/// R-05 forbids.
+ModeAvailability deriveModeAvailability({
+  required DeviceCapabilities capabilities,
+  required HostCapabilities host,
+  required TransportSession transport,
+}) {
+  final packed = _bindDerive()(
+    capabilities.uhid.index,
+    capabilities.aoa.index,
+    capabilities.renderer.index,
+    host.displayDriver.index,
+    transport.index,
+  );
+
+  if (packed == _invalidInput) {
+    throw CapabilityBridgeError(
+      'native rejected uhid=${capabilities.uhid.name} '
+      'aoa=${capabilities.aoa.name} renderer=${capabilities.renderer.name} '
+      'displayDriver=${host.displayDriver.name} transport=${transport.name}',
+    );
+  }
+
+  return ModeAvailability(
+    mode1: packed & 1 != 0,
+    mode2: packed & 2 != 0,
+    reasons: <UnavailabilityReason>{
+      for (final reason in UnavailabilityReason.values)
+        if (packed & (1 << (reason.index + 8)) != 0) reason,
+    },
+  );
 }
