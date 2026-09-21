@@ -1,1 +1,1 @@
-guided
+auto

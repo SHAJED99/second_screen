@@ -1,5 +1,5 @@
 ---
-updated: 2026-09-21
+updated: 2026-09-22
 ---
 
 # Progress
@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | MODE | done | guided -> **auto**; applies from SH-01 onward |
 | 2026-09-21 | OPS-01 | done | 2 free OpenCode models added at tier local |
 | 2026-09-21 | OPS-02 | done | Flutter workspace, windows+android, FVM 3.44.8 — b24990c |
 | 2026-09-21 | DECOMP | done | partial decomposition: 32 tasks, gated work excluded |
