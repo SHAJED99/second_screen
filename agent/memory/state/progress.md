@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | BE-12 | done | native aspect-locked resolution options; native geometry passed through verbatim — dbeb8ff |
 | 2026-09-22 | SH-04 | done | channel schema, header+Dart pinned by a parsing test; EPIC-01 closed — f2acf59 |
 | 2026-09-22 | SH-03 | done | DeviceIdentity + DisplayMetrics, map round-trip, typed boundary errors — 53ea275 |
 | 2026-09-22 | SH-02 | done | UnavailabilityReason, five values; the three D-05 cases pinned distinct — 408e21a |

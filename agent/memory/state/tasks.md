@@ -39,14 +39,14 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-08  deriveModeAvailability()     pure            ready
 ├── BE-09  ConnectionStateMachine                       blocked: BE-08
 ├── BE-10  ReachabilityWatcher                          ready
-└── BE-12  resolutionOptions()          pure            ready
+└── BE-12  resolutionOptions()          pure            done  dbeb8ff
 
 EPIC-04  Windows UI shell                               ready
 ├── FE-01  App shell + theme                            ready
 ├── FE-02  Device card / list                           ready
 ├── FE-03  Connection status, incl. unreachable         ready
 ├── FE-04  Mode availability + reason                   ready
-├── FE-05  Resolution dropdown                          blocked: BE-12
+├── FE-05  Resolution dropdown                          ready
 ├── FE-06  Settings shell                               blocked: FE-01
 └── FE-07  System tray                                  blocked: FE-01
 
@@ -86,12 +86,12 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | BE-09 | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | BE-08 |
 | BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |
 | BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | BE-01 |
-| BE-12 | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
+| ~~BE-12~~ **done** `dbeb8ff` | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
 | FE-01 | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
 | FE-02 | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | — |
 | FE-03 | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | — |
 | FE-04 | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | — |
-| FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | BE-12 |
+| FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | — |
 | FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | FE-01 |
 | FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | FE-01 |
 | INT-01 | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
