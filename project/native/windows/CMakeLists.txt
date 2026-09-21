@@ -9,8 +9,10 @@ set(TABBRIDGE_NATIVE_TARGET "tabbridge_native")
 add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_native.cpp"
   "src/tabbridge_display.cpp"
+  "src/tabbridge_capability.cpp"
   "include/tabbridge/tabbridge_native.h"
   "include/tabbridge/tabbridge_display.h"
+  "include/tabbridge/tabbridge_capability.h"
 )
 
 target_include_directories(${TABBRIDGE_NATIVE_TARGET}
