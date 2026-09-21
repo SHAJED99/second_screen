@@ -1,0 +1,23 @@
+{
+  "project": {
+    "name": "TabBridge",
+    "phase": "idea",
+    "harness_version": "2.0.0",
+    "harness_branch": "main"
+  },
+  "mode": "guided",
+  "progress": { "done": 0, "total": 0, "percent": 0 },
+  "current": null,
+  "next": [],
+  "todo": [],
+  "blockers": [],
+  "questions": [],
+  "agents": [
+    { "name": "planner", "role": "docs", "status": "idle", "last_run": null },
+    { "name": "decomposer", "role": "task tree", "status": "idle", "last_run": null },
+    { "name": "coder", "role": "implement", "status": "idle", "last_run": null },
+    { "name": "tester", "role": "verify", "status": "idle", "last_run": null },
+    { "name": "reviewer", "role": "review", "status": "idle", "last_run": null }
+  ],
+  "updated": { "at": "2026-09-21", "commit": "fb6dbab" }
+}

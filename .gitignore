@@ -1,0 +1,20 @@
+.env
+*.log
+.DS_Store
+
+# flutter
+.dart_tool/
+build/
+.fvm/flutter_sdk
+*.iml
+
+# php / laravel
+vendor/
+storage/*.key
+
+# node
+node_modules/
+dist/
+
+# agent/memory/map/ is generated but tracked on purpose — the commit stamp
+# is what tells the agent whether the map is stale. Do not ignore it.

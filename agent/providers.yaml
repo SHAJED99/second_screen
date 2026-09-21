@@ -1,0 +1,14 @@
+# Endpoints probed by /refresh-models.
+# api: openai | ollama | static   (static = not probeable, listed by hand)
+
+- name: claude-code
+  api: static
+# Uncomment when you run these locally:
+#
+# - name: lm-studio
+#   url: http://127.0.0.1:1234
+#   api: openai
+#
+# - name: ollama
+#   url: http://127.0.0.1:11434
+#   api: ollama
