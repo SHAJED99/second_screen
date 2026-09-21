@@ -8,22 +8,63 @@ import 'package:tabbridge/domain/connection/unavailability_reason.dart';
 /// `fvm flutter analyze`.
 ({bool mode1, bool mode2}) _blocks(UnavailabilityReason r) => switch (r) {
   UnavailabilityReason.uhidDeniedByPolicy ||
-  UnavailabilityReason.noHostUsbDriver => (mode1: false, mode2: true),
+  UnavailabilityReason.noHostUsbDriver ||
+  UnavailabilityReason.aoaUnsupported ||
+  UnavailabilityReason.usbRequired => (mode1: false, mode2: true),
   UnavailabilityReason.noRenderer ||
   UnavailabilityReason.noDisplayDriver => (mode1: true, mode2: false),
-  UnavailabilityReason.notConnected => (mode1: true, mode2: true),
+  UnavailabilityReason.notConnected ||
+  UnavailabilityReason.capabilitiesUnknown => (mode1: true, mode2: true),
 };
 
 void main() {
   group('UnavailabilityReason', () {
-    test('has exactly the five contracted values', () {
+    test('has exactly the eight contracted values', () {
       expect(UnavailabilityReason.values.map((v) => v.name), <String>[
         'uhidDeniedByPolicy',
         'noHostUsbDriver',
         'notConnected',
         'noRenderer',
         'noDisplayDriver',
+        'aoaUnsupported',
+        'usbRequired',
+        'capabilitiesUnknown',
       ]);
+    });
+
+    test('the original five survived the REASONS extension', () {
+      // The extension had to preserve them: FE-04 renders one message per
+      // value and BE-08's derivation already depends on these five.
+      expect(
+        UnavailabilityReason.values.map((v) => v.name),
+        containsAll(<String>[
+          'uhidDeniedByPolicy',
+          'noHostUsbDriver',
+          'notConnected',
+          'noRenderer',
+          'noDisplayDriver',
+        ]),
+      );
+    });
+
+    test('each added value is its own state, not an alias', () {
+      // The point of REASONS: these three were previously unrepresentable, so
+      // collapsing any of them back into an existing value undoes the fix.
+      const added = <UnavailabilityReason>{
+        UnavailabilityReason.aoaUnsupported,
+        UnavailabilityReason.usbRequired,
+        UnavailabilityReason.capabilitiesUnknown,
+      };
+
+      expect(added.length, 3);
+      expect(
+        added.intersection(<UnavailabilityReason>{
+          UnavailabilityReason.uhidDeniedByPolicy,
+          UnavailabilityReason.noHostUsbDriver,
+          UnavailabilityReason.notConnected,
+        }),
+        isEmpty,
+      );
     });
 
     test('the three D-05 cases are distinct values', () {
@@ -63,12 +104,17 @@ void main() {
       );
     });
 
-    test('notConnected is the only reason common to both modes', () {
+    test('the reasons common to both modes are the two mode-agnostic ones', () {
+      // Not connected and not yet probed say nothing about either mode
+      // specifically; every other reason names one mode's missing piece.
       expect(
         UnavailabilityReason.values.where(
           (r) => _blocks(r) == (mode1: true, mode2: true),
         ),
-        <UnavailabilityReason>[UnavailabilityReason.notConnected],
+        <UnavailabilityReason>[
+          UnavailabilityReason.notConnected,
+          UnavailabilityReason.capabilitiesUnknown,
+        ],
       );
     });
   });
