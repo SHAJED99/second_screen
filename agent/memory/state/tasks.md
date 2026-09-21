@@ -21,7 +21,7 @@ EPIC-01  Shared contracts                               done
 │   ├── SH-01c  TransportSession enum                   done  79917b7
 │   ├── SH-01d  DeviceCapabilities                      done  10bdd06
 │   └── SH-01e  HostCapabilities                        done  c9f8b98
-├── SH-02  UnavailabilityReason enum                    done  408e21a
+├── SH-02  UnavailabilityReason enum                    done  345e523
 ├── SH-03  DeviceIdentity + DisplayMetrics              done  53ea275
 └── SH-04  Native↔Dart channel schema                   done  f2acf59
 
@@ -35,7 +35,7 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-04  probeUhid()                                  blocked: BE-01
 ├── BE-05  probeAoa()                                   blocked: BE-01
 ├── BE-06  CapabilityCache                              blocked: BE-01
-├── BE-07  selectMode2Path()            pure            ready
+├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            ready
 ├── BE-09  ConnectionStateMachine                       blocked: BE-08
 ├── BE-10  ReachabilityWatcher                          ready
@@ -81,7 +81,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | BE-01 |
 | BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | BE-01 |
 | BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | BE-01 |
-| BE-07 | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
+| ~~BE-07~~ **done** | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
 | BE-08 | the five axes | `{mode1: bool, mode2: bool, reasons}` | **yes** | native, pure | matches ADR §5 formulas exactly; **no persisted availability field exists** | R-05, R-06 | — |
 | BE-09 | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | BE-08 |
 | BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |

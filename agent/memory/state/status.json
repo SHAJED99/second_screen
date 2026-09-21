@@ -7,16 +7,15 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 13,
+    "done": 14,
     "total": 32,
-    "percent": 41
+    "percent": 44
   },
   "current": null,
   "next": [
+    "BE-08",
     "FE-01",
     "BE-01",
-    "BE-07",
-    "BE-08",
     "BE-10"
   ],
   "todo": [
@@ -26,7 +25,6 @@
     "BE-04",
     "BE-05",
     "BE-06",
-    "BE-07",
     "BE-08",
     "BE-09",
     "BE-10",
@@ -70,16 +68,8 @@
       "on": "EV certificate"
     },
     {
-      "what": "EPIC-04 UI shell (FE-01..FE-07)",
-      "on": "GetX template decision"
-    },
-    {
       "what": "EPIC-02 device layer (BE-01/02/03/11)",
       "on": "adb integration decision"
-    },
-    {
-      "what": "BE-07, BE-08",
-      "on": "UnavailabilityReason vocabulary"
     }
   ],
   "questions": [
@@ -88,9 +78,7 @@
     "Q-03",
     "Q-05",
     "HW",
-    "UI-STACK",
-    "ADB-INT",
-    "REASONS"
+    "ADB-INT"
   ],
   "agents": [
     {
@@ -126,6 +114,6 @@
   ],
   "updated": {
     "at": "2026-09-22",
-    "commit": "2d158f6"
+    "commit": "BE-07"
   }
 }
