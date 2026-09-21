@@ -1,5 +1,6 @@
 # TabBridge native boundary — Windows.
-# OPS-03: one no-op symbol, built as a shared library so Dart FFI can load it.
+# OPS-03: built as a shared library so Dart FFI can load it.
+# BE-12 added the aspect-locked resolution generator.
 
 cmake_minimum_required(VERSION 3.14)
 
@@ -7,7 +8,9 @@ set(TABBRIDGE_NATIVE_TARGET "tabbridge_native")
 
 add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_native.cpp"
+  "src/tabbridge_display.cpp"
   "include/tabbridge/tabbridge_native.h"
+  "include/tabbridge/tabbridge_display.h"
 )
 
 target_include_directories(${TABBRIDGE_NATIVE_TARGET}
