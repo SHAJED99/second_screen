@@ -7,13 +7,12 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 21,
+    "done": 22,
     "total": 32,
-    "percent": 66
+    "percent": 69
   },
   "current": null,
   "next": [
-    "FE-06",
     "FE-07",
     "BE-01",
     "BE-10"
@@ -27,7 +26,6 @@
     "BE-06",
     "BE-10",
     "BE-11",
-    "FE-06",
     "FE-07",
     "INT-01"
   ],
