@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | FE-01 | done | app shell, seeded theme, rail navigation; colour/TextStyle guard over all of lib — fa08e72 |
 | 2026-09-22 | BE-08 | done | ADR §5 derivation, 288 combos vs an independent reimplementation; no persisted field |
 | 2026-09-22 | BE-07 | done | D-05 path selection, native+pure; all 72 combos tested; header indices pinned |
 | 2026-09-22 | GATES | done | UI-STACK getx dropped + AGENT.md corrected; ADB-INT bundle adb.exe; REASONS +3 values (345e523) |

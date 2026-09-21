@@ -42,13 +42,13 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 └── BE-12  resolutionOptions()          pure            done  dbeb8ff
 
 EPIC-04  Windows UI shell                               ready
-├── FE-01  App shell + theme                            ready
+├── FE-01  App shell + theme                            done  fa08e72
 ├── FE-02  Device card / list                           ready
 ├── FE-03  Connection status, incl. unreachable         ready
 ├── FE-04  Mode availability + reason                   ready
 ├── FE-05  Resolution dropdown                          ready
-├── FE-06  Settings shell                               blocked: FE-01
-└── FE-07  System tray                                  blocked: FE-01
+├── FE-06  Settings shell                               ready
+└── FE-07  System tray                                  ready
 
 INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02, EPIC-03, EPIC-04
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
@@ -66,7 +66,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 |---|---|---|---|---|---|---|---|
 | ~~OPS-02~~ **done** `b24990c` | — | Flutter workspace targeting Windows + Android | no | `flutter/` | analyze clean · tests pass · windows + apk built | ADR D-08 | — |
 | ~~OPS-03~~ **done** `aa5a005` | — | native component skeleton + plugin boundary | no | `flutter/windows/`, `native/` | a no-op native call returns through the boundary | ADR D-08 | OPS-02 |
-| ~~OPS-04~~ **done** `167e713` | — | analyzer + test runner wired | no | repo root | one command runs analyze + tests | conventions | OPS-02 |
+| ~~OPS-04~~ **done** `167e713` | — | analyzer + test runner wired | no | repo root | one command runs analyze + tests | conventions | — |
 | ~~SH-01a~~ **done** `c4ba1f7` | — | `Authorisation` enum: UNKNOWN, UNAUTHORISED, AUTH_USB, AUTH_WIFI, AUTH_BOTH, REVOKED | yes | `flutter/lib/domain/connection/authorisation.dart` | all six values exist; exhaustive switch compiles | ADR §5 | OPS-02 |
 | ~~SH-01b~~ **done** `4c1aba3` | — | `Reachability` enum: UNREACHABLE, USB_PRESENT, DISCOVERABLE, REACHABLE | yes | `…/reachability.dart` | four values; exhaustive switch | ADR §5, R-07 | OPS-02 |
 | ~~SH-01c~~ **done** `79917b7` | — | `TransportSession` enum: NONE, CONNECTING, USB, WIFI, BOTH, FAILED | yes | `…/transport_session.dart` | six values | ADR §5 | OPS-02 |
@@ -87,13 +87,13 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |
 | BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | BE-01 |
 | ~~BE-12~~ **done** `dbeb8ff` | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
-| FE-01 | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
+| ~~FE-01~~ **done** `fa08e72` | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
 | FE-02 | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | — |
 | FE-03 | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | — |
 | FE-04 | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | — |
 | FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | — |
-| FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | FE-01 |
-| FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | FE-01 |
+| FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | — |
+| FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | — |
 | INT-01 | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
 | ~~INT-02~~ **done** `2d158f6` | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
 
