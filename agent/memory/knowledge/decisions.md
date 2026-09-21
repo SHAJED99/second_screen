@@ -1,5 +1,5 @@
 ---
-updated: 2026-09-21
+updated: 2026-09-22
 tags: [decision]
 ---
 
@@ -10,6 +10,9 @@ stay terse.
 
 | date | choice | why | rejected |
 |---|---|---|---|
+| 2026-09-22 | UI-STACK: getx_mvc template dropped; project/flutter/AGENT.md corrected | the template was a generic /init copy assuming an HTTP/API app — dio, dotenv and HttpRepository have no role in a desktop controller, and its layout contradicted the task contracts already implemented | adopting the 11-package template; adopting a reduced subset |
+| 2026-09-22 | ADB-INT: bundle Android Platform Tools adb.exe with TabBridge | no user-visible ADB prerequisite; adb is Apache-2.0 so shipping it is permitted under D-01; isolated behind one resolver so it can be replaced | requiring adb on PATH; implementing the ADB wire protocol directly |
+| 2026-09-22 | REASONS: UnavailabilityReason extended by aoaUnsupported, usbRequired, capabilitiesUnknown | BE-07 and BE-08 cannot state a reason for three reachable states with the original five; D-05 binds the UI to say *why*, so collapsing them into an unrelated value would break R-06 | collapsing into existing values; leaving BE-07/BE-08 unable to report |
 | 2026-09-21 | harness v2.0.0 adopted | reusable agent setup | hand-rolled CLAUDE.md |
 | 2026-09-21 | project name TabBridge | named in the BRD; repo folder stays second_screen | second_screen as product name |
 | 2026-09-21 | one stack: flutter, covering both Windows desktop and Android | single codebase for both endpoints; BRD 14 builds on an existing Flutter ADB/scrcpy workflow | separate native Windows stack (no harness stack exists; revisit under Q-02) |
