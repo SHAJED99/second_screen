@@ -1,5 +1,5 @@
 ---
-updated: 2026-09-21
+updated: 2026-09-22
 status: accepted — follows ADR.md; D-09 and D-10 remain
 ---
 
@@ -80,6 +80,10 @@ No hardcoded OEM list. No universal-compatibility claim.
 The seam is the **connection/capability contract** — `ADR.md` §5. Five
 orthogonal axes; mode availability derived, never stored, so the UI can always
 say *why* a mode is unavailable.
+
+Across the C ABI (**D-11**): scalars are packed ints; structured payloads are
+UTF-8 JSON strings that native allocates and Dart frees. `NULL` means failure,
+never an empty result. The JSON carries SH-04's field names unchanged.
 
 ## Signing (D-01)
 

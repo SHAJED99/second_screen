@@ -1,6 +1,6 @@
 ---
-updated: 2026-09-21
-status: accepted — six decisions made; two remain
+updated: 2026-09-22
+status: accepted — seven decisions made; two remain
 decided: 2026-09-21 by the product owner
 evidence: project/docs/research/ (closed 2026-09-21)
 ---
@@ -22,6 +22,7 @@ open, plus transport and codec which stay measurement-gated by design.
 | **D-06** | Mode 1 APK | **Yes — auto-installed over ADB** | the headless renderer (R3) is **not** the primary path; user never installs by hand |
 | **D-07** | Mode 2 input paths | **Both UHID and AOA** | follows from D-05; both are first-class, neither is optional |
 | **D-08** | Windows shell | **Flutter + native components** | Flutter owns UI only; all OS-level work sits behind clean native interfaces |
+| **D-11** | Structured data across the native C ABI | **UTF-8 JSON strings** | scalars stay on the packed int ABI; structured payloads cross as heap JSON that Dart parses and then frees |
 
 ### D-05 — the probe rule, normative
 
@@ -35,6 +36,27 @@ otherwise                                 → Mode 2 unavailable, with a stated 
 "With a stated reason" is binding: the UI must distinguish *OEM policy denied
 UHID* from *no USB driver* from *not connected*. This is why mode availability
 is derived and never stored (§4, N3).
+
+### D-11 — the JSON boundary, normative
+
+Decided 2026-09-22, after BE-01 became the first task needing to carry
+structured data across the boundary. BE-07, BE-08, BE-09 and BE-12 all fit in
+a packed `int32`/`int64`; a `List<DeviceIdentity>` does not.
+
+JSON is the **transport representation of the SH-04 schema**, not a new schema.
+Field names are SH-04's; nothing is renamed on the wire.
+
+| rule | |
+|---|---|
+| encoding | UTF-8, null-terminated. Never UTF-16, never a length prefix |
+| ownership | native allocates, **Dart frees**. Every returning function has a matching free |
+| lifetime | Dart copies the bytes into a Dart `String`, then frees immediately. The pointer is invalid afterwards |
+| failure | `NULL` means the call failed. `NULL` is never a valid payload, so an empty result is `[]` or `{}`, never null |
+| shape | objects for records, arrays for lists |
+| scope | structured data only. Scalars stay on the packed int ABI — converting them would be slower and no clearer |
+
+Binding: a returning function without a matching free is a leak by
+construction, so the two are declared together in the same header.
 
 ### D-08 — the ownership line
 
