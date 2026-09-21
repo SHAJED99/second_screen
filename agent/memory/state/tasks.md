@@ -41,14 +41,14 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-10  ReachabilityWatcher                          ready
 └── BE-12  resolutionOptions()          pure            done  dbeb8ff
 
-EPIC-04  Windows UI shell                               ready
+EPIC-04  Windows UI shell                               done
 ├── FE-01  App shell + theme                            done  fa08e72
 ├── FE-02  Device card / list                           done
 ├── FE-03  Connection status, incl. unreachable         done
 ├── FE-04  Mode availability + reason                   done
 ├── FE-05  Resolution dropdown                          done
 ├── FE-06  Settings shell                               done
-└── FE-07  System tray                                  ready
+└── FE-07  System tray                                  done
 
 INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02, EPIC-03, EPIC-04
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
@@ -93,7 +93,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~FE-04~~ **done** | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | — |
 | ~~FE-05~~ **done** | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | — |
 | ~~FE-06~~ **done** | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | — |
-| FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | — |
+| ~~FE-07~~ **done** | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | — |
 | INT-01 | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
 | ~~INT-02~~ **done** `2d158f6` | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
 

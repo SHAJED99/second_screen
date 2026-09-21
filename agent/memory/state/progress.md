@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | FE-07 | done | system tray; close hides (M-11); tray_manager+window_manager, both MIT per D-01 |
 | 2026-09-22 | FE-06 | done | settings shell; R-16 guarded by render, wording and source scans |
 | 2026-09-22 | FE-05 | done | resolution dropdown; no free w/h path, guarded structurally; inert under D-09 |
 | 2026-09-22 | FE-04 | done | one distinct message per UnavailabilityReason; wording pinned by tests |
