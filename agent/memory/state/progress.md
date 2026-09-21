@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | FE-04 | done | one distinct message per UnavailabilityReason; wording pinned by tests |
 | 2026-09-22 | FE-03 | done | connection status; paired-but-unreachable reads distinctly from disconnected |
 | 2026-09-22 | FE-02 | done | device card + list + empty state, wired into the shell |
 | 2026-09-22 | ADB-BIN | done | platform-tools 36.0.0 pinned + fetched + verified; NOTICE ships with the package |

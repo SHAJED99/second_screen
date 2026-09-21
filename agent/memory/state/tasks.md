@@ -45,7 +45,7 @@ EPIC-04  Windows UI shell                               ready
 ├── FE-01  App shell + theme                            done  fa08e72
 ├── FE-02  Device card / list                           done
 ├── FE-03  Connection status, incl. unreachable         done
-├── FE-04  Mode availability + reason                   ready
+├── FE-04  Mode availability + reason                   done
 ├── FE-05  Resolution dropdown                          ready
 ├── FE-06  Settings shell                               ready
 └── FE-07  System tray                                  ready
@@ -90,7 +90,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~FE-01~~ **done** `fa08e72` | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |
 | ~~FE-02~~ **done** | `DeviceIdentity` | device card / list | no | `flutter/lib/features/devices/` | renders identity fields; empty state | F-19 | — |
 | ~~FE-03~~ **done** | axis state | status display | no | `…/features/status/` | *authorised but unreachable* renders distinctly from disconnected | R-07 | — |
-| FE-04 | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | — |
+| ~~FE-04~~ **done** | availability + reasons | availability display | no | `…/features/status/` | each `UnavailabilityReason` renders a distinct message | R-06, F-33 | — |
 | FE-05 | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | — |
 | FE-06 | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | — |
 | FE-07 | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | — |
