@@ -1,0 +1,8 @@
+# Keep LF everywhere. CRLF turns the frontmatter delimiter "---" into "---\r",
+# which Claude Code silently fails to parse — slash commands vanish.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.zip binary
