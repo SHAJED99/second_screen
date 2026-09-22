@@ -14,6 +14,7 @@ This file is the running register of what is **confirmed**.
 | `VR-001-phase0-p13.md` | Phase 0 + P1.3 read-only WCID probe | W-DIRTY | PASS |
 | `VR-002-p11-aoa-enumeration.md` | P1.1 AOA enumeration | W-DIRTY | PARTIAL — see below |
 | `VP-001-clean-host-v1-v2.md` | V1 / V2a / V2b procedure | W-CLEAN | **not executed** |
+| `VP-002-d09-mode1-gate.md` | D-09 measurement gate — M1-A (VDD + DDA) vs M1-B (own IddCx + swapchain) | W-D09 (Windows 11, no other indirect display) | **not executed** — no such host yet |
 
 ## Confirmed findings
 
