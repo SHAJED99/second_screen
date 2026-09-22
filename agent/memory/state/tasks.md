@@ -38,7 +38,7 @@ EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            done
 ├── BE-09  ConnectionStateMachine                       done
-├── BE-10  ReachabilityWatcher                          ready
+├── BE-10  ReachabilityWatcher                          done  d5d184e
 └── BE-12  resolutionOptions()          pure            done  dbeb8ff
 
 EPIC-04  Windows UI shell                               done
@@ -84,7 +84,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~BE-07~~ **done** | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
 | ~~BE-08~~ **done** | the five axes | `{mode1: bool, mode2: bool, reasons}` | **yes** | native, pure | matches ADR §5 formulas exactly; **no persisted availability field exists** | R-05, R-06 | — |
 | ~~BE-09~~ **done** | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | — |
-| BE-10 | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |
+| ~~BE-10~~ **done** `d5d184e` | — | reachability changes | no | native connection layer | USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE | R-07 | — |
 | BE-11 | apk path, serial | installed \| failed(reason); plus isInstalled, remove | no | native device layer | installs an arbitrary test APK, reports version, removes it | R-08, R-09 | — |
 | ~~BE-12~~ **done** `dbeb8ff` | `DisplayMetrics` | ordered list of aspect-locked resolutions | **yes** | native or Dart, pure | every option preserves the native ratio within tolerance; no free w/h path exists | R-15 | — |
 | ~~FE-01~~ **done** `fa08e72` | — | app shell, theme, navigation | no | `flutter/lib/app/` | builds; no hardcoded colors or raw TextStyle | conventions | OPS-02 |

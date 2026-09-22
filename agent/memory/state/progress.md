@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | BE-10 | done | poll-based watcher over D-11; USB→usbPresent on real device; mDNS→discoverable via adb's format (no live sighting on this bench) — d5d184e |
 | 2026-09-22 | BE-06 | done | in-memory per-serial cache validated against ro.build.id; probe counter proves no re-probe; aoa UNKNOWN pending BE-05 — 00c7718 |
 | 2026-09-22 | BE-04 | done | Q-08 T1 open of /dev/uhid as shell; AVAILABLE on both devices; denial is an answer — 4afac61 |
 | 2026-09-22 | BE-03 | done | physical wm size/density, never the override; matched against adb on both devices — 1927a93 |
