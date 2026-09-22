@@ -38,7 +38,7 @@ for D-09. The daily installation is never modified — no uninstall, no
 | 1 | agent | this runbook; `harness/d09/capture-baseline.ps1` (read-only) | no |
 | 2 | owner | make room on disk0 for the D-09 partitions (A-2, §5) | **yes** |
 | 3 | owner | write `Windows.iso` to a spare USB stick (Rufus or the Media Creation Tool) | formats the stick |
-| 4 | owner | power off; **disconnect disk1 (NVMe) and disk0 (HDD)**, so setup can neither write to the daily EFI partition nor add itself to the daily boot menu | physical |
+| 4 | owner | power off; **disconnect disk1 (the NVMe) and disk2 (the USB disk)**. disk0 stays, since it holds the target space; with no other disk attached, setup cannot write to the daily EFI partition or add itself to the daily boot menu | physical |
 | 5 | owner | custom install onto the target only; local account; no OEM suites, phone tools, spacedesk, TeamViewer, remote-desktop tools | formats the target |
 | 6 | owner | Arc A770 driver — the version is recorded (W-4); activation state recorded (an unactivated desktop draws a watermark into every frame) | no |
 | 7 | owner | firmware: UHD 770 off (A-5) | firmware |
@@ -79,6 +79,6 @@ configuration (S-3), and the baseline's `os.txt` is captured again then.
 |---|---|---|
 | R-1 | a shrink is a repartition; a power loss or a fault during it can damage the volume | copy irreplaceable E: data elsewhere first (this repo included) before the shrink |
 | R-2 | immovable files can cap the shrink well below 469 GB | one elevated `Get-PartitionSupportedSize -DriveLetter E` says how much actually moves, before anything is changed |
-| R-3 | in Windows setup, picking E: instead of the unallocated space would destroy its data | disconnect disk0's cabling? no — disk0 carries E:. Instead: verify the size of the selected entry, install only into "Unallocated Space", never use Format or Delete |
+| R-3 | disk0 must stay connected during setup, so E: is visible in the partition list and one wrong click would destroy it | install only into the entry named "Unallocated Space", after checking its size matches the shrink; never use Format or Delete in setup |
 | R-4 | the D-09 OS and E: share one spinning HDD — background I/O and seek latency reach the measurements | recorded as a limitation in each VR; identical for both candidates, so the comparison stays fair |
 | R-5 | native-boot VHDX would avoid repartitioning, but it adds an entry to the **daily** boot manager | rejected: the daily installation stays untouched |
