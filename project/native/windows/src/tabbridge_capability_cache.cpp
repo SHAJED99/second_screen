@@ -68,8 +68,12 @@ extern "C" int32_t tabbridge_read_capabilities(const char* serial) {
     return TABBRIDGE_CACHE_FAILED;
   }
 
-  const Entry entry{build_id, uhid, TABBRIDGE_AOA_UNKNOWN,
-                    TABBRIDGE_RENDERER_NONE};
+  const int32_t aoa = tabbridge_probe_aoa(serial);
+  if (aoa == TABBRIDGE_PROBE_FAILED) {
+    return TABBRIDGE_CACHE_FAILED;
+  }
+
+  const Entry entry{build_id, uhid, aoa, TABBRIDGE_RENDERER_NONE};
   if (uhid != TABBRIDGE_UHID_UNKNOWN && !build_id.empty()) {
     std::lock_guard<std::mutex> lock(g_mutex);
     g_entries[serial] = entry;

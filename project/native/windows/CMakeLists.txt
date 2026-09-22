@@ -14,6 +14,7 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_json.cpp"
   "src/tabbridge_device.cpp"
   "src/tabbridge_probe.cpp"
+  "src/tabbridge_aoa_host.cpp"
   "src/tabbridge_capability_cache.cpp"
   "src/tabbridge_reachability.cpp"
   "src/tabbridge_apk.cpp"
@@ -25,6 +26,7 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "include/tabbridge/tabbridge_json_internal.h"
   "include/tabbridge/tabbridge_adb_internal.h"
   "include/tabbridge/tabbridge_probe.h"
+  "include/tabbridge/tabbridge_aoa_host.h"
   "include/tabbridge/tabbridge_capability_cache.h"
   "include/tabbridge/tabbridge_reachability.h"
   "include/tabbridge/tabbridge_apk.h"
@@ -36,6 +38,9 @@ target_include_directories(${TABBRIDGE_NATIVE_TARGET}
 # Exports the symbol when building this library; importers see dllimport.
 target_compile_definitions(${TABBRIDGE_NATIVE_TARGET}
   PRIVATE TABBRIDGE_NATIVE_BUILDING)
+
+# BE-05: the host-driver scan reads device nodes through SetupAPI.
+target_link_libraries(${TABBRIDGE_NATIVE_TARGET} PRIVATE setupapi)
 
 target_compile_features(${TABBRIDGE_NATIVE_TARGET} PUBLIC cxx_std_17)
 

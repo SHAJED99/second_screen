@@ -39,3 +39,47 @@ UhidCapability probeUhid(String serial) {
   }
   return UhidCapability.values[index];
 }
+
+_ProbeDart? _probeAoa;
+
+typedef _SetDirNative = Void Function(Pointer<Uint8>);
+typedef _SetDirDart = void Function(Pointer<Uint8>);
+
+_SetDirDart? _setInfDirectory;
+
+_ProbeDart _bindAoa() => _probeAoa ??= openNativeLibrary()
+    .lookupFunction<_ProbeNative, _ProbeDart>('tabbridge_probe_aoa');
+
+/// Whether AOA is usable for [serial] (R-02), probed without taking USB from
+/// adb.
+///
+/// [AoaCapability.unsupported] when the device declares no accessory support;
+/// [AoaCapability.noHostDriver] when it does and Windows has no driver for
+/// the accessory interface. [AoaCapability.unknown] is no verdict — a Wi-Fi
+/// serial, a device that did not answer, or a host driver that could not be
+/// ruled out. Never [AoaCapability.available] until TabBridge's signed
+/// accessory driver exists (R-18). Throws [DeviceBridgeError] only when adb
+/// could not be run.
+AoaCapability probeAoa(String serial) {
+  final probe = _bindAoa();
+
+  final index = withNativeString(serial, (buffer) => probe(buffer));
+  if (index == _probeFailed) {
+    throw DeviceBridgeError('probeAoa($serial): adb could not run');
+  }
+  return AoaCapability.values[index];
+}
+
+/// Points the host-driver scan at another directory of .inf files, so tests
+/// can plant a package. Null restores `%windir%\INF`.
+void setInfDirectory(String? path) {
+  final set = _setInfDirectory ??= openNativeLibrary()
+      .lookupFunction<_SetDirNative, _SetDirDart>(
+        'tabbridge_set_inf_directory',
+      );
+  if (path == null) {
+    set(nullptr);
+    return;
+  }
+  withNativeString(path, (buffer) => set(buffer));
+}

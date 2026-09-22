@@ -36,6 +36,31 @@ extern "C" {
 // A denial is an answer, never a failure.
 TABBRIDGE_API int32_t tabbridge_probe_uhid(const char* serial);
 
+// BE-05 — AOA on this device and this host (R-02), without taking USB from
+// adb. Two separate facts, composed per ADR §5's `aoa` axis:
+//
+//   device  Android's FEATURE_USB_ACCESSORY, read over adb's shell
+//   host    WinUSB for the accessory interface — tabbridge_aoa_host.h
+//
+//   TABBRIDGE_AOA_UNSUPPORTED     the device declares no accessory support
+//   TABBRIDGE_AOA_NO_HOST_DRIVER  the device supports it and the host scan
+//                                 established that no driver exists
+//   TABBRIDGE_AOA_UNKNOWN         no verdict: a Wi-Fi serial (AOA is USB-only,
+//                                 so it waits for a USB probe), the device did
+//                                 not answer, or a host driver exists or could
+//                                 not be ruled out
+//   TABBRIDGE_PROBE_FAILED        adb could not be run
+//
+// Never TABBRIDGE_AOA_AVAILABLE: that needs TabBridge's signed accessory
+// driver (R-18), which does not exist yet. Confirming AOAv2 itself needs
+// GET_PROTOCOL on EP0, which adb owns; Q-13 puts AOAv2 on every device since
+// Android 4.1, and the start of an AOA session is where it gets confirmed.
+//
+// Not representable in ADR §5: an accessory session already held by another
+// application (CF-5). The device still reports its capability; that session
+// is not this probe's to see.
+TABBRIDGE_API int32_t tabbridge_probe_aoa(const char* serial);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif

@@ -29,8 +29,8 @@ extern "C" {
 //
 // A fresh probe is cached only when it reached a verdict: a UHID result of
 // UNKNOWN means the device did not answer, and caching that would make "not
-// attached" sticky. AOA stays UNKNOWN until BE-05 supplies its probe; the
-// renderer is NONE because nothing is probed for it here.
+// attached" sticky. AOA comes from BE-05's probe; the renderer is NONE
+// because nothing is probed for it here.
 TABBRIDGE_API int32_t tabbridge_read_capabilities(const char* serial);
 
 // Stores capabilities for `serial` as probed on `build_id`, replacing any
