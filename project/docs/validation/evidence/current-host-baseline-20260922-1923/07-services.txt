@@ -1,0 +1,345 @@
+﻿--- all services
+
+Name                                       Status StartType DisplayName                                                                       
+----                                       ------ --------- -----------                                                                       
+AarSvc_132417                             Stopped    Manual Agent Activation Runtime_132417                                                   
+AdobeUpdateService                        Running Automatic AdobeUpdateService                                                                
+agent_ovpnconnect                         Running Automatic OpenVPN Agent agent_ovpnconnect                                                   
+AGMService                                Running Automatic Adobe Genuine Software Monitor Service                                            
+AJRouter                                  Stopped    Manual AllJoyn Router Service                                                            
+ALG                                       Stopped    Manual Application Layer Gateway Service                                                 
+AppIDSvc                                  Stopped    Manual Application Identity                                                              
+Appinfo                                   Running    Manual Application Information                                                           
+AppMgmt                                   Stopped    Manual Application Management                                                            
+AppReadiness                              Stopped    Manual App Readiness                                                                     
+AppVClient                                Stopped  Disabled Microsoft App-V Client                                                            
+AppXSvc                                   Running    Manual AppX Deployment Service (AppXSVC)                                                 
+AssignedAccessManagerSvc                  Stopped    Manual AssignedAccessManager Service                                                     
+AudioEndpointBuilder                      Running Automatic Windows Audio Endpoint Builder                                                    
+Audiosrv                                  Running Automatic Windows Audio                                                                     
+autotimesvc                               Stopped    Manual Cellular Time                                                                     
+AxInstSV                                  Stopped    Manual ActiveX Installer (AxInstSV)                                                      
+battlenet_helpersvc                       Stopped    Manual Battle.net Update Helper Svc                                                      
+BcastDVRUserService_132417                Stopped    Manual GameDVR and Broadcast User Service_132417                                         
+BDESVC                                    Running    Manual BitLocker Drive Encryption Service                                                
+BFE                                       Running Automatic Base Filtering Engine                                                             
+BITS                                      Stopped    Manual Background Intelligent Transfer Service                                           
+BluetoothUserService_132417               Running    Manual Bluetooth User Support Service_132417                                             
+brave                                     Stopped Automatic Brave Update Service (brave)                                                      
+BraveElevationService                     Stopped    Manual Brave Elevation Service (BraveElevationService)                                   
+bravem                                    Stopped    Manual Brave Update Service (bravem)                                                     
+BrokerInfrastructure                      Running Automatic Background Tasks Infrastructure Service                                           
+BTAGService                               Running    Manual Bluetooth Audio Gateway Service                                                   
+BthAvctpSvc                               Running    Manual AVCTP service                                                                     
+bthserv                                   Running    Manual Bluetooth Support Service                                                         
+camsvc                                    Running    Manual Capability Access Manager Service                                                 
+CaptureService_132417                     Stopped    Manual CaptureService_132417                                                             
+cbdhsvc_132417                            Running    Manual Clipboard User Service_132417                                                     
+CDPSvc                                    Running Automatic Connected Devices Platform Service                                                
+CDPUserSvc_132417                         Running Automatic Connected Devices Platform User Service_132417                                    
+CertPropSvc                               Running    Manual Certificate Propagation                                                           
+chromoting                                Running Automatic Chrome Remote Desktop Service                                                     
+ClipSVC                                   Stopped    Manual Client License Service (ClipSVC)                                                  
+CloudflareWARP                            Running Automatic Cloudflare WARP                                                                   
+cloudidsvc                                Stopped    Manual Microsoft Cloud Identity Service                                                  
+CodexSandboxService.OpenAI.Codex          Running Automatic ChatGPT                                                                           
+com.docker.service                        Stopped    Manual Docker Desktop Service                                                            
+COMSysApp                                 Stopped    Manual COM+ System Application                                                           
+ConsentUxUserSvc_132417                   Stopped    Manual ConsentUX_132417                                                                  
+CoreMessagingRegistrar                    Running Automatic CoreMessaging                                                                     
+CoworkVMService                           Running Automatic Claude                                                                            
+cplspcon                                  Running Automatic Intel(R) Content Protection HDCP Service                                          
+CredentialEnrollmentManagerUserSvc_132417 Stopped    Manual CredentialEnrollmentManagerUserSvc_132417                                         
+CryptSvc                                  Running Automatic Cryptographic Services                                                            
+CscService                                Stopped    Manual Offline Files                                                                     
+DcomLaunch                                Running Automatic DCOM Server Process Launcher                                                      
+dcsvc                                     Stopped    Manual Declared Configuration(DC) service                                                
+defragsvc                                 Stopped    Manual Optimise drives                                                                   
+DeviceAssociationBrokerSvc_132417         Stopped    Manual DeviceAssociationBroker_132417                                                    
+DeviceAssociationService                  Running    Manual Device Association Service                                                        
+DeviceInstall                             Stopped    Manual Device Install Service                                                            
+DevicePickerUserSvc_132417                Stopped    Manual DevicePicker_132417                                                               
+DevicesFlowUserSvc_132417                 Stopped    Manual DevicesFlow_132417                                                                
+DevQueryBroker                            Running    Manual DevQuery Background Discovery Broker                                              
+Dhcp                                      Running Automatic DHCP Client                                                                       
+diagnosticshub.standardcollector.service  Stopped    Manual Microsoft (R) Diagnostics Hub Standard Collector Service                          
+diagsvc                                   Stopped    Manual Diagnostic Execution Service                                                      
+DiagTrack                                 Running Automatic Connected User Experiences and Telemetry                                          
+DialogBlockingService                     Stopped  Disabled DialogBlockingService                                                             
+DispBrokerDesktopSvc                      Running Automatic Display Policy Service                                                            
+DisplayEnhancementService                 Stopped    Manual Display Enhancement Service                                                       
+DmEnrollmentSvc                           Stopped    Manual Device Management Enrollment Service                                              
+dmwappushservice                          Stopped    Manual Device Management Wireless Application Protocol (WAP) Push message Routing Service
+Dnscache                                  Running Automatic DNS Client                                                                        
+DoSvc                                     Stopped Automatic Delivery Optimization                                                             
+dot3svc                                   Stopped    Manual Wired AutoConfig                                                                  
+DPS                                       Running Automatic Diagnostic Policy Service                                                         
+DSAService                                Running Automatic Intel(R) Driver & Support Assistant                                               
+DSAUpdateService                          Running Automatic Intel(R) Driver & Support Assistant Updater                                       
+DsmSvc                                    Stopped    Manual Device Setup Manager                                                              
+DsSvc                                     Stopped    Manual Data Sharing Service                                                              
+DusmSvc                                   Running Automatic Data Usage                                                                        
+Eaphost                                   Stopped    Manual Extensible Authentication Protocol                                                
+EasyAntiCheat                             Stopped    Manual EasyAntiCheat                                                                     
+edgeupdate                                Stopped Automatic Microsoft Edge Update Service (edgeupdate)                                        
+edgeupdatem                               Stopped    Manual Microsoft Edge Update Service (edgeupdatem)                                       
+EFS                                       Running    Manual Encrypting File System (EFS)                                                      
+embeddedmode                              Stopped    Manual Embedded Mode                                                                     
+EntAppSvc                                 Stopped    Manual Enterprise App Management Service                                                 
+ESRV_SVC_QUEENCREEK                       Running Automatic Energy Server Service queencreek                                                  
+EventLog                                  Running Automatic Windows Event Log                                                                 
+EventSystem                               Running Automatic COM+ Event System                                                                 
+Fax                                       Stopped    Manual Fax                                                                               
+fdPHost                                   Running    Manual Function Discovery Provider Host                                                  
+FDResPub                                  Running    Manual Function Discovery Resource Publication                                           
+fhsvc                                     Stopped    Manual File History Service                                                              
+FontCache                                 Running Automatic Windows Font Cache Service                                                        
+FrameServer                               Stopped    Manual Windows Camera Frame Server                                                       
+GameInputSvc                              Stopped    Manual GameInput Service                                                                 
+GoogleChromeElevationService              Stopped    Manual Google Chrome Elevation Service (GoogleChromeElevationService)                    
+GoogleUpdaterInternalService152.0.7933.0  Stopped Automatic Google updater internal service (GoogleUpdaterInternalService152.0.7933.0)        
+GoogleUpdaterService152.0.7933.0          Stopped Automatic Google updater service (GoogleUpdaterService152.0.7933.0)                         
+gpsvc                                     Running Automatic Group Policy Client                                                               
+GraphicsPerfSvc                           Stopped    Manual GraphicsPerfSvc                                                                   
+HgClientService                           Stopped    Manual Host Guardian Client Service                                                      
+hidserv                                   Running    Manual Human Interface Device Service                                                    
+hns                                       Running    Manual Host Network Service                                                              
+HvHost                                    Running    Manual HV Host Service                                                                   
+icssvc                                    Stopped    Manual Windows Mobile Hotspot Service                                                    
+IKEEXT                                    Running Automatic IKE and AuthIP IPsec Keying Modules                                               
+InstallService                            Running    Manual Microsoft Store Install Service                                                   
+Intel(R) Platform License Manager Service Stopped Automatic Intel(R) Platform License Manager Service                                         
+Intel(R) SUR QC SAM                       Stopped    Manual Intel(R) SUR QC Software Asset Manager                                            
+IntelGFXFWupdateTool                      Stopped  Disabled Intel(R) Graphics Firmware Update Service                                         
+IntelGraphicsSoftwareService              Running Automatic Intel® Graphics Software Service                                                  
+iphlpsvc                                  Running Automatic IP Helper                                                                         
+IpxlatCfgSvc                              Stopped    Manual IP Translation Configuration Service                                              
+jhi_service                               Running Automatic Intel(R) Dynamic Application Loader Host Interface Service                        
+KeyIso                                    Running    Manual CNG Key Isolation                                                                 
+KtmRm                                     Stopped    Manual KtmRm for Distributed Transaction Coordinator                                     
+LanmanServer                              Running Automatic Server                                                                            
+LanmanWorkstation                         Running Automatic Workstation                                                                       
+lfsvc                                     Running    Manual Geolocation Service                                                               
+LicenseManager                            Running    Manual Windows License Manager Service                                                   
+lltdsvc                                   Stopped    Manual Link-Layer Topology Discovery Mapper                                              
+lmhosts                                   Running    Manual TCP/IP NetBIOS Helper                                                             
+LSM                                       Running Automatic Local Session Manager                                                             
+LxpSvc                                    Stopped    Manual Language Experience Service                                                       
+LxssManager                               Stopped    Manual LxssManager                                                                       
+LxssManagerUser_132417                    Stopped    Manual LxssManagerUser_132417                                                            
+MapsBroker                                Stopped Automatic Downloaded Maps Manager                                                           
+McpManagementService                      Stopped    Manual McpManagementService                                                              
+MDCoreSvc                                 Running Automatic Microsoft Defender Core Service                                                   
+MessagingService_132417                   Stopped    Manual MessagingService_132417                                                           
+MicrosoftEdgeElevationService             Stopped    Manual Microsoft Edge Elevation Service (MicrosoftEdgeElevationService)                  
+MixedRealityOpenXRSvc                     Stopped    Manual Windows Mixed Reality OpenXR Service                                              
+mpssvc                                    Running Automatic Windows Defender Firewall                                                         
+MSDTC                                     Stopped    Manual Distributed Transaction Coordinator                                               
+MSI_Case_Service                          Running Automatic MSI_Case_Service                                                                  
+MSI_Center_Service                        Running Automatic MSI Center Service                                                                
+MSiSCSI                                   Stopped    Manual Microsoft iSCSI Initiator Service                                                 
+msiserver                                 Stopped    Manual Windows Installer                                                                 
+MsKeyboardFilter                          Stopped  Disabled Microsoft Keyboard Filter                                                         
+NaturalAuthentication                     Stopped    Manual Natural Authentication                                                            
+NcaSvc                                    Stopped    Manual Network Connectivity Assistant                                                    
+NcbService                                Running    Manual Network Connection Broker                                                         
+NcdAutoSetup                              Running    Manual Network Connected Devices Auto-Setup                                              
+Netlogon                                  Stopped    Manual Netlogon                                                                          
+Netman                                    Stopped    Manual Network Connections                                                               
+netprofm                                  Running    Manual Network List Service                                                              
+NetSetupSvc                               Stopped    Manual Network Setup Service                                                             
+NetTcpPortSharing                         Stopped  Disabled Net.Tcp Port Sharing Service                                                      
+NgcCtnrSvc                                Running    Manual Microsoft Passport Container                                                      
+NgcSvc                                    Running    Manual Microsoft Passport                                                                
+NlaSvc                                    Running Automatic Network Location Awareness                                                        
+nsi                                       Running Automatic Network Store Interface Service                                                   
+nvagent                                   Running    Manual Network Virtualization Service                                                    
+OneSyncSvc_132417                         Running Automatic Sync Host_132417                                                                  
+ovpnhelper_service                        Running Automatic OpenVPN Connect Helper Service                                                    
+p2pimsvc                                  Stopped    Manual Peer Networking Identity Manager                                                  
+p2psvc                                    Stopped    Manual Peer Networking Grouping                                                          
+PcaSvc                                    Running    Manual Program Compatibility Assistant Service                                           
+PCManager Service Store                   Running Automatic Microsoft PC Manager Service                                                      
+PeerDistSvc                               Stopped    Manual BranchCache                                                                       
+perceptionsimulation                      Stopped    Manual Windows Perception Simulation Service                                             
+PerfHost                                  Stopped    Manual Performance Counter DLL Host                                                      
+PhoneSvc                                  Running    Manual Phone Service                                                                     
+PimIndexMaintenanceSvc_132417             Stopped    Manual Contact Data_132417                                                               
+pla                                       Stopped    Manual Performance Logs & Alerts                                                         
+PlugPlay                                  Running    Manual Plug and Play                                                                     
+PMBDeviceInfoProvider                     Running Automatic PMBDeviceInfoProvider                                                             
+PNRPAutoReg                               Stopped    Manual PNRP Machine Name Publication Service                                             
+PNRPsvc                                   Stopped    Manual Peer Name Resolution Protocol                                                     
+PolicyAgent                               Running    Manual IPsec Policy Agent                                                                
+Power                                     Running Automatic Power                                                                             
+PrintNotify                               Stopped    Manual Printer Extensions and Notifications                                              
+PrintWorkflowUserSvc_132417               Stopped    Manual PrintWorkflow_132417                                                              
+ProfSvc                                   Running Automatic User Profile Service                                                              
+PushToInstall                             Stopped    Manual Windows PushToInstall Service                                                     
+qcmtusvc                                  Running Automatic Qualcomm MTU Service                                                              
+QMEmulatorService                         Running Automatic QMEmulatorService                                                                 
+QWAVE                                     Stopped    Manual Quality Windows Audio Video Experience                                            
+RasAuto                                   Stopped    Manual Remote Access Auto Connection Manager                                             
+RasMan                                    Running Automatic Remote Access Connection Manager                                                  
+RemoteAccess                              Stopped  Disabled Routing and Remote Access                                                         
+RemoteRegistry                            Stopped  Disabled Remote Registry                                                                   
+RetailDemo                                Stopped    Manual Retail Demo Service                                                               
+RmSvc                                     Running    Manual Radio Management Service                                                          
+RpcEptMapper                              Running Automatic RPC Endpoint Mapper                                                               
+RpcLocator                                Stopped    Manual Remote Procedure Call (RPC) Locator                                               
+RpcSs                                     Running Automatic Remote Procedure Call (RPC)                                                       
+RtkAudioUniversalService                  Running Automatic Realtek Audio Universal Service                                                   
+SamSs                                     Running Automatic Security Accounts Manager                                                         
+SCardSvr                                  Stopped    Manual Smart Card                                                                        
+ScDeviceEnum                              Stopped    Manual Smart Card Device Enumeration Service                                             
+Schedule                                  Running Automatic Task Scheduler                                                                    
+SCPolicySvc                               Stopped    Manual Smart Card Removal Policy                                                         
+SDRSVC                                    Stopped    Manual Windows Backup                                                                    
+seclogon                                  Stopped    Manual Secondary Logon                                                                   
+SecurityHealthService                     Running    Manual Windows Security Service                                                          
+SEMgrSvc                                  Running    Manual Payments and NFC/SE Manager                                                       
+SENS                                      Running Automatic System Event Notification Service                                                 
+Sense                                     Stopped    Manual Sense                                                                             
+SensorDataService                         Stopped    Manual Sensor Data Service                                                               
+SensorService                             Stopped    Manual Sensor Service                                                                    
+SensrSvc                                  Stopped    Manual Sensor Monitoring Service                                                         
+SessionEnv                                Running    Manual Remote Desktop Configuration                                                      
+SharedAccess                              Running    Manual Internet Connection Sharing (ICS)                                                 
+SharedRealitySvc                          Stopped    Manual Spatial Data Service                                                              
+ShellHWDetection                          Running Automatic Shell Hardware Detection                                                          
+shpamsvc                                  Stopped  Disabled Shared PC Account Manager                                                         
+smphost                                   Stopped    Manual Microsoft Storage Spaces SMP                                                      
+SmsRouter                                 Stopped    Manual Microsoft Windows SMS Router Service.                                             
+SNMPTRAP                                  Stopped    Manual SNMP Trap                                                                         
+spacedeskService                          Running Automatic spacedeskService                                                                  
+spectrum                                  Stopped    Manual Windows Perception Service                                                        
+Spooler                                   Running Automatic Print Spooler                                                                     
+sppsvc                                    Stopped Automatic Software Protection                                                               
+SSDPSRV                                   Running    Manual SSDP Discovery                                                                    
+ssh-agent                                 Stopped  Disabled OpenSSH Authentication Agent                                                      
+sshd                                      Running Automatic OpenSSH SSH Server                                                                
+SstpSvc                                   Running    Manual Secure Socket Tunneling Protocol Service                                          
+StateRepository                           Running    Manual State Repository Service                                                          
+stisvc                                    Running Automatic Windows Image Acquisition (WIA)                                                   
+StorSvc                                   Running Automatic Storage Service                                                                   
+svsvc                                     Stopped    Manual Spot Verifier                                                                     
+swprv                                     Stopped    Manual Microsoft Software Shadow Copy Provider                                           
+SysMain                                   Running Automatic SysMain                                                                           
+SystemEventsBroker                        Running Automatic System Events Broker                                                              
+SystemUsageReportSvc_QUEENCREEK           Running Automatic Intel(R) System Usage Report Service SystemUsageReportSvc_QUEENCREEK              
+TabletInputService                        Running Automatic Touch Keyboard and Handwriting Panel Service                                      
+Tailscale                                 Running Automatic Tailscale                                                                         
+TapiSrv                                   Stopped    Manual Telephony                                                                         
+TeamViewer                                Running Automatic TeamViewer                                                                        
+TermService                               Running    Manual Remote Desktop Services                                                           
+Themes                                    Running Automatic Themes                                                                            
+TieringEngineService                      Stopped    Manual Storage Tiers Management                                                          
+TimeBrokerSvc                             Running    Manual Time Broker                                                                       
+TokenBroker                               Running    Manual Web Account Manager                                                               
+TrkWks                                    Running Automatic Distributed Link Tracking Client                                                  
+TroubleshootingSvc                        Stopped    Manual Recommended Troubleshooting Service                                               
+TrustedInstaller                          Stopped    Manual Windows Modules Installer                                                         
+tzautoupdate                              Stopped    Manual Auto Time Zone Updater                                                            
+UdkUserSvc_132417                         Stopped    Manual Udk User Service_132417                                                           
+UevAgentService                           Stopped  Disabled User Experience Virtualization Service                                            
+uhssvc                                    Stopped  Disabled Microsoft Update Health Service                                                   
+UmRdpService                              Running    Manual Remote Desktop Services UserMode Port Redirector                                  
+UnistoreSvc_132417                        Stopped    Manual User Data Storage_132417                                                          
+upnphost                                  Stopped    Manual UPnP Device Host                                                                  
+USER_ESRV_SVC_QUEENCREEK                  Stopped    Manual User Energy Server Service queencreek                                             
+UserDataSvc_132417                        Stopped    Manual User Data Access_132417                                                           
+UserManager                               Running Automatic User Manager                                                                      
+UsoSvc                                    Running Automatic Update Orchestrator Service                                                       
+VacSvc                                    Stopped    Manual Volumetric Audio Compositor Service                                               
+VaultSvc                                  Running    Manual Credential Manager                                                                
+VBoxSDS                                   Stopped    Manual VirtualBox system service                                                         
+vds                                       Stopped    Manual Virtual Disk                                                                      
+vmcompute                                 Running    Manual Hyper-V Host Compute Service                                                      
+vmicguestinterface                        Stopped    Manual Hyper-V Guest Service Interface                                                   
+vmicheartbeat                             Stopped    Manual Hyper-V Heartbeat Service                                                         
+vmickvpexchange                           Stopped    Manual Hyper-V Data Exchange Service                                                     
+vmicrdv                                   Stopped    Manual Hyper-V Remote Desktop Virtualization Service                                     
+vmicshutdown                              Stopped    Manual Hyper-V Guest Shutdown Service                                                    
+vmictimesync                              Stopped    Manual Hyper-V Time Synchronization Service                                              
+vmicvmsession                             Stopped    Manual Hyper-V PowerShell Direct Service                                                 
+vmicvss                                   Stopped    Manual Hyper-V Volume Shadow Copy Requestor                                              
+vmms                                      Running Automatic Hyper-V Virtual Machine Management                                                
+VSInstallerElevationService               Stopped    Manual Visual Studio Installer Elevation Service                                         
+VSS                                       Stopped    Manual Volume Shadow Copy                                                                
+VSStandardCollectorService150             Stopped    Manual Visual Studio Standard Collector Service 150                                      
+W32Time                                   Stopped    Manual Windows Time                                                                      
+WaaSMedicSvc                              Stopped    Manual Windows Update Medic Service                                                      
+WalletService                             Stopped    Manual WalletService                                                                     
+WarpJITSvc                                Stopped    Manual WarpJITSvc                                                                        
+wbengine                                  Stopped    Manual Block Level Backup Engine Service                                                 
+WbioSrvc                                  Stopped    Manual Windows Biometric Service                                                         
+Wcmsvc                                    Running Automatic Windows Connection Manager                                                        
+wcncsvc                                   Stopped    Manual Windows Connect Now - Config Registrar                                            
+WdiServiceHost                            Running    Manual Diagnostic Service Host                                                           
+WdiSystemHost                             Stopped    Manual Diagnostic System Host                                                            
+WdNisSvc                                  Running    Manual Microsoft Defender Antivirus Network Inspection Service                           
+WebClient                                 Stopped    Manual WebClient                                                                         
+Wecsvc                                    Stopped    Manual Windows Event Collector                                                           
+WEPHOSTSVC                                Stopped    Manual Windows Encryption Provider Host Service                                          
+wercplsupport                             Stopped    Manual Problem Reports Control Panel Support                                             
+WerSvc                                    Stopped    Manual Windows Error Reporting Service                                                   
+WFDSConMgrSvc                             Stopped    Manual Wi-Fi Direct Services Connection Manager Service                                  
+WiaRpc                                    Stopped    Manual Still Image Acquisition Events                                                    
+WinDefend                                 Running Automatic Microsoft Defender Antivirus Service                                              
+WinHttpAutoProxySvc                       Running    Manual WinHTTP Web Proxy Auto-Discovery Service                                          
+Winmgmt                                   Running Automatic Windows Management Instrumentation                                                
+WinRM                                     Stopped    Manual Windows Remote Management (WS-Management)                                         
+wisvc                                     Stopped    Manual Windows Insider Service                                                           
+WlanSvc                                   Running Automatic WLAN AutoConfig                                                                   
+wlidsvc                                   Stopped    Manual Microsoft Account Sign-in Assistant                                               
+wlpasvc                                   Stopped    Manual Local Profile Assistant Service                                                   
+WManSvc                                   Stopped    Manual Windows Management Service                                                        
+wmiApSrv                                  Stopped    Manual WMI Performance Adapter                                                           
+WMIRegistrationService                    Running Automatic Intel(R) Management Engine WMI Provider Registration                              
+WMPNetworkSvc                             Stopped    Manual Windows Media Player Network Sharing Service                                      
+workfolderssvc                            Stopped    Manual Work Folders                                                                      
+WpcMonSvc                                 Stopped    Manual Parental Controls                                                                 
+WPDBusEnum                                Stopped    Manual Portable Device Enumerator Service                                                
+WpnService                                Running Automatic Windows Push Notifications System Service                                         
+WpnUserService_132417                     Running Automatic Windows Push Notifications User Service_132417                                    
+WsaService                                Running    Manual Windows Subsystem for Android™                                                    
+wscsvc                                    Running Automatic Security Center                                                                   
+WSearch                                   Running Automatic Windows Search                                                                    
+WSLService                                Running Automatic WSL Service                                                                       
+wuauserv                                  Running    Manual Windows Update                                                                    
+WwanSvc                                   Stopped    Manual WWAN AutoConfig                                                                   
+XblAuthManager                            Stopped    Manual Xbox Live Auth Manager                                                            
+XblGameSave                               Stopped    Manual Xbox Live Game Save                                                               
+XboxGipSvc                                Stopped    Manual Xbox Accessory Management Service                                                 
+XboxNetApiSvc                             Stopped    Manual Xbox Live Networking Service                                                      
+
+
+--- service binaries for the D-09-relevant ones
+
+Name                                      State   StartMode PathName                                                                                                                                                                 
+----                                      -----   --------- --------                                                                                                                                                                 
+chromoting                                Running Auto      "C:\Program Files (x86)\Google\Chrome Remote Desktop\154.0.8037.40\remoting_host.exe" --type=daemon --host-config="C:\ProgramData\Google\Chrome Remote Desktop\host.json"
+com.docker.service                        Stopped Manual    "C:\Program Files\Docker\Docker\com.docker.service"                                                                                                                      
+DisplayEnhancementService                 Stopped Manual    C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p                                                                                                       
+GraphicsPerfSvc                           Stopped Manual    C:\Windows\System32\svchost.exe -k GraphicsPerfSvcGroup                                                                                                                  
+Intel(R) Platform License Manager Service Stopped Auto      C:\Windows\System32\DriverStore\FileRepository\iclsclient.inf_amd64_fc84dfa25a6a7727\lib\PlatformLicenseManagerService.exe                                               
+Intel(R) SUR QC SAM                       Stopped Manual    "C:\Program Files\Intel\SUR\QUEENCREEK\Updater\bin\IntelSoftwareAssetManagerService.exe"                                                                                 
+IntelGFXFWupdateTool                      Stopped Disabled  C:\Windows\System32\DriverStore\FileRepository\iigd_dch_d.inf_amd64_175eecdb00c97fde\IntelGFXFWupdateTool.exe                                                            
+IntelGraphicsSoftwareService              Running Auto      "C:\Program Files\Intel\Intel Graphics Software\IntelGraphicsSoftware.Service.exe"                                                                                       
+Sense                                     Stopped Manual    "C:\Program Files\Windows Defender Advanced Threat Protection\MsSense.exe"                                                                                               
+SessionEnv                                Running Manual    C:\Windows\System32\svchost.exe -k netsvcs -p                                                                                                                            
+spacedeskService                          Running Auto      "C:\Program Files\datronicsoft\spacedesk\spacedeskService.exe"                                                                                                           
+TeamViewer                                Running Auto      "C:\Program Files\TeamViewer\TeamViewer_Service.exe"                                                                                                                     
+TermService                               Running Manual    C:\Windows\System32\svchost.exe -k NetworkService                                                                                                                        
+UmRdpService                              Running Manual    C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p                                                                                                       
+UsoSvc                                    Running Auto      C:\Windows\system32\svchost.exe -k netsvcs -p                                                                                                                            
+VBoxSDS                                   Stopped Manual    "C:\Program Files\Oracle\VirtualBox\VBoxSDS.exe"                                                                                                                         
+vmcompute                                 Running Manual    C:\Windows\system32\vmcompute.exe                                                                                                                                        
+vmms                                      Running Auto      C:\Windows\system32\vmms.exe                                                                                                                                             
+WaaSMedicSvc                              Stopped Manual    C:\Windows\system32\svchost.exe -k wusvcs -p                                                                                                                             
+WinDefend                                 Running Auto      "C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26080.4-0\MsMpEng.exe"                                                                                          
+WSLService                                Running Auto      "C:\Program Files\WSL\wslservice.exe"                                                                                                                                    
+wuauserv                                  Running Manual    C:\Windows\system32\svchost.exe -k netsvcs -p                                                                                                                            
+
+
+

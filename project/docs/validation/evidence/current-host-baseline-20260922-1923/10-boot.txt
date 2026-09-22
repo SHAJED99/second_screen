@@ -1,0 +1,8 @@
+﻿bcdedit /enum all - the pre-change boot configuration. TESTSIGNING, DEBUG,
+NOINTEGRITYCHECKS and FLIGHTSIGNING appear as explicit lines only when set.
+The boot configuration data store could not be opened.
+Access is denied.
+--- /v (identifiers in full)
+The boot configuration data store could not be opened.
+Access is denied.
+

@@ -1,0 +1,37 @@
+﻿system     : Micro-Star International Co., Ltd. MS-7E07
+motherboard: Micro-Star International Co., Ltd. PRO Z790-A WIFI DDR4 (MS-7E07) rev 1.0 serial 07E0711_N41E888571
+BIOS       : American Megatrends International, LLC. 1.F0, released 09/30/2024 06:00:00
+CPU        : 13th Gen Intel(R) Core(TM) i5-13600K
+cores      : 14 physical / 20 logical
+RAM        : 31.8 GB total
+
+BankLabel Manufacturer PartNumber           GB Speed ConfiguredClockSpeed
+--------- ------------ ----------           -- ----- --------------------
+BANK 0    Corsair      CMK16GX4M1Z3600C18   16  3600                 3600
+BANK 0    Corsair      CMK16GX4M1Z3600C18   16  3600                 3600
+
+
+--- USB host controllers
+
+Status FriendlyName                                                    InstanceId                                                  
+------ ------------                                                    ----------                                                  
+OK     USB Root Hub (USB 3.0)                                          USB\ROOT_HUB30\4&3362E24A&0&0                               
+OK     Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft) PCI\VEN_8086&DEV_7A60&SUBSYS_7E071462&REV_11\3&11583659&0&A0
+
+
+--- USB devices relevant to D-09 (phone, hubs, storage)
+
+Status Class                 FriendlyName                                                    InstanceId                                                            
+------ -----                 ------------                                                    ----------                                                            
+OK     USB                   USB Root Hub (USB 3.0)                                          USB\ROOT_HUB30\4&3362E24A&0&0                                         
+OK     USB                   USB Composite Device                                            USB\VID_0DB0&PID_D1D7\5&14876EA3&0&5                                  
+OK     USB                   USB Mass Storage Device                                         USB\VID_8564&PID_7000\____________C120ST7K                            
+OK     WPD                   Transcend                                                       SWD\WPDBUSENUM\{0DC58A8A-6101-11F1-B360-806E6F6E6963}#0000000000100000
+OK     AndroidUsbDeviceClass Android Composite ADB Interface                                 USB\VID_18D1&PID_4EE7\E4813F500601                                    
+OK     USB                   USB Composite Device                                            USB\VID_09DA&PID_2268\6&369FA55F&0&1                                  
+OK     USB                   Generic USB Hub                                                 USB\VID_05E3&PID_0608\5&14876EA3&0&12                                 
+OK     USB                   Generic USB Hub                                                 USB\VID_05E3&PID_0608\5&14876EA3&0&13                                 
+OK     USB                   Intel(R) USB 3.20 eXtensible Host Controller - 1.20 (Microsoft) PCI\VEN_8086&DEV_7A60&SUBSYS_7E071462&REV_11\3&11583659&0&A0          
+
+
+

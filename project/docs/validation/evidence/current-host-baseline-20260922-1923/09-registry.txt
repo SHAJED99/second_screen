@@ -1,0 +1,354 @@
+﻿=== HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State
+    (Secure Boot state as Windows sees it)
+    PolicyPublisher = {77fa9abd-0359-4d32-bd60-28f4e78f784b}
+    PolicyVersion = 1
+    UEFISecureBootEnabled = 1
+=== HKLM:\SYSTEM\CurrentControlSet\Control
+    (SystemStartOptions - shows TESTSIGNING/DEBUG when set)
+    SystemStartOptions =  NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO  NOVGA
+    CurrentUser = USERNAME
+=== HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy
+    (code integrity policy options)
+    SkuPolicyRequired = 0
+=== HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard
+    (VBS / HVCI configuration)
+    CachedDrtmAuthIndex = 0
+    RequireMicrosoftSignedBootChain = 1
+    subkeys: Scenarios
+=== HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers
+    (global graphics driver settings (HwSchMode, TDR))
+    DxgKrnlVersion = 49156
+    MinDxgKrnlVersion = 20499
+    PlatformSupportMiracast = 1
+    TdrDebugMode = 3
+    TdrDelay = 8
+    TdrLevel = 3
+    subkeys: AdditionalModeLists, BasicDisplay, BlockList, Configuration, Connectivity, DCI, FeatureSetUsage, MemoryManager, MonitorDataStore, ScaleFactors, TdrWatch, UseNewKey
+=== HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Configuration
+    (saved display topologies - a new display adds entries here)
+Get-Item : Requested registry access is not allowed.
+At C:\Users\SRPPC3\AppData\Local\Temp\claude\e--Code-Claude-Project-second-screen\c3485857-a7d7-4185-a434-292d294f0ea0\scratchpad\host-snapshot.ps1:151 char:21
++             $item = Get-Item $k.p
++                     ~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (HKEY_LOCAL_MACH...s\Configuration:String) [Get-Item], SecurityExcepti    on
+    + FullyQualifiedErrorId : System.Security.SecurityException,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+You cannot call a method on a null-valued expression.
+At C:\Users\SRPPC3\AppData\Local\Temp\claude\e--Code-Claude-Project-second-screen\c3485857-a7d7-4185-a434-292d294f0ea0\scratchpad\host-snapshot.ps1:152 char:13
++             $item.GetValueNames() | Sort-Object | ForEach-Object { "  ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+You cannot call a method on a null-valued expression.
+At C:\Users\SRPPC3\AppData\Local\Temp\claude\e--Code-Claude-Project-second-screen\c3485857-a7d7-4185-a434-292d294f0ea0\scratchpad\host-snapshot.ps1:153 char:13
++             $sub = $item.GetSubKeyNames() | Sort-Object
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+    subkeys: AdditionalModeLists, BasicDisplay, BlockList, Configuration, Connectivity, DCI, FeatureSetUsage, MemoryManager, MonitorDataStore, ScaleFactors, TdrWatch, UseNewKey
+=== HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}
+    (display adapter class - one subkey per installed display driver)
+    Class = Display
+    ClassDesc = @c_display.inf,%ClassDesc%;Display adapters
+    IconPath = %SystemRoot%\system32\setupapi.dll,-1
+    LastDeleteDate = 243,118,144,100,38,219,220,1
+    LowerLogoVersion = 6.0
+    subkeys: 0000, 0001, 0002, 0003, 0004, 0005, Configuration, Properties
+=== HKLM:\SOFTWARE\Microsoft\Windows\Dwm
+    (desktop compositor settings)
+    AnimationAttributionEnabled = 1
+    AnimationAttributionHashingEnabled = 1
+    DwmInitSessionActivityId_00000001 = 927A508D-4A69-0004-F650-7A92694ADD01
+    DwmInitSessionActivityId_00000002 = 6C52B9EC-4140-0004-FF5D-576C4041DD01
+    DwmInitSessionActivityId_00000003 = 65FBC936-2C4C-0002-4ABE-0E664C2CDD01
+    GradientWhitePixelGPUBlacklist = 10DE:0245 10DE:009d 10DE:029e 10DE:029d 10DE:029f 10DE:029c 10DE:029b 10DE:029a 10DE:01de 10DE:01dc 10DE:01d7 10DE:01da 10DE:01db 10DE:039e 10DE:039c 10DE:039a 10DE:019e 10DE:019d 10DE:040f 10DE:040a 10DE:040e 10DE:040d 10DE:040c 10DE:040b 10DE:042f 10DE:042d 10DE:042a 10DE:042b 10DE:0429 10DE:061a 10DE:0619 10DE:061b 10DE:061d 10DE:061c 10DE:061e 10DE:061f 10DE:0638 10DE:063a 10DE:0658 10DE:0659 10DE:065a 10DE:065c 10DE:06fd 10DE:06f8 10DE:06fa 10DE:06f9 10DE:06fb 10DE:06ea 10DE:06eb 10DE:06dd 10DE:06d9 10DE:06d8 10DE:06dc 10DE:109b 10DE:06da 10DE:109a 10DE:0e3a 10DE:0e3b 10DE:0dd8 10DE:0dda 10DE:0df8 10DE:0dfa 10DE:0df9 10DE:1057 10DE:11bb 10DE:11b4 10DE:11ba 10DE:11be 10DE:11b6 10DE:11bd 10DE:11b7 10DE:11bc 10DE:11b8 10DE:11fa 10DE:11fc 10DE:0fff 10DE:0ffe 10DE:0ff9 10DE:0ff3 10DE:0ffa 10DE:0ffc 10DE:0ff6 10DE:0ffb 10DE:0ff8 10DE:103c 10DE:103a 10DE:12ba 10DE:12b9 10DE:13bc 10DE:13ba 10DE:13bb 10DE:13b3 10DE:13b1 10DE:13b6 10DE:13b0 10DE:13b2 10DE:13b4 10DE:137a 10DE:137b 10DE:17f1 10DE:17f0 10DE:13f1 10DE:13f0 10DE:13fa 10DE:13f9 10DE:13f8 10DE:13fb 10DE:1430 10DE:1436 10DE:15f0 10DE:1b30 10DE:1bb1 10DE:1bb0 10DE:1bb8 10DE:1bb7 10DE:1bb6 10DE:1c30 10DE:1cb1 10DE:1cb3 10DE:1cb2 10DE:05f9 10DE:05ff 10DE:05fe 10DE:05fd 10DE:05ed 10DE:05f8 10DE:0cbc 10DE:0a38 10DE:0a3c 10DE:0a78 10DE:0a7c 10DE:05be 10DE:0103 10DE:0113 10DE:0153 10DE:017a 10DE:017c 10DE:0178 10DE:017b 10DE:018a 10DE:018c 10DE:018b 10DE:0188 10DE:0203 10DE:025b 10DE:0259 10DE:0258 10DE:0289 10DE:0288 10DE:028c 10DE:0309 10DE:0308 10DE:031c 10DE:032b 10DE:032a 10DE:0338 10DE:033f 10DE:034c 10DE:034e 10DE:00fc 10DE:00fd 10DE:00fe 10DE:00f8 10DE:004e 10DE:00ce 10DE:00cc 10DE:00cd 10DE:014a 10DE:014e 10DE:014d 10DE:0165
+    OneCoreNoBootDWM = 0
+    ShaderLinkingGPUBlacklist = 8086:08C* 8086:0BE* 8086:258* 8086:259* 8086:277* 8086:278* 8086:279* 8086:27A* 8086:29B* 8086:29C* 8086:29D* 8086:2E5* 8086:410* 8086:810* 8086:A00* 8086:A01*
+    subkeys: ExtendedComposition
+=== HKCU:\Software\Microsoft\DirectX\UserGpuPreferences
+    (per-application GPU pinning (W-4))
+    C:\Program Files\BlueStacks_nxt\HD-GLCheck.exe = GpuPreference=2;
+    C:\Program Files\BlueStacks_nxt\HD-Player.exe = GpuPreference=2;
+    GraphicsFeaturesNotificationConfig = 1
+=== HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots
+    (installed SDK/WDK roots (B-1))
+    {05E92631-CF1B-96C1-19D9-39DCF15BA92A} = Windows SDK DirectX x64 Remote x64
+    {30C701E2-E9BE-50F5-E6B5-0647A1FC0F15} = Universal CRT Tools x64 x64
+    {599B5A52-33FD-0EA6-D7F2-E62F2058A21C} = Application Verifier x64 External Package (DesktopEditions) x64
+    {6476A476-4BEC-E743-416B-2B67E9EDB0EA} = Windows App Certification Kit Native Components x64
+    {8A4CD158-E6B3-6D91-D7DE-10098BC980E2} = Application Verifier x64 External Package x64
+    {9624EAC7-C752-8DC3-33D7-6911F0889062} = Application Verifier x64 External Package (OnecoreUAP) x64
+    {ACB8119F-54A6-C93C-CA2F-3A1476EE8869} = Application Verifier x64 External Package (DesktopEditions) x64
+    {C53ECC06-72B1-FEBF-D241-038A4BC83E57} = Application Verifier x64 External Package (OnecoreUAP) x64
+    {C85A0AA9-2CF5-7B43-C078-4E8B7CE362D2} = Application Verifier x64 External Package (DesktopEditions) x64
+    {D5419286-34A7-E062-1C25-013A7FA94E9C} = Application Verifier x64 External Package x64
+    AppVerifier64BitAutomationRoot = C:\Program Files\Application Verifier\
+    KitsRoot10 = C:\Program Files (x86)\Windows Kits\10\
+    subkeys: 10.0.19041.0, 10.0.22621.0, 10.0.26100.0
+=== HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows Kits\Installed Roots
+    (installed SDK/WDK roots, 32-bit view (B-1))
+    {00406D62-A9D1-3A17-5808-B92632721F1C} = WinRT Intellisense PPI - Other Languages x86
+    {01E7E930-A0F4-5340-5E2D-92EFC9D5821D} = Windows Mobile Extension SDK Contracts x86
+    {02412F63-0779-EEC4-AB84-48DBAAE8FF51} = Windows Mobile Extension SDK Contracts x86
+    {0374E0D0-98AE-0078-841E-DE9F70EDCB90} = Windows SDK for Windows Store Managed Apps Libs x86
+    {04259A4C-FF76-FAFB-20B2-6BA2FB589796} = Windows SDK for Windows Store Apps Metadata x86
+    {0460C87B-7F4C-3170-FAC9-B7A6AE5CE4E9} = Universal CRT Redistributable x86
+    {0503A374-8AB6-5702-BA17-BCE21EE33103} = Windows SDK Desktop Libs arm64 x86
+    {06E580FA-F3B2-08E9-4DC0-0AB55D985CBB} = Windows SDK Desktop Tools arm64 x86
+    {0792F39E-F133-E949-D5D7-FC1A61476B6E} = SDK ARM64 Additions x86
+    {084094EF-6AC9-480A-7CC1-04199047BBDD} = Windows IoT Extension SDK x86
+    {09DF0CB1-7ED5-524F-A208-A121D90026F2} = WinRT Intellisense Desktop - en-us x86
+    {0A2BCE78-63A3-9F82-AD76-17C310B3EAEF} = Windows SDK Desktop Tools x86 x86
+    {0AF3B821-474B-1885-473A-6E3FB4F1CF71} = WinRT Intellisense UAP - en-us x86
+    {0C75EFBC-6D0C-7516-AE74-4F9FADE79EA2} = WinRT Intellisense Mobile - en-us x86
+    {0E2FEA3B-C853-DE2A-8A04-BB7D5BF010E0} = Windows SDK for Windows Store Apps DirectX x86 Remote x86
+    {0E336D71-64EA-A481-76B8-37CB7C5630EE} = Windows SDK for Windows Store Apps Contracts x86
+    {1095D882-AC7F-48E4-BCEA-96DB4AF179EF} = Windows SDK Desktop Headers x64 x86
+    {12A505CB-AA40-378D-854F-E2CF6A7FF75F} = Windows IoT Extension SDK x86
+    {15C5C90A-C609-3506-AE9C-C1E997DCFD38} = Windows SDK EULA x86
+    {15E29AFF-CB19-A20B-9A81-B0765A63115F} = WinRT Intellisense PPI - en-us x86
+    {16E355AC-58E7-65EE-794A-96ACB540AEA1} = Windows Desktop Extension SDK x86
+    {170B023D-7C1B-2EF4-D3E9-B974A26752AC} = Windows SDK Desktop Libs x64 x86
+    {17FAE644-5409-EA4F-91AE-B4F213FB087B} = WinRT Intellisense UAP - en-us x86
+    {19FF209F-6762-3FB9-EA6B-270C029A6111} = Windows SDK OnecoreUap Headers x64 x86
+    {1B266855-4C5A-2793-C07A-2E7A4D968351} = Windows SDK Modern Versioned Developer Tools x86
+    {1B9DE5A3-4B45-E518-3E41-ED155A646D8F} = Windows SDK EULA x86
+    {1C966E96-8553-EF1E-A06F-A8174B3CAA60} = Windows SDK Desktop Tools x86 x86
+    {1D228B5E-62E8-737B-3478-78A795EBB8EC} = Universal CRT Redistributable x86
+    {1F079CA3-A855-D075-2DBD-013FDCE1A711} = Windows SDK Desktop Headers x64 x86
+    {1F7DD023-E089-7E75-8B8E-78682AC287AF} = Windows App Certification Kit x64 x86
+    {1FBBD022-F751-FE7B-54DF-9FED23892B2F} = Windows SDK for Windows Store Apps Libs x86
+    {216D5F47-257D-6284-5849-B51037875EFA} = WinRT Intellisense IoT - Other Languages x86
+    {24111859-EA62-A7B5-69F8-FC450453B8C1} = WinRT Intellisense PPI - Other Languages x86
+    {24DAC073-46EA-ED5D-860A-845E8A27F426} = Windows SDK Desktop Libs x86 x86
+    {27411631-F94F-56BB-1C39-DD4DC7ADD8E7} = Universal General MIDI DLS Extension SDK x86
+    {27B3D59D-9D54-3EA4-4CCE-AE5E57918284} = Windows SDK Desktop Headers arm64 x86
+    {2825810D-881C-9FBB-7836-B0117552064F} = Windows SDK Desktop Tools arm64 x86
+    {28AF0D1C-2092-E950-2208-FBB43F8092AD} = Windows SDK for Windows Store Managed Apps Libs x86
+    {293DAAA3-1A33-3825-B6A7-6C9A7FC8F847} = Windows SDK Desktop Headers x86 x86
+    {2A0C6A0D-A8A7-89B6-AA43-B5DF54E1E837} = Windows SDK Desktop Tools x64 x86
+    {2A8533B3-8D16-67E4-E729-5BB04EDD2FE4} = Windows SDK for Windows Store Apps Contracts x86
+    {2AC29D7B-F29F-34FA-4434-C5DF1F086264} = Windows SDK Desktop Libs arm x86
+    {2ADF1977-BF31-E127-B651-AC28A8658317} = WinAppDeploy x86
+    {2BCF4E86-E0B2-C9E0-10DC-26935253CF3D} = Windows SDK Signing Tools x86
+    {2C5FF3D5-BA5B-96C2-B109-957BE58C714B} = Windows SDK for Windows Store Apps x86
+    {2CFB2180-7C20-5470-4B8A-747512A6AB70} = Windows SDK for Windows Store Apps Metadata x86
+    {2D296649-CFBE-CF23-EA8E-E24554187B3F} = Windows SDK Facade Windows WinMD Versioned x86
+    {2D41B56E-53D8-C6B8-67FF-5FD08A617FBE} = Windows SDK for Windows Store Apps Headers x86
+    {2D57E5F2-DE65-816E-0AB4-58E046C34205} = WinRT Intellisense Desktop - Other Languages x86
+    {2D78CDCA-CE1A-6007-089C-E09908F8B1FD} = Universal CRT Extension SDK x86
+    {2DBDB095-D491-1983-F74F-EF988CA60CF7} = Windows SDK Desktop Tools x64 x86
+    {2F5EB743-8C97-930F-F41E-2EC8D5D5565B} = Windows SDK Desktop Libs arm x86
+    {31D517CE-04EE-F508-87C6-A503372B02A1} = Windows SDK Desktop Headers arm x86
+    {32F2F158-3261-006E-5AA6-62A927EEBB29} = Windows SDK ARM Desktop Tools x86
+    {3335615C-ABEB-960E-2226-4274CD28E046} = WinRT Intellisense IoT - en-us x86
+    {339AB223-E0F8-60D5-1595-15431519EB74} = Kits Configuration Installer x86
+    {35552522-5930-E1A1-B1E9-FF78918E1543} = Windows SDK for Windows Store Apps Tools x86
+    {3674EC6B-D7F2-E24C-E311-C541330EE2A4} = Windows SDK Signing Tools x86
+    {37AC3995-35E4-1071-3C41-EF64304B92A5} = SDK ARM64 Redistributables x86
+    {3891A7DE-A85F-9B4E-2B84-50162AFA1E48} = MSI Development Tools x86
+    {394483A5-2512-CD19-06B6-C75E124FB1E6} = Windows SDK Desktop Libs x64 x86
+    {398A9EE2-B2AF-DC5B-19D0-B6093A861C5A} = WinRT Intellisense UAP - en-us x86
+    {39EBF327-9F05-795D-3D71-25F5210D85D4} = Windows IoT Extension SDK x86
+    {3A0338D8-31A7-5AFB-E26E-F40D445989DB} = Windows App Certification Kit SupportedApiList x86 x86
+    {3A928615-B22E-42B6-A30A-CB7B1135F1CF} = Windows SDK Desktop Headers x64 x86
+    {3C25B44A-1D95-9E5E-57E3-19D9AE3C3BC1} = WinRT Intellisense UAP - Other Languages x86
+    {3D5981B5-ABF0-1495-7FC3-102D1C75B9C8} = Windows SDK Desktop Headers x86 x86
+    {3F0DA12A-C01F-F1B3-5A24-2A16E7730656} = Universal CRT Redistributable x86
+    {415C96EC-D10E-202D-ABB5-69273632E4D2} = WinRT Intellisense IoT - en-us x86
+    {443FF51E-16C3-F23B-18FC-0D1D66024B0B} = WinRT Intellisense Mobile - en-us x86
+    {44E4AFD9-74E0-9631-4CE0-E7C779624FE2} = WinRT Intellisense IoT - en-us x86
+    {44FE4C94-883C-5500-E2CC-0D3C40EB2553} = Windows SDK for Windows Store Apps Contracts x86
+    {46038C56-0BEF-2836-81DF-7C6247D31CFF} = Windows SDK Redistributables x86
+    {4692B1A5-3BA8-BFD3-93BB-14D43BEC0EAD} = Windows Desktop Extension SDK x86
+    {47B777FC-0E69-8326-B50D-FEAB5995B4D6} = Windows Team Extension SDK Contracts x86
+    {486E90F6-48EB-4D60-394F-07FDA5B9D300} = Windows SDK Facade Windows WinMD Versioned x86
+    {4945FD6A-837C-529D-E667-4F0568C173CD} = WinRT Intellisense PPI - en-us x86
+    {497B2D49-F5C2-CA3B-05FF-22ABF39F2873} = Windows IoT Extension SDK Contracts x86
+    {49AA7411-199C-2940-2748-32A4AA85B7D3} = Windows SDK for Windows Store Managed Apps Libs x86
+    {4A130AF9-EC97-7D26-1FB0-03A0E5CC672B} = Windows SDK for Windows Store Apps Metadata x86
+    {4AC6C7FB-D848-9D68-DCB0-1376083FEA3A} = Windows SDK for Windows Store Apps Tools x86
+    {4BD2B107-B0D3-850C-7135-ACA153D30C78} = Windows SDK Desktop Headers arm x86
+    {4CDB315B-7D34-AADB-B87D-9C00F56A430D} = MSI Development Tools x86
+    {4D69FB64-4443-F2DD-DE1C-F14FD98AAC59} = Universal CRT Extension SDK x86
+    {4FB9BC8B-7686-D7EF-36C3-CAC0D97B5C9B} = WinRT Intellisense IoT - en-us x86
+    {532B792A-577A-C684-3BE0-8266D973A314} = WinAppDeploy x86
+    {538E91F2-5231-E289-051F-DB55DE88CF56} = WinRT Intellisense Desktop - Other Languages x86
+    {538F2EF7-8807-5E59-3621-E606FE025D15} = Windows SDK for Windows Store Apps Libs x86
+    {55D6DA01-BE83-67C7-346E-043EA81DC932} = WinRT Intellisense PPI - en-us x86
+    {56E349AC-F849-A151-269B-8CFF2D14BB14} = Windows SDK Signing Tools x86
+    {58A9FF8E-CABC-BE66-9588-78430B054EDA} = Windows SDK Desktop Tools arm64 x86
+    {5B5649E3-C59F-F754-6901-26A8EC4D1E8A} = Windows SDK Desktop Headers arm64 x86
+    {5E5BB524-BA91-E7DE-4A85-11EC531AA622} = Windows SDK for Windows Store Apps DirectX x86 Remote x86
+    {5EBB309A-2974-F721-42A9-0212E54B3693} = WinRT Intellisense PPI - Other Languages x86
+    {5F1CD2CB-9C4E-BF51-9C82-DE916CA5E4AE} = Windows SDK for Windows Store Apps Contracts x86
+    {5F616EBF-DF09-A2DA-AB66-3A5341FA611C} = Windows Team Extension SDK Contracts x86
+    {5FC776BD-E780-F34A-2BCA-F6BABF7699B2} = Windows SDK Desktop Headers arm64 x86
+    {6009825B-2883-8A9A-C774-4D52A8C07CA4} = Windows SDK DirectX x86 Remote x86
+    {61CA8D3B-6426-D9E3-91CB-1706839276BE} = Windows Desktop Extension SDK x86
+    {6293EB7C-9B82-5D3F-016A-87D94E8C8E85} = Windows SDK Modern Versioned Developer Tools x86
+    {62F8EC45-A49E-D8C0-8BBD-DDB1C7BCCF92} = Windows App Certification Kit x64 (OnecoreUAP) x86
+    {6430F847-9A5F-B3B8-7EEE-355F9F1CCD47} = WinRT Intellisense IoT - Other Languages x86
+    {6B56745A-F6A4-C51C-933A-AD96C00683EA} = Universal CRT Headers Libraries and Sources x86
+    {6B9089CB-51B0-1F55-CED4-B6E0DE9FA6F2} = Universal CRT Redistributable x86
+    {6C010473-FA71-75C0-7948-E9CB99FAB609} = Windows SDK ARM64 Desktop Tools x86
+    {6D7ACCE0-E08A-78C8-2EF5-63E9FAEA185C} = Universal CRT Headers Libraries and Sources x86
+    {6EF5C91B-368A-A879-3B90-8A2BDBB43EF8} = WPTx64 (DesktopEditions) x86
+    {6F03AE03-2D20-0681-A104-133BEAC8956D} = MSI Development Tools x86
+    {718C25EB-084C-6341-1C3E-589DA641C28F} = Windows Mobile Extension SDK x86
+    {74867393-D361-5BAD-A28E-BD3EBCE525D2} = Universal CRT Tools x86 x86
+    {7530A8A0-7EE1-AFF7-4BCA-D60EAFEEA63B} = WPT Redistributables x86
+    {76749279-BE8A-20AF-F257-0A79E080CF7E} = Windows SDK for Windows Store Apps Headers x86
+    {7741665B-2D3B-7E24-1014-56B62296CD88} = Windows SDK Facade Windows WinMD Versioned x86
+    {779B6704-D2FB-9087-C7FB-0AA1586F6FCD} = Windows Desktop Extension SDK Contracts x86
+    {77B09298-C514-284C-F189-85A120DD1379} = MSI Development Tools x86
+    {7836805D-6DC1-71A6-B51E-623E47F9AA1B} = Windows SDK x86
+    {78F26630-7E77-27FD-1780-651E8B0EF32A} = WinRT Intellisense Desktop - en-us x86
+    {799AAE47-FB0F-1D20-1AF3-B078BAA1985C} = Windows SDK for Windows Store Apps Headers OnecoreUap x86
+    {7A9E937D-9757-80CB-A6E3-F4AB6081AEA6} = Windows Mobile Extension SDK Contracts x86
+    {7AAC93B0-F3D7-6B24-6B37-9E74980C1C81} = MSI Development Tools x86
+    {7DD1F495-F1BF-6A30-620F-AC064DD302D8} = Windows SDK Desktop Libs x86 x86
+    {7E67B798-9928-E957-8A7F-86B6A7A33637} = WinAppDeploy x86
+    {7E99A93A-8345-8BB6-EADB-10461E81BE0F} = WinRT Intellisense Mobile - en-us x86
+    {80A87973-098D-8903-956C-3244FC0461A1} = Windows SDK for Windows Store Apps Metadata x86
+    {8377737F-0FDF-BBBA-C3F0-B0D4CB17FE1E} = Windows Team Extension SDK x86
+    {838DC63C-34E9-9DBB-3A07-AEFC7768DC2A} = Windows SDK Desktop Libs x64 x86
+    {842FBFC4-CCCC-6799-1998-17DED2BCE174} = Windows SDK Desktop Libs x86 x86
+    {8755F1A2-EA7C-7392-7A69-E8BF26B52FC8} = Windows SDK Desktop Tools x86 x86
+    {87CB1714-C57F-13EA-8982-8F720B44BCF3} = Windows SDK Desktop Libs arm64 x86
+    {8832F8ED-1035-9ABE-FD73-4E5ABAA84A5C} = WinRT Intellisense UAP - Other Languages x86
+    {884234AF-FE4E-3B81-B758-C38EB045C832} = Windows SDK Desktop Tools x86 x86
+    {8A4F839F-89EC-EF7E-EE73-07D4E02CC63B} = Windows SDK Desktop Headers arm x86
+    {8A69A3F8-0D09-7AEC-714B-21F63FD4F131} = Windows SDK for Windows Store Apps Libs x86
+    {8BE03D0F-0D5D-67F0-B04C-EC13A64C4BAC} = Windows SDK Desktop Headers arm x86
+    {8D57194C-A1D4-9CF8-EC1B-838702F2222B} = Windows SDK Modern Non-Versioned Developer Tools x86
+    {8D92043C-84C1-368A-885F-5FD8B92200EC} = Windows IoT Extension SDK Contracts x86
+    {8D9EB659-EE43-64F8-B490-F0980DF823A2} = Universal General MIDI DLS Extension SDK x86
+    {8E9DD3FE-3338-8012-81C5-F3AA9B617BAE} = Windows SDK for Windows Store Apps Headers x86
+    {8FB7909F-7079-FECC-1A06-B90A324C11E9} = Universal CRT Redistributable x86
+    {906EE0F1-872F-A229-401C-E8727ADDE207} = Windows SDK Desktop Libs x86 x86
+    {908BD5F8-E6C6-D2F6-AC09-C9F36EBC1A5F} = Windows Team Extension SDK x86
+    {911F65D7-229E-FDF5-2CDC-7A778E965FAB} = Windows SDK for Windows Store Apps Contracts x86
+    {924ED354-2F35-DDC0-6D85-FCFF1BE55A12} = Windows Mobile Extension SDK x86
+    {940042ED-CB90-8E03-BE68-DF8A76E661FD} = Windows SDK ARM Desktop Tools x86
+    {94DE555A-B513-762F-D7C6-2B2922940641} = WinRT Intellisense UAP - en-us x86
+    {9555AB64-6A00-776F-CA44-568E0E7B9632} = Windows SDK Desktop Libs arm64 x86
+    {95F645D3-8F3F-14E4-829C-33CE93DCB6AB} = WinRT Intellisense IoT - Other Languages x86
+    {963BD0BD-2098-D21C-AA37-39876C732819} = Windows SDK ARM Desktop Tools x86
+    {9911051F-B2AE-7818-E657-F83732BE3281} = Windows SDK Desktop Tools arm64 x86
+    {9978175C-3651-1335-932D-284144454347} = WinRT Intellisense Desktop - en-us x86
+    {9A07EC5F-7A81-C379-B803-1CB264F4A331} = WPTx64 (OnecoreUAP) x86
+    {9AE69F25-AAA9-19CA-A490-FD002EF55FB0} = Windows SDK for Windows Store Apps Headers x86
+    {9BB3D482-022F-1105-BE47-84A933EBEE79} = Windows Team Extension SDK Contracts x86
+    {9E97E7CC-18AF-1D4D-FA95-DEBA94FA56B5} = Windows SDK Desktop Tools x64 x86
+    {9F31B0C2-D196-FDFF-23B2-3D35E303FC0D} = Windows Desktop Extension SDK Contracts x86
+    {A0F0F4C5-76A7-A1CB-8E2C-8738E754593E} = Windows SDK OnecoreUap Headers arm64 x86
+    {A1D2E9D3-6D60-4AF3-890E-62779C24B5DF} = Windows Team Extension SDK Contracts x86
+    {A309246D-0781-212D-1424-4A6505425A44} = Windows SDK Desktop Headers x86 x86
+    {A34A6580-86EF-A26A-33A5-80E1919B7F75} = Windows Desktop Extension SDK Contracts x86
+    {A3B7C26F-BE21-6D16-77CA-BD5F1394A538} = Windows SDK Desktop Headers x64 x86
+    {A3D0A593-20CD-83E6-83DE-6068053F2BDF} = Windows Mobile Extension SDK x86
+    {A4634E74-BFEE-CF6C-BF53-8D5E252FC574} = Windows SDK Desktop Tools arm64 x86
+    {A50A075D-973C-1867-4228-738205D555C8} = Windows SDK EULA x86
+    {A57CD0A6-4297-FD30-34A4-34758B6F5F69} = Universal CRT Redistributable x86
+    {A5980723-EA0A-9FF0-2F17-D3CA231D037C} = Windows SDK Modern Versioned Developer Tools x86
+    {A5B25F16-0699-7F93-9154-D749B6037381} = Windows Team Extension SDK x86
+    {A5CF83A1-0280-E8DB-B836-A0D4F8410A11} = Windows SDK for Windows Store Apps Tools x86
+    {A69CD06B-FED5-81AD-3D62-38B325BAD254} = Windows SDK Desktop Headers arm64 x86
+    {A7E95C47-B5F4-110C-D27A-DECB03412B96} = Universal General MIDI DLS Extension SDK x86
+    {A7FD5BDD-07E5-963E-B442-0DA8738EF18D} = Windows Mobile Extension SDK x86
+    {A82C1991-2667-0151-896F-C92C3FCD8AA1} = Windows SDK Desktop Libs x64 x86
+    {A8E49937-CC70-12A0-8B88-22A2AE629655} = Windows SDK for Windows Store Apps Tools x86
+    {ADD6795C-1115-DFF1-3932-E044F98D97CA} = Windows Mobile Extension SDK Contracts x86
+    {AF19AD5B-2DF6-9862-B161-26B5BDB6D8EE} = Windows SDK for Windows Store Apps DirectX x86 Remote x86
+    {B13573B3-86DE-950D-07DD-71ECE767F8E0} = Windows SDK for Windows Store Apps Headers x86
+    {B3CFDD53-69FB-E652-4F3D-D3781CF7F66E} = WinRT Intellisense Desktop - en-us x86
+    {B42BF427-AFDB-C00F-DB60-6F51395D74A1} = WinRT Intellisense Desktop - Other Languages x86
+    {B56D77B7-1F09-4408-CFE8-5699ECA7F79A} = Windows SDK Desktop Headers x86 x86
+    {B62A26BB-90A0-82FB-2DDC-3157ADF07833} = Windows SDK Signing Tools x86
+    {B6E6D737-E0C8-49ED-D0A0-3E0D9DB6B332} = Windows SDK for Windows Store Apps Metadata x86
+    {B73B126E-2832-752B-C24D-B50D236DF1CA} = Windows Desktop Extension SDK Contracts x86
+    {B9369888-3610-E674-C077-322D40A10123} = WinRT Intellisense UAP - Other Languages x86
+    {B9A9F71A-36D2-0BA9-EF47-CAA3AF1E6714} = Windows IoT Extension SDK x86
+    {B9DFA002-E65B-570D-4FB4-70F5D0EE154B} = WinAppDeploy x86
+    {BCAC566A-959A-93B9-7E80-35DC56942732} = Windows SDK Desktop Libs arm64 x86
+    {BCF7CA0F-E53C-2A4F-B128-A751EC9A1016} = WinRT Intellisense Desktop - en-us x86
+    {BED088F5-660E-C8E2-9FF4-F652445CC5FA} = Windows SDK Desktop Tools x64 x86
+    {C35E2C10-133A-BA91-B44E-890B88561421} = WinRT Intellisense IoT - Other Languages x86
+    {C3D2FB47-9403-6F43-621C-5E5141B41EDA} = Windows IoT Extension SDK Contracts x86
+    {C47FC21E-F496-4817-95A3-1A12B51A6E69} = Windows SDK Facade Windows WinMD Versioned x86
+    {C5BEF528-FEAA-9607-907E-0972D86AD06F} = WinRT Intellisense PPI - en-us x86
+    {C65278B7-2A3B-2D88-1489-991195ECF5F2} = Windows SDK Modern Versioned Developer Tools x86
+    {C77D7BE2-B9B7-B6D5-5DFF-35CB6601C91B} = Universal CRT Extension SDK x86
+    {C81D239D-863A-D4B4-3562-BC8D3D7C271E} = Windows SDK Desktop Headers x64 x86
+    {C8471197-D089-2EA2-8EDE-A2001D58D5B4} = Windows SDK for Windows Store Apps Libs x86
+    {C88797F9-0AD8-E022-5BBB-596BC78D4C76} = Windows SDK Desktop Headers arm64 x86
+    {C952A289-86CA-9322-7C44-F6E7526FD5E3} = WinAppDeploy x86
+    {CA8A9642-147B-190E-76A3-87A23B97ADF9} = Windows SDK Desktop Libs arm64 x86
+    {CACD4EBA-F620-A294-1B60-3CEB0954FE02} = Windows SDK Desktop Tools x86 x86
+    {CE1B7747-A39C-46B8-EB6F-01E5262B1289} = Windows SDK for Windows Store Apps Libs x86
+    {CE78C7EF-312F-35EB-82F9-FDC326F08658} = Windows SDK Desktop Libs arm x86
+    {CE7E4A6A-45A2-2968-4B34-D0D4CFCC0E1D} = Windows Team Extension SDK x86
+    {CFF175F4-9F1D-289D-B99E-EA6AFCF28F4E} = Windows IoT Extension SDK x86
+    {D09F9C76-321B-88B7-316B-E655F86BDB37} = WinRT Intellisense IoT - en-us x86
+    {D2BB0F30-BAED-4B44-5DBA-4D34B6068C51} = WinRT Intellisense Mobile - en-us x86
+    {D2C85BA9-DA49-E2D5-D4C2-351C6C2C616F} = Universal General MIDI DLS Extension SDK x86
+    {D3B0EFC4-878A-CA8C-7C79-1160CDF637D1} = Universal General MIDI DLS Extension SDK x86
+    {D3B54AAA-2B64-5DE2-EA64-9900152E5282} = Windows Desktop Extension SDK x86
+    {D3CE43AE-FB64-9FCA-BE16-5A2F3F2B112D} = Universal CRT Headers Libraries and Sources x86
+    {D4B99AF4-7C7B-6638-CBB0-88259288C0E1} = WinRT Intellisense UAP - Other Languages x86
+    {D4F8FA36-289A-E25E-5A49-10761C79C4FF} = Universal CRT Extension SDK x86
+    {D52BA529-FE1D-4823-226B-AFE2F815D526} = Windows IoT Extension SDK Contracts x86
+    {D6982C58-1FDC-FB2E-B55A-7329ADE7315C} = Windows Desktop Extension SDK x86
+    {D721DCB8-0930-F41C-6110-A00C41A0D32C} = Windows Desktop Extension SDK Contracts x86
+    {D97824BC-1F9C-9A98-A458-5B0D06ECB755} = Windows Mobile Extension SDK x86
+    {DB0A2082-E91C-2D58-7D65-19113BEDB221} = Windows SDK for Windows Store Apps Tools x86
+    {DD312DEC-9A32-8DB3-6D7B-499F084D4C6B} = Windows SDK Desktop Libs arm x86
+    {DE56820F-73F3-83D6-DA12-CEF0E7585FDD} = Windows SDK Facade Windows WinMD Versioned x86
+    {DF1CA088-812E-D60E-440B-8B23BFD76136} = Universal CRT Headers Libraries and Sources x86
+    {DF4C943F-A46A-E489-69CE-189C54B0487E} = Windows Mobile Extension SDK Contracts x86
+    {DF85874C-C242-8352-7F7F-AC98ED102311} = Windows IoT Extension SDK Contracts x86
+    {E2037558-0217-B40C-F00C-07FDBB82347B} = Windows SDK EULA x86
+    {E22D77C1-306A-C916-15A0-08189F27E575} = Windows SDK Desktop Libs x64 x86
+    {E2A98C3C-45EA-6910-0F2B-28109018B6DE} = WinRT Intellisense Mobile - en-us x86
+    {E3258ACE-E8F5-6BC8-9DE5-7A3E7B433FCD} = WinRT Intellisense UAP - Other Languages x86
+    {E468D844-27F7-3DFA-23F0-ABDC2CF555D0} = Windows SDK for Windows Store Apps DirectX x86 Remote x86
+    {E46FFDDB-220B-543F-63E4-4C31EAE2B3EA} = Universal CRT Headers Libraries and Sources x86
+    {E473E2C8-92A5-BA58-31B1-D24F923D927B} = Windows SDK EULA x86
+    {E6EE1604-474D-770E-B5FF-C55D709C734E} = Windows Team Extension SDK x86
+    {E74D26C3-8459-D6FD-0B16-B0CF864CDED8} = Windows SDK for Windows Store Apps DirectX x86 Remote x86
+    {E80237A5-576D-D492-7073-D85B052219E4} = Windows SDK OnecoreUap Headers x86 x86
+    {E9508840-8997-0DA6-2BF2-66913126B654} = Universal CRT Extension SDK x86
+    {E9D9B030-E9AF-D83C-647D-7B200E75C399} = WinRT Intellisense Desktop - Other Languages x86
+    {EC30B4D9-09E0-D607-CA2D-05EFE8F39C53} = WinRT Intellisense IoT - Other Languages x86
+    {ED40E403-CBE8-0CA3-5662-E8859CBFA1C0} = WinRT Intellisense PPI - en-us x86
+    {ED8E386F-E3AB-9A0B-55E5-8BF791D9534B} = Windows SDK Signing Tools x86
+    {EDD486C3-91EA-0B4E-2618-4F4885CC6945} = Windows SDK for Windows Store Managed Apps Libs x86
+    {EE2F89EC-0FED-CF05-46E5-9EFE9715FC66} = Windows SDK Desktop Libs x86 x86
+    {EE47B659-7AF5-9302-D4A4-3204070DB9C6} = WinRT Intellisense PPI - Other Languages x86
+    {F50E3BAF-A09C-0730-319C-56221E12B747} = Windows SDK Desktop Headers x86 x86
+    {F5F3B189-4127-3630-A818-EDA53B73AB63} = WinRT Intellisense Desktop - Other Languages x86
+    {F9BDEC71-9E56-CFBF-0AE8-E7AF032D07C7} = Windows SDK Desktop Tools x64 x86
+    {FAA6B22E-702C-2AC7-05B1-197CD7CEA21D} = Windows Team Extension SDK Contracts x86
+    {FB88CFF1-D06D-72C3-0887-53277E92DAD2} = Windows SDK ARM Desktop Tools x86
+    {FC5A59F8-6BEE-FBB4-C720-47C565A92798} = Windows SDK Modern Versioned Developer Tools x86
+    {FD39047C-023A-E8FC-A0BF-48E8A25A5CFC} = WinRT Intellisense UAP - en-us x86
+    {FF2B49B7-0254-3D6A-4BE0-EF4C59DBCC2B} = WinRT Intellisense PPI - Other Languages x86
+    {FF7D4409-CF59-34AE-BDC7-8A6146A9BA36} = Windows SDK for Windows Store Managed Apps Libs x86
+    KitsRoot10 = C:\Program Files (x86)\Windows Kits\10\
+    WindowsDebuggersRoot10 = C:\Program Files (x86)\Windows Kits\10\Debuggers\
+    subkeys: 10.0.19041.0, 10.0.22621.0, 10.0.26100.0
+=== HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server
+    (RDP enabled/denied (W-7))
+    fDenyTSConnections = 0
+    fSingleSessionPerUser = 1
+=== display adapter class subkeys, drivers named
+    0000:  | inf= | service= | ver=
+    0001:  | inf= | service= | ver=
+    0002:  | inf= | service= | ver=
+    0003: Intel(R) Arc(TM) A770 Graphics | inf=oem14.inf | service= | ver=32.0.101.8737
+    0004: Intel(R) UHD Graphics 770 | inf=oem11.inf | service= | ver=32.0.101.7088
+    0005: spacedesk Graphics Adapter | inf=oem96.inf | service= | ver=10.2.398.176
+
