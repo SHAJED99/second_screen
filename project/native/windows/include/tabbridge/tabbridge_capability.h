@@ -131,7 +131,10 @@ TABBRIDGE_API int64_t tabbridge_derive_availability(int32_t uhid, int32_t aoa,
 #define TABBRIDGE_EVENT_PROBE_AOA_NO_DRIVER 12
 #define TABBRIDGE_EVENT_MODE_START 13
 #define TABBRIDGE_EVENT_MODE_STOP 14
-#define TABBRIDGE_EVENT_MAX 14
+// ADR D-12: the transport attempt's outcome, which q14's table omits.
+#define TABBRIDGE_EVENT_USB_CONNECTED 15
+#define TABBRIDGE_EVENT_TRANSPORT_FAILED 16
+#define TABBRIDGE_EVENT_MAX 16
 
 // Recovery — ADR N5 requires every transition to carry one of these.
 #define TABBRIDGE_RECOVERY_AUTO 0

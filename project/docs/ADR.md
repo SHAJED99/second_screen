@@ -23,6 +23,7 @@ open, plus transport and codec which stay measurement-gated by design.
 | **D-07** | Mode 2 input paths | **Both UHID and AOA** | follows from D-05; both are first-class, neither is optional |
 | **D-08** | Windows shell | **Flutter + native components** | Flutter owns UI only; all OS-level work sits behind clean native interfaces |
 | **D-11** | Structured data across the native C ABI | **UTF-8 JSON strings** | scalars stay on the packed int ABI; structured payloads cross as heap JSON that Dart parses and then frees |
+| **D-12** | How a transport attempt ends | **`usb_connected` + `transport_failed` events** | an authorised live adb USB link is the provisional `USB` session; **Q-03 stays open** |
 
 ### D-05 — the probe rule, normative
 
@@ -196,6 +197,25 @@ mode1_available = display_driver == INSTALLED
 | N5 | every transition marked auto-recoverable or needs-user |
 
 `AUTH_* ∧ UNREACHABLE` — *authorised but unreachable* — is mandatory.
+
+### D-12 — the transport attempt, normative
+
+Decided 2026-09-22 (INT-TRANSPORT), when INT-01 found that q14's diagram
+draws `Connecting → Connected: channel up` and `Connecting → Failed` but its
+event table has neither, so `usb_attached` left a USB device in `CONNECTING`
+for good. Two events are added to q14's table; every existing row keeps its
+meaning and its index.
+
+| event | effect | recovery |
+|---|---|---|
+| `usb_connected` | C: `CONNECTING` → `USB` (`WIFI` → `BOTH`); B follows C | auto |
+| `transport_failed` | C: `CONNECTING` → `FAILED`; a live channel is untouched | needs-user |
+
+**Provisional:** until Q-03 is measured, an **authorised, live adb connection
+over USB** (`adb devices` = `device`) is what raises `usb_connected`; a USB
+device adb lists in any other state raises `transport_failed`. This is not the
+Mode 2 transport architecture — Q-03 may replace what counts as the channel
+without changing these events.
 
 ## 6. Consequences accepted
 

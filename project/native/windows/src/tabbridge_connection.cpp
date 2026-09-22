@@ -2,7 +2,8 @@
 //
 // Transitions come from the event table in
 // project/docs/research/q14-connection-state-model.md. Nothing is invented
-// here: each case below is one row of that table.
+// here: each case below is one row of that table, or one of the two rows ADR
+// D-12 added.
 
 #include "tabbridge/tabbridge_capability.h"
 
@@ -146,6 +147,20 @@ extern "C" int64_t tabbridge_apply_connection_event(
       recovery = TABBRIDGE_RECOVERY_NEEDS_USER;
       break;
 
+    case TABBRIDGE_EVENT_USB_CONNECTED:
+      // ADR D-12: q14's "Connecting --> Connected: channel up", for USB.
+      s.transport = TransportFrom(true, HasWifi(s.transport));
+      s.reachability = ReachabilityFor(s.transport);
+      break;
+    case TABBRIDGE_EVENT_TRANSPORT_FAILED:
+      // ADR D-12: q14's "Connecting --> Failed". Only an attempt can fail; a
+      // channel that is already up is lost through usb_detached / wifi_lost.
+      // The user has to act — authorise the device, or replug it.
+      if (s.transport == TABBRIDGE_TRANSPORT_CONNECTING) {
+        s.transport = TABBRIDGE_TRANSPORT_FAILED;
+      }
+      recovery = TABBRIDGE_RECOVERY_NEEDS_USER;
+      break;
     case TABBRIDGE_EVENT_MODE_START:
     case TABBRIDGE_EVENT_MODE_STOP:
       // Session only; no axis moves.

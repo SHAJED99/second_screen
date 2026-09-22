@@ -2,17 +2,21 @@
 // disconnected, and every transition is tagged auto-recoverable or needs-user.
 //
 // The transitions come from the event table in
-// project/docs/research/q14-connection-state-model.md.
+// project/docs/research/q14-connection-state-model.md, plus ADR D-12's two.
 
 @TestOn('windows')
 library;
+
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabbridge/domain/connection/authorisation.dart';
 import 'package:tabbridge/domain/connection/connection_state.dart';
 import 'package:tabbridge/domain/connection/device_capabilities.dart';
+import 'package:tabbridge/domain/connection/host_capabilities.dart';
 import 'package:tabbridge/domain/connection/reachability.dart';
 import 'package:tabbridge/domain/connection/transport_session.dart';
+import 'package:tabbridge/domain/connection/unavailability_reason.dart';
 import 'package:tabbridge/platform/capability_bridge.dart';
 
 /// A device paired both ways, live on Wi-Fi, fully probed — the state an
@@ -130,6 +134,7 @@ void main() {
         ConnectionEvent.wirelessDebuggingDisabled,
         ConnectionEvent.authRevoked,
         ConnectionEvent.probeAoaNoDriver,
+        ConnectionEvent.transportFailed,
       };
 
       for (final event in ConnectionEvent.values) {
@@ -249,6 +254,116 @@ void main() {
       expect(after.state.capabilities.renderer, RendererCapability.none);
       expect(after.state.authorisation, Authorisation.authBoth);
       expect(after.recovery, Recovery.auto);
+    });
+  });
+
+  group('ADR D-12 — the transport attempt ends', () {
+    final attached = applyConnectionEvent(
+      ConnectionState.initial.copyWith(
+        authorisation: Authorisation.authUsb,
+        capabilities: const DeviceCapabilities(
+          uhid: UhidCapability.available,
+          aoa: AoaCapability.noHostDriver,
+          renderer: RendererCapability.none,
+        ),
+      ),
+      ConnectionEvent.usbAttached,
+    ).state;
+
+    test('usb_attached still only starts the attempt', () {
+      expect(attached.transport, TransportSession.connecting);
+      expect(attached.reachability, Reachability.usbPresent);
+    });
+
+    test('usb_connected takes CONNECTING to USB, by itself', () {
+      final after = applyConnectionEvent(
+        attached,
+        ConnectionEvent.usbConnected,
+      );
+
+      expect(after.state.transport, TransportSession.usb);
+      expect(after.state.reachability, Reachability.usbPresent);
+      expect(after.state.authorisation, Authorisation.authUsb);
+      expect(after.recovery, Recovery.auto);
+    });
+
+    test('a live USB device is no longer "not connected"', () {
+      final live = applyConnectionEvent(
+        attached,
+        ConnectionEvent.usbConnected,
+      ).state;
+      final availability = deriveModeAvailability(
+        capabilities: live.capabilities,
+        host: const HostCapabilities(
+          displayDriver: DisplayDriverCapability.absent,
+          inputCapture: InputCaptureMode.user,
+        ),
+        transport: live.transport,
+      );
+
+      expect(availability.mode2, isTrue, reason: 'UHID over the USB link');
+      expect(
+        availability.reasons,
+        isNot(contains(UnavailabilityReason.notConnected)),
+      );
+    });
+
+    test('usb_connected alongside Wi-Fi makes BOTH', () {
+      expect(
+        applyConnectionEvent(
+          _pairedOnWifi,
+          ConnectionEvent.usbConnected,
+        ).state.transport,
+        TransportSession.both,
+      );
+    });
+
+    test('transport_failed takes CONNECTING to FAILED and needs the user', () {
+      final after = applyConnectionEvent(
+        attached,
+        ConnectionEvent.transportFailed,
+      );
+
+      expect(after.state.transport, TransportSession.failed);
+      expect(after.state.reachability, Reachability.usbPresent);
+      expect(after.state.authorisation, Authorisation.authUsb);
+      expect(after.recovery, Recovery.needsUser);
+    });
+
+    test('a channel already up is not failed by it', () {
+      expect(
+        applyConnectionEvent(
+          _pairedOnUsb,
+          ConnectionEvent.transportFailed,
+        ).state.transport,
+        TransportSession.usb,
+      );
+    });
+
+    test('the q14 events keep their indices; the header agrees', () {
+      final header = File(
+        [
+          '..',
+          'native',
+          'windows',
+          'include',
+          'tabbridge',
+          'tabbridge_capability.h',
+        ].join(Platform.pathSeparator),
+      ).readAsStringSync();
+      int defined(String name) => int.parse(
+        RegExp(
+          r'#define\s+TABBRIDGE_EVENT_' + name + r'\s+(\d+)',
+        ).firstMatch(header)!.group(1)!,
+      );
+
+      expect(ConnectionEvent.modeStop.index, 14);
+      expect(defined('USB_CONNECTED'), ConnectionEvent.usbConnected.index);
+      expect(
+        defined('TRANSPORT_FAILED'),
+        ConnectionEvent.transportFailed.index,
+      );
+      expect(defined('MAX'), ConnectionEvent.values.length - 1);
     });
   });
 }

@@ -79,7 +79,9 @@ class ConnectionState {
 }
 
 /// The events that move the connection, from the table in
-/// `project/docs/research/q14-connection-state-model.md`.
+/// `project/docs/research/q14-connection-state-model.md`, plus the two ADR
+/// D-12 added for the transport attempt q14's diagram draws but its table
+/// omits. New values go at the end: an event crosses the boundary as its index.
 enum ConnectionEvent {
   usbAttached,
   usbDetached,
@@ -96,6 +98,13 @@ enum ConnectionEvent {
   probeAoaNoDriver,
   modeStart,
   modeStop,
+
+  /// D-12 — the USB channel came up: `CONNECTING` becomes `USB`. Provisionally
+  /// an authorised, live adb link over USB; Q-03 may replace what counts.
+  usbConnected,
+
+  /// D-12 — the transport attempt failed: `CONNECTING` becomes `FAILED`.
+  transportFailed,
 }
 
 /// ADR N5: every transition is marked one of these.

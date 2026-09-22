@@ -85,6 +85,10 @@ Across the C ABI (**D-11**): scalars are packed ints; structured payloads are
 UTF-8 JSON strings that native allocates and Dart frees. `NULL` means failure,
 never an empty result. The JSON carries SH-04's field names unchanged.
 
+A transport attempt ends in `usb_connected` or `transport_failed` (**D-12**).
+Until Q-03 is measured, an authorised live adb USB link is the provisional
+`USB` session — a placeholder for the channel, not the Mode 2 transport.
+
 ## Signing (D-01)
 
 | artefact | requirement |
