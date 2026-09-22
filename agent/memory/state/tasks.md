@@ -32,7 +32,7 @@ EPIC-02  Device layer (ADB)                             running
 └── BE-11  APK install / verify / remove                ready
 
 EPIC-03  Capability + connection                        blocked: EPIC-01
-├── BE-04  probeUhid()                                  ready
+├── BE-04  probeUhid()                                  done  4afac61
 ├── BE-05  probeAoa()                                   ready
 ├── BE-06  CapabilityCache                              ready
 ├── BE-07  selectMode2Path()            pure            done
@@ -78,7 +78,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~BE-01~~ **done** | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | — |
 | ~~BE-02~~ **done** `ac5a13f` | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | — |
 | ~~BE-03~~ **done** `1927a93` | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | — |
-| BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | — |
+| ~~BE-04~~ **done** `4afac61` | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | — |
 | BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | — |
 | BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | — |
 | ~~BE-07~~ **done** | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
