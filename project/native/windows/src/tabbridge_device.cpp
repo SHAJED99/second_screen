@@ -73,36 +73,6 @@ std::string Trim(const std::string& value) {
   return value.substr(first, last - first + 1);
 }
 
-// One "serial<whitespace>state" entry per line of `adb devices`, in order.
-std::vector<std::pair<std::string, std::string>> ParseDeviceStates(
-    const std::string& output) {
-  std::vector<std::pair<std::string, std::string>> entries;
-  size_t start = 0;
-
-  while (start <= output.size()) {
-    const size_t end = output.find('\n', start);
-    const std::string line =
-        Trim(output.substr(start, end == std::string::npos ? std::string::npos
-                                                           : end - start));
-    start = (end == std::string::npos) ? output.size() + 1 : end + 1;
-
-    if (line.empty() || line.rfind("List of devices", 0) == 0 ||
-        line.rfind("*", 0) == 0) {
-      continue;
-    }
-
-    const size_t tab = line.find_first_of(" \t");
-    if (tab == std::string::npos) {
-      continue;
-    }
-    const std::string serial = line.substr(0, tab);
-    if (!serial.empty()) {
-      entries.emplace_back(serial, Trim(line.substr(tab)));
-    }
-  }
-  return entries;
-}
-
 // Serials of devices in the "device" state.
 //
 // Deliberately excludes "unauthorized", "offline" and "no permissions": those
@@ -110,19 +80,12 @@ std::vector<std::pair<std::string, std::string>> ParseDeviceStates(
 // here would collapse axes ADR N1 keeps apart.
 std::vector<std::string> ParseDeviceSerials(const std::string& output) {
   std::vector<std::string> serials;
-  for (const auto& entry : ParseDeviceStates(output)) {
+  for (const auto& entry : tabbridge::ParseDeviceStates(output)) {
     if (entry.second.rfind("device", 0) == 0) {
       serials.push_back(entry.first);
     }
   }
   return serials;
-}
-
-// A wireless-debugging serial is either an mDNS service name or host:port.
-// Everything else adb lists came over USB.
-bool IsWirelessSerial(const std::string& serial) {
-  return serial.find("._adb-tls-connect._tcp") != std::string::npos ||
-         serial.find(':') != std::string::npos;
 }
 
 // Pulls one property out of `getprop` output, which is one
@@ -253,6 +216,43 @@ std::string SerialArgument(const std::string& serial) {
   return "-s \"" + serial + "\"";
 }
 
+// One "serial<whitespace>state" entry per line of `adb devices`, in order.
+std::vector<std::pair<std::string, std::string>> ParseDeviceStates(
+    const std::string& output) {
+  std::vector<std::pair<std::string, std::string>> entries;
+  size_t start = 0;
+
+  while (start <= output.size()) {
+    const size_t end = output.find('\n', start);
+    const std::string line =
+        Trim(output.substr(start, end == std::string::npos ? std::string::npos
+                                                           : end - start));
+    start = (end == std::string::npos) ? output.size() + 1 : end + 1;
+
+    if (line.empty() || line.rfind("List of devices", 0) == 0 ||
+        line.rfind("*", 0) == 0) {
+      continue;
+    }
+
+    const size_t tab = line.find_first_of(" \t");
+    if (tab == std::string::npos) {
+      continue;
+    }
+    const std::string serial = line.substr(0, tab);
+    if (!serial.empty()) {
+      entries.emplace_back(serial, Trim(line.substr(tab)));
+    }
+  }
+  return entries;
+}
+
+// A wireless-debugging serial is either an mDNS service name or host:port.
+// Everything else adb lists came over USB.
+bool IsWirelessSerial(const std::string& serial) {
+  return serial.find("._adb-tls-connect._tcp") != std::string::npos ||
+         serial.find(':') != std::string::npos;
+}
+
 }  // namespace tabbridge
 
 extern "C" void tabbridge_set_adb_path(const char* path) {
@@ -322,14 +322,14 @@ extern "C" int32_t tabbridge_read_authorisation(const char* serial) {
     return TABBRIDGE_DEVICE_FAILED;
   }
 
-  for (const auto& entry : ParseDeviceStates(listing)) {
+  for (const auto& entry : tabbridge::ParseDeviceStates(listing)) {
     if (entry.first != serial) {
       continue;
     }
     if (entry.second.rfind("device", 0) == 0) {
       // One serial is one transport. AUTH_BOTH and REVOKED need history
       // across serials and time, which the state machine (BE-09) holds.
-      return IsWirelessSerial(entry.first) ? TABBRIDGE_AUTH_WIFI
+      return tabbridge::IsWirelessSerial(entry.first) ? TABBRIDGE_AUTH_WIFI
                                            : TABBRIDGE_AUTH_USB;
     }
     if (entry.second.rfind("unauthorized", 0) == 0) {

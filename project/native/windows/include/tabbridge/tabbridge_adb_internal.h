@@ -9,6 +9,8 @@
 #define TABBRIDGE_ADB_INTERNAL_H_
 
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace tabbridge {
 
@@ -19,6 +21,15 @@ bool RunAdb(const std::string& arguments, std::string* out);
 
 // "-s <serial>", quoted so a serial is always one argument to adb.
 std::string SerialArgument(const std::string& serial);
+
+// One (serial, state) pair per device line of `adb devices`, in order. The
+// state is adb's word for it: "device", "unauthorized", "offline", ...
+std::vector<std::pair<std::string, std::string>> ParseDeviceStates(
+    const std::string& output);
+
+// True for a wireless-debugging serial: an mDNS service name or host:port.
+// Everything else adb lists came over USB.
+bool IsWirelessSerial(const std::string& serial);
 
 }  // namespace tabbridge
 
