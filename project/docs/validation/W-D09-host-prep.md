@@ -30,28 +30,89 @@ for D-09. The daily installation is never modified — no uninstall, no
 | A-3 | build environment (B-1) | **EWDK ISO mounted on the daily install** — chosen | installs nothing. VP-002 B-1 says "VS 2022 + WDK"; the EWDK carries its own matching build tools, SDK and WDK, so B-1 needs a one-line amendment — **not made yet** |
 | A-4 | disk image (W-3) | **Rescuezilla live USB, image stored as a file on E:** — chosen | nothing installed on W-D09; E: is not formatted, repartitioned for the image, or otherwise altered — the image is one new file. Not created yet |
 | A-5 | firmware (S-1) | **open** — Secure Boot off, for test-signing, before the first candidate install | **machine-wide**: also in effect when the daily install boots, unless switched back. The UHD 770 is **not** disabled: W-4 now pins the render adapter instead |
+| A-6 | how W-D09 is operated (new) | **open** | the owner is away from the machine. A remote tool on W-D09 adds software to a minimal host and captures the screen, so it must be disconnected during runs (W-7's intent). Options: scripted runs collected afterwards; a remote tool used only between runs; or physical operation |
 
-## 3. Steps
+## 3. Installation runbook
 
-| # | who | action | destructive |
-|---|---|---|---|
-| 1 | agent | this runbook; `harness/d09/capture-baseline.ps1` (read-only) | no |
-| 2 | agent | **done 2026-09-22**: E: shrunk by 200 GB; the space is left unallocated for setup | **done** |
-| 3 | owner | write `Windows.iso` to a spare USB stick (Rufus or the Media Creation Tool) | formats the stick |
-| 4 | owner | power off; **disconnect disk1 (the NVMe) and disk2 (the USB disk)**. disk0 stays, since it holds the target space; with no other disk attached, setup cannot write to the daily EFI partition or add itself to the daily boot menu | physical |
-| 5 | owner | custom install onto the target only; local account; no OEM suites, phone tools, spacedesk, TeamViewer, remote-desktop tools | formats the target |
-| 6 | owner | Arc A770 driver — the version is recorded (W-4); activation state recorded (an unactivated desktop draws a watermark into every frame) | no |
-| 7 | owner | pin the workload apps to the Arc A770 in Windows' graphics settings; record every GPU's model, driver version and LUID (W-4). No firmware change | no |
-| 8 | owner | reconnect the disks; choose the installation from the firmware boot menu (F11), never from the daily boot manager | physical |
-| 9 | owner | in the D-09 install: inbound Remote Desktop off (W-7) | no |
-| 10 | owner | `fetch-adb.ps1 -OutputDir C:\d09\adb *> fetch-adb.txt` — the pinned adb only (W-6) | no |
-| 11 | owner | first disk image, before any candidate install (W-3, A-4) | writes the image |
-| 12 | owner | elevated: `capture-baseline.ps1 -AdbDir C:\d09\adb`, from the repo on E: or a USB copy; the files land in `evidence/d09/baseline/` with `fetch-adb.txt` beside them | no |
-| 13 | agent | read-only readiness audit of `baseline/` against W-1..W-8 | no |
+Nothing below is executed without the owner's approval at the gate that
+precedes it. Every phase ends with a verification that must pass before the
+next begins. "Console" means at the machine itself: UAC prompts are invisible
+over Chrome Remote Desktop, so every elevated step needs the physical console.
 
-Not host preparation: Secure Boot off and test-signing on (S-1) come before
-the first candidate install, under A-5 — both candidates share that boot
-configuration (S-3), and the baseline's `os.txt` is captured again then.
+### P0 - before touching anything (no approval needed, no change)
+
+| # | action |
+|---|---|
+| P0.1 | Confirm the baseline is committed: `current-host-baseline-20260922-1923.md` at `b0a4cf8` |
+| P0.2 | Confirm disk0 still shows **214,750,552,064 bytes (200.002 GB) unallocated**, D: 931.5 GB, E: 731.5 GB |
+| P0.3 | Confirm the ISO still hashes to `a887cfb353f0d55d5edc17398cd457118697c9fa4f4f5000945672a7883925e9` |
+| P0.4 | Copy anything irreplaceable off E: - the shrink is done, but setup will see E: in its partition list |
+
+### P1 - installer stick (GATE: owner approval; erases the stick only)
+
+| # | action |
+|---|---|
+| P1.1 | Identify the stick: `Get-Disk | Where-Object BusType -eq 'USB'` - check size and model, twice |
+| P1.2 | Elevated: `Clear-Disk -Number <N> -RemoveData -Confirm:$false`; `Initialize-Disk -Number <N> -PartitionStyle MBR`; `New-Partition -DiskNumber <N> -UseMaximumSize -IsActive -AssignDriveLetter | Format-Volume -FileSystem FAT32 -NewFileSystemLabel WIN10D09 -Confirm:$false` |
+| P1.3 | Mount the ISO read-only and copy its contents to the stick (`install.esd` is 3.88 GB, under FAT32's limit), then dismount |
+| P1.4 | **Verify:** the stick holds `setup.exe`, `sources\install.esd` and `efi\boot\bootx64.efi` |
+
+Secure Boot stays **on** for this: the media is Microsoft-signed and boots with it.
+
+### P2 - isolate the disks (GATE: owner approval; physical, no data change)
+
+| # | action |
+|---|---|
+| P2.1 | Shut down fully. Unplug mains power |
+| P2.2 | **Remove disk1**, the Samsung 970 EVO Plus M.2 - one screw. This is what guarantees setup cannot touch the daily EFI partition or boot menu |
+| P2.3 | **Unplug disk2**, the StoreJet, and every other USB storage device except the stick |
+| P2.4 | **Leave disk0 connected** - it holds the target space |
+| P2.5 | **Verify** at the BIOS boot menu: only the Toshiba and the stick are listed |
+
+### P3 - install Windows (GATE: owner approval; formats the target region only)
+
+| # | action |
+|---|---|
+| P3.1 | Power on, tap **F11**, choose the **UEFI:** entry for the stick. Do not enter BIOS setup; change no firmware setting |
+| P3.2 | English (United Kingdom) -> Install now -> **"I don't have a product key"** -> **Windows 10 Pro** (index 6) -> accept the licence |
+| P3.3 | **Custom: Install Windows only (advanced)** |
+| P3.4 | **Partition rule.** Only Drive 0 may appear, with exactly three entries: Partition 1 ~953,869 MB (D:), Partition 2 ~749,057 MB (E:), **Unallocated Space ~204,801 MB**. Select **Unallocated Space** -> New -> Apply -> OK -> select the new ~199 GB Primary partition -> Next. **Never** press Delete, Format or Extend |
+| P3.5 | **STOP and report if:** more than one drive appears; the unallocated entry is missing or is not ~204,801 MB; the data partitions are not ~953,869 MB and ~749,057 MB; the disk total is not ~1,907,729 MB |
+| P3.6 | At OOBE: **local account** ("I don't have internet" / "Continue with limited setup", or "Domain join instead"); decline every optional telemetry toggle |
+| P3.7 | Install nothing else. No OEM suites, phone tools, spacedesk, TeamViewer, remote-desktop software, browsers or utilities |
+
+### P4 - minimal setup of the D-09 host (GATE: owner approval)
+
+| # | action | W-row |
+|---|---|---|
+| P4.1 | Arc A770 driver; record the version. Prefer the same 32.0.101.8737 the daily host runs, for comparability | W-4 |
+| P4.2 | Record activation state. An unactivated desktop draws a watermark into every captured frame | - |
+| P4.3 | Turn **inbound Remote Desktop off** | W-7 |
+| P4.4 | Copy the repo (or `packaging\adb` + `harness\d09`) across; run `fetch-adb.ps1 -OutputDir C:\d09\adb *> fetch-adb.txt` | W-6 |
+| P4.5 | Pin the workload apps to the Arc in Graphics settings once they exist | W-4 |
+| P4.6 | **Verify:** exactly one active display path; no indirect display driver in the store; only the pinned adb present | W-2, W-6 |
+
+### P5 - first image, then baseline (GATE: owner approval; writes one file to E:)
+
+| # | action |
+|---|---|
+| P5.1 | Boot the Rescuezilla live USB; image the D-09 partitions **to a file on E:** - E: is not formatted, repartitioned or otherwise altered |
+| P5.2 | Record the tool version, the image path and its size |
+| P5.3 | Back in the D-09 install, elevated at the console: `capture-baseline.ps1 -AdbDir C:\d09\adb` |
+| P5.4 | Also run `18-elevated-gaps-script.ps1` there - `bcdedit`, Secure Boot, Defender, WUDFHost - which the remote session could not capture |
+| P5.5 | Agent performs a read-only readiness audit of `baseline/` against W-1..W-8 |
+
+### P6 - reconnect and restore normal use (GATE: owner approval; physical)
+
+| # | action |
+|---|---|
+| P6.1 | Shut down; refit disk1 and reconnect disk2 |
+| P6.2 | Boot the daily installation from the **firmware boot menu (F11)**, never by editing the daily boot store |
+| P6.3 | **Verify:** the daily Windows boots normally; D: and E: intact; `main` and the repo untouched |
+
+Later, and **not** part of this preparation: Secure Boot off plus test-signing
+on (S-1, A-5), then the candidate installs. Both candidates share that boot
+configuration (S-3), and `os.txt` is captured again once it is set.
 
 ## 4. What the baseline files show
 

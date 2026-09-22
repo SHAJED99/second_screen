@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | D-09 gate | runbook | daily-install path rejected (W-3 unsatisfiable, physical access needed anyway); P0-P6 install runbook written, every phase gated; A-6 open: how W-D09 is operated remotely |
 | 2026-09-22 | D-09 gate | methodology | W-4 restated as one adapter for composition/render/capture/output with both candidates pinned; H0 records the adapter LUID and a mismatched run is void; UHD 770 stays enabled, no BIOS change |
 | 2026-09-22 | D-09 gate | host prep | E: shrunk 931.5 -> 731.5 GB (exactly 200 GB), 200.001 GB unallocated on disk0; repo bundled off E: first; next gate A-5 firmware |
 | 2026-09-22 | D-09 gate | host prep | runbook + read-only baseline script (dry-run on the daily install, scratchpad only); waiting on A-1..A-5 and the owner's install |
