@@ -34,7 +34,7 @@ EPIC-02  Device layer (ADB)                             running
 EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-04  probeUhid()                                  done  4afac61
 ├── BE-05  probeAoa()                                   ready
-├── BE-06  CapabilityCache                              ready
+├── BE-06  CapabilityCache                              done  00c7718
 ├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            done
 ├── BE-09  ConnectionStateMachine                       done
@@ -80,7 +80,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~BE-03~~ **done** `1927a93` | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | — |
 | ~~BE-04~~ **done** `4afac61` | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | — |
 | BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | — |
-| BE-06 | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | — |
+| ~~BE-06~~ **done** `00c7718` | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | — |
 | ~~BE-07~~ **done** | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
 | ~~BE-08~~ **done** | the five axes | `{mode1: bool, mode2: bool, reasons}` | **yes** | native, pure | matches ADR §5 formulas exactly; **no persisted availability field exists** | R-05, R-06 | — |
 | ~~BE-09~~ **done** | axis events | next state | no | native connection layer | `AUTH_* ∧ UNREACHABLE` is representable and distinct from disconnected; every transition tagged auto-recoverable or needs-user | R-07, ADR N1/N5 | — |
