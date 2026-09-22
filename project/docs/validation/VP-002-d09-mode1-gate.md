@@ -158,7 +158,7 @@ same pixels. Each run lasts **60 s**; every sample is kept, none discarded.
 
 | prerequisite | state | missing | action |
 |---|---|---|---|
-| W-1..W-7 host | **not ready** | hardware approved (F-8); the fresh D-09 installation does not exist yet | install Windows 10 22H2 or 11 minimally on separate storage; UHD 770 off in firmware; capture `baseline/` |
+| W-1..W-7 host | **not ready** | hardware approved (F-8); the fresh D-09 installation does not exist yet | follow `W-D09-host-prep.md` (approvals A-1..A-5 pending) |
 | W-8 camera | optional — none | — | if one is provided, record its frame rate; otherwise glass-to-glass is not collected |
 | B-1 build machine | **not ready** | WDK | install WDK 10.0.26100 (VS 2022 build 26100.6584) + Spectre-mitigated libraries on the separate build environment |
 | B-2 test certificate | **not ready** | not generated | generate once B-1 is ready |
