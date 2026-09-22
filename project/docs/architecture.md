@@ -40,7 +40,7 @@ Mode 1 and Mode 2 are exclusive on video: Mode 2 has no frame path at all.
 | stack | path | responsibility |
 |---|---|---|
 | flutter | `project/flutter/` | Windows dashboard, tray, settings; Android APK UI — **UI only** (D-08) |
-| native (Windows) | to be created | IddCx driver integration, frame path, encoder, input hooks, UHID/AOA, WinUSB/libusb |
+| native (Windows) | `project/native/windows/` | IddCx driver integration, frame path, encoder, input hooks, UHID/AOA, WinUSB/libusb |
 | native (Android) | to be created | decode and fullscreen present inside the APK |
 
 **Binding (D-08): no platform-driver logic in Dart.** Flutter consumes the

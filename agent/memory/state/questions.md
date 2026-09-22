@@ -33,6 +33,7 @@ What remains is listed below - none of it is a research question.
 | Q-03 | Transport per mode | measurement-gated | R-21, N-01/02/03/05/07/08 | hardware sweep M1, M2, M3, M5, M9 |
 | Q-05 | Codec and frame pipeline | measurement-gated | R-22, N-04/05/06 | hardware sweep M6, M7, M8 |
 | HW | The validation sweep itself | execution | all non-functional rows | `project/docs/validation-plan.md`; needs devices + a clean Windows image |
+| EV | EV certificate + signing infrastructure for the display driver and the AOA WinUSB INF | procurement (ADR D-01, C1) | R-18, VP-001 V2b, production AOA INF install | procuring the certificate - not procured (validation register) |
 
 Nothing here is a research question. No new ones will be opened without a new
 blocking technical finding.
@@ -44,9 +45,9 @@ Closed by the product owner. Platform-Tools **36.0.0** pinned in
 by `fetch-adb.ps1`, never committed; the Apache-2.0 notice installs beside the
 executable. Full write-up: `project/packaging/README.md`.
 
-BE-01, BE-02, BE-03, BE-04, BE-05, BE-06, BE-10 and BE-11 are unblocked on the
-adb question. BE-01's done-when still wants an attached device, which remains
-part of the HW sweep.
+BE-01, BE-02, BE-03, BE-04, BE-05, BE-06, BE-10 and BE-11 were unblocked by
+it and are now complete, each validated on the attached devices (commits in
+`tasks.md`). The HW sweep is a separate item and stays open above.
 
 ## AOA-PROBE - opened and resolved 2026-09-22 (BE-05, f9865aa)
 
