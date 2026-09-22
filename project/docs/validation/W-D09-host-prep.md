@@ -25,19 +25,19 @@ for D-09. The daily installation is never modified — no uninstall, no
 
 | # | decision | options | note |
 |---|---|---|---|
-| A-1 | OS (W-1) | Windows 11 x64, current release · Windows 10 22H2 | both permitted; evidence is labelled and scoped either way |
-| A-2 | storage (W-1) | a new internal SSD · shrink E: on the HDD | shrinking is a repartition; no existing disk has free space |
-| A-3 | build environment (B-1) | EWDK ISO mounted on the daily install · WDK installed on the daily install · WDK inside the D-09 install | the EWDK is self-contained: mounting it installs nothing |
-| A-4 | disk image (W-3) | Rescuezilla/Clonezilla live USB — nothing installed on W-D09; image to a separate partition of the new SSD, to E:, or to an external disk | the tool and the image location are recorded |
-| A-5 | firmware (W-4, S-1) | UHD 770 off; later Secure Boot off for S-1 | **machine-wide**: also in effect when the daily install boots, unless switched back |
+| A-1 | OS (W-1) | **Windows 10 22H2 x64** — chosen | media: `D:\SRPPC\Downloads\Windows.iso`, en-GB multi-edition, UEFI + BIOS bootable (§5); evidence labelled and scoped to Windows 10 / IddCx 1.5 |
+| A-2 | storage (W-1) | **open** — E: on disk0 is the intended target; no second SSD exists | every route needs a repartition of disk0: proposal and risks in §5, **awaiting approval** |
+| A-3 | build environment (B-1) | **EWDK ISO mounted on the daily install** — chosen | installs nothing. VP-002 B-1 says "VS 2022 + WDK"; the EWDK carries its own matching build tools, SDK and WDK, so B-1 needs a one-line amendment — **not made yet** |
+| A-4 | disk image (W-3) | **Rescuezilla live USB, image stored as a file on E:** — chosen | nothing installed on W-D09; E: is not formatted, repartitioned for the image, or otherwise altered — the image is one new file. Not created yet |
+| A-5 | firmware (W-4, S-1) | **open** — UHD 770 off; later Secure Boot off for S-1 | **machine-wide**: also in effect when the daily install boots, unless switched back |
 
 ## 3. Steps
 
 | # | who | action | destructive |
 |---|---|---|---|
 | 1 | agent | this runbook; `harness/d09/capture-baseline.ps1` (read-only) | no |
-| 2 | owner | fit the new SSD, or shrink E: (A-2) | **yes** |
-| 3 | owner | installation media from Microsoft's Media Creation Tool on a spare USB stick (A-1) | formats the stick |
+| 2 | owner | make room on disk0 for the D-09 partitions (A-2, §5) | **yes** |
+| 3 | owner | write `Windows.iso` to a spare USB stick (Rufus or the Media Creation Tool) | formats the stick |
 | 4 | owner | power off; **disconnect disk1 (NVMe) and disk0 (HDD)**, so setup can neither write to the daily EFI partition nor add itself to the daily boot menu | physical |
 | 5 | owner | custom install onto the target only; local account; no OEM suites, phone tools, spacedesk, TeamViewer, remote-desktop tools | formats the target |
 | 6 | owner | Arc A770 driver — the version is recorded (W-4); activation state recorded (an unactivated desktop draws a watermark into every frame) | no |
@@ -62,3 +62,23 @@ configuration (S-3), and the baseline's `os.txt` is captured again then.
 | `gpu.txt`, `dxdiag.txt` | W-4 |
 | `monitor.txt` | W-5 |
 | `adb.txt`, `fetch-adb.txt` | W-6 |
+
+## 5. Storage proposal for A-2 — not executed
+
+| item | value |
+|---|---|
+| disk0 | GPT, 1863 GB: partition 1 = D: (931.5 GB), partition 2 = **E: (931.5 GB, last on the disk, 469.2 GB free)** |
+| the ISO | 4.57 GB, `ESD_ISO`, amd64, `vb_release`, en-GB, multi-edition (`install.esd`, no `ei.cfg`), boots UEFI and BIOS. setup 10.0.19041.1 — Windows 10 media of the 22H2 line. The exact image build needs one elevated `dism /Get-WimInfo` |
+| proposal | shrink E: from its end by **150–200 GB** and leave that space unallocated. Windows setup, run with disk1 and D: disconnected, creates its own EFI, MSR, OS and recovery partitions inside it. Existing E: files are not moved between partitions and D: is untouched |
+| isolation | the D-09 installation gets **its own EFI partition on disk0**; the daily EFI partition on disk1 is never written, and no entry is added to the daily boot menu. Installations are chosen with the firmware boot menu (F11) |
+| restore (W-3) | Rescuezilla images the D-09 partitions into a file on E: — no repartition, no format |
+
+**Risks to existing E: data**
+
+| # | risk | mitigation |
+|---|---|---|
+| R-1 | a shrink is a repartition; a power loss or a fault during it can damage the volume | copy irreplaceable E: data elsewhere first (this repo included) before the shrink |
+| R-2 | immovable files can cap the shrink well below 469 GB | one elevated `Get-PartitionSupportedSize -DriveLetter E` says how much actually moves, before anything is changed |
+| R-3 | in Windows setup, picking E: instead of the unallocated space would destroy its data | disconnect disk0's cabling? no — disk0 carries E:. Instead: verify the size of the selected entry, install only into "Unallocated Space", never use Format or Delete |
+| R-4 | the D-09 OS and E: share one spinning HDD — background I/O and seek latency reach the measurements | recorded as a limitation in each VR; identical for both candidates, so the comparison stays fair |
+| R-5 | native-boot VHDX would avoid repartitioning, but it adds an entry to the **daily** boot manager | rejected: the daily installation stays untouched |
