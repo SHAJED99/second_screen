@@ -12,9 +12,28 @@
 
 namespace {
 
-// adb answers in well under a second. Anything beyond this is wedged, and a
-// wedged child must not take the caller with it.
-constexpr DWORD kAdbTimeoutMs = 15000;
+// How often a running child is checked for output, exit and the deadline.
+constexpr DWORD kPollMs = 20;
+
+// Large enough that adb's biggest answer here (getprop, ~30 KB) never blocks
+// the child on a full pipe between drains.
+constexpr DWORD kPipeBytes = 1 << 20;
+
+// Reads whatever the pipe holds right now, without blocking.
+void DrainPipe(HANDLE pipe, std::string* out) {
+  char buffer[4096];
+  DWORD available = 0;
+  while (PeekNamedPipe(pipe, nullptr, 0, nullptr, &available, nullptr) &&
+         available > 0) {
+    DWORD read = 0;
+    const DWORD want =
+        available < sizeof(buffer) ? available : sizeof(buffer);
+    if (!ReadFile(pipe, buffer, want, &read, nullptr) || read == 0) {
+      return;
+    }
+    out->append(buffer, read);
+  }
+}
 
 // Set by tabbridge_set_adb_path; empty means "use the default".
 std::string g_adb_path;
@@ -148,7 +167,8 @@ namespace tabbridge {
 // Runs adb with `arguments` and captures stdout. Returns false if the process
 // could not be started at all, which is the only case the caller reports as a
 // failure — a non-zero exit with output is adb telling us something.
-bool RunAdb(const std::string& arguments, std::string* out) {
+bool RunAdb(const std::string& arguments, std::string* out,
+            unsigned long timeout_ms) {
   out->clear();
 
   SECURITY_ATTRIBUTES security{};
@@ -157,7 +177,7 @@ bool RunAdb(const std::string& arguments, std::string* out) {
 
   HANDLE read_end = nullptr;
   HANDLE write_end = nullptr;
-  if (!CreatePipe(&read_end, &write_end, &security, 0)) {
+  if (!CreatePipe(&read_end, &write_end, &security, kPipeBytes)) {
     return false;
   }
   // The child must not inherit our read end, or the pipe never reports EOF.
@@ -189,23 +209,27 @@ bool RunAdb(const std::string& arguments, std::string* out) {
     return false;
   }
 
-  char buffer[4096];
-  DWORD read = 0;
-  while (ReadFile(read_end, buffer, sizeof(buffer), &read, nullptr) &&
-         read > 0) {
-    out->append(buffer, read);
+  // Never wait forever: a wedged child must not take the UI with it. The
+  // bound is on the process, not on the pipe — reading to EOF first would
+  // wait out any child that holds the pipe open, so the deadline has to be
+  // checked while reading, and output is drained rather than read blocking.
+  const ULONGLONG deadline = GetTickCount64() + timeout_ms;
+  bool exited = false;
+  for (;;) {
+    DrainPipe(read_end, out);
+    if (exited) {
+      break;
+    }
+    if (WaitForSingleObject(process.hProcess, kPollMs) == WAIT_OBJECT_0) {
+      exited = true;  // one more drain picks up the last output
+    } else if (GetTickCount64() >= deadline) {
+      TerminateProcess(process.hProcess, 1);
+      WaitForSingleObject(process.hProcess, kPollMs);
+      exited = true;
+    }
   }
 
   CloseHandle(read_end);
-
-  // Never wait forever. adb normally answers in well under a second, and a
-  // wedged child must not take the UI with it — an unbounded wait here froze
-  // the whole test run once.
-  if (WaitForSingleObject(process.hProcess, kAdbTimeoutMs) == WAIT_TIMEOUT) {
-    TerminateProcess(process.hProcess, 1);
-    WaitForSingleObject(process.hProcess, kAdbTimeoutMs);
-  }
-
   CloseHandle(process.hProcess);
   CloseHandle(process.hThread);
   return true;

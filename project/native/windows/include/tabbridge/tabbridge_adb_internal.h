@@ -14,10 +14,17 @@
 
 namespace tabbridge {
 
+// adb answers a query in well under a second; anything past this is wedged.
+constexpr unsigned long kAdbTimeoutMs = 15000;
+
 // Runs the bundled adb with `arguments` and captures stdout and stderr into
 // `out`. Returns false only if the process could not be started; a non-zero
 // exit with output is adb telling us something.
-bool RunAdb(const std::string& arguments, std::string* out);
+//
+// A child still running at `timeout_ms` is terminated and whatever it printed
+// is returned. The bound holds even if the child keeps the pipe open.
+bool RunAdb(const std::string& arguments, std::string* out,
+            unsigned long timeout_ms = kAdbTimeoutMs);
 
 // "-s <serial>", quoted so a serial is always one argument to adb.
 std::string SerialArgument(const std::string& serial);
