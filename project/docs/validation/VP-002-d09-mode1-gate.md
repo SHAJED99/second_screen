@@ -28,20 +28,20 @@ the decision is the product owner's, afterwards.
 | F-5 | Shipping either needs a signed driver package; closed-source means an EV certificate + attestation (D-01, C1). **Not procured** | ADR D-01, validation README |
 | F-6 | Device geometry is read natively (BE-03) and turned into aspect-locked options (BE-12). D3: 1080×2400 @ 440 dpi; Pixel 8 Pro: 1008×2244 @ 360 dpi | BE-03/BE-12 tests |
 | F-7 | Applying a resolution to the driver is D-09-gated; FE-05 selects but does not apply | tasks.md gated table |
-| F-8 | The development host is Windows 10 with **spacedesk's Graphics Adapter** (another indirect display) installed — it cannot host this gate | `2026-09-21-environment.md` E1, E5 |
+| F-8 | The **daily Windows installation** on the development PC (spacedesk's Graphics Adapter, TeamViewer's virtual monitor driver, OEM phone USB packages) cannot host this gate and is never modified for it. The same **physical PC** is approved as W-D09 hardware with a fresh installation (W-1). Windows 10 22H2 provides IddCx 1.5, at or above both candidates' declared minimums | `2026-09-21-environment.md` E1; 2026-09-22 host feasibility check |
 
 ## 2. W-D09 — the measurement host
 
 | # | requirement | how it is verified | evidence |
 |---|---|---|---|
-| W-1 | **Windows 11 x64, bare metal**, freshly imaged. The build must support the IddCx version each candidate targets; a build that does not is rejected, not worked around | `winver` + each driver's declared IddCx version | `baseline/os.txt` |
-| W-2 | **No other indirect display driver** — no spacedesk, Duet, Parsec, earlier VDD, leftover sample driver | `pnputil /enum-drivers`, `Get-PnpDevice -Class Display,Monitor`, the display list from `QueryDisplayConfig` | `baseline/display-drivers.txt` |
+| W-1 | **Windows 10 22H2 x64 or Windows 11 x64, bare metal** — a fresh, minimal installation on separate storage, or a separately restorable installation, on the approved PC (F-8); the daily installation stays untouched. The build's IddCx version must meet each candidate's declared minimum (M1-B sample: 1.4; M1-A VDD: 1.3); a build that does not is rejected, not worked around. Windows 10 is **not** treated as equivalent to Windows 11: the exact OS build and IddCx version are recorded for every run, every record and evidence file is labelled with them, and results are scoped to that environment | `winver`; IddCx version from `IddCxGetVersion` where a candidate logs it, else Microsoft's IddCx version table for the build; each driver's declared minimum | `baseline/os.txt`, repeated in each VR |
+| W-2 | **No other indirect display driver** — no spacedesk, TeamViewer virtual monitor driver, Duet, Parsec, earlier VDD, leftover sample driver | `pnputil /enum-drivers`, `Get-PnpDevice -Class Display,Monitor`, the display list from `QueryDisplayConfig` | `baseline/display-drivers.txt` |
 | W-3 | **Disk-image restore, not a VM.** A virtual GPU invalidates D9-4..D9-7. Image taken before the first install, restored between candidates, the tool recorded; W-2's capture repeated after every restore | restore log + repeated W-2 capture | `baseline/restore-<n>.txt` |
-| W-4 | One physical GPU — not a hybrid laptop pair; model and driver version recorded | `dxdiag /t` | `baseline/dxdiag.txt` |
+| W-4 | One active physical GPU — not a hybrid pair. On the approved PC: the **Intel Arc A770** is the sole active GPU and the integrated **UHD 770 is disabled in firmware**; model, driver version and the firmware setting recorded | `dxdiag /t` lists no other hardware adapter | `baseline/dxdiag.txt` |
 | W-5 | One physical monitor, as a user would have; its resolution and refresh rate recorded | Display Settings | `baseline/monitor.txt` |
-| W-6 | The pinned adb (ADB-BIN 36.0.0) only, copied from `packaging/adb/vendor/` with SHA-256 checked against the lock file; no OEM USB packages, no Zadig. **W-D09 is not W-CLEAN afterwards** — restore before any Q-13 V1 use | hash listing | `baseline/adb.txt` |
+| W-6 | The pinned adb (ADB-BIN 36.0.0) only. `fetch-adb.ps1` verifies the **archive** SHA-256 against `platform-tools.lock.json` (the lock pins only the archive); the SHA-256 of each extracted file is recorded. No other adb copy, no OEM phone USB driver package, no Zadig or libusb. **W-D09 is not W-CLEAN afterwards** — restore before any Q-13 V1 use | `fetch-adb.ps1` output + `Get-FileHash` of the extracted files | `baseline/adb.txt` |
 | W-7 | Operated **locally**. No Remote Desktop session during any run — RDP brings its own indirect display adapter | observation | noted in each VR |
-| W-8 | **Camera** recording the Android panel and the W-5 monitor in one shot; its recording frame rate recorded — one camera frame is the resolution of every glass-to-glass figure | camera settings | `camera.txt` |
+| W-8 | **Camera — optional** for the core gate. If present: it records the Android panel and the W-5 monitor in one shot, and its recording frame rate is recorded — one camera frame is the resolution of every glass-to-glass figure. If absent: glass-to-glass is recorded as **not collected**; the host-side measurements, including D9-5's host segment, are not blocked | camera settings | `camera.txt` |
 
 ## 3. Build machine and signing
 
@@ -49,7 +49,7 @@ the decision is the product owner's, afterwards.
 |---|---|---|
 | B-1 | Visual Studio 2022 + the **WDK** matching an installed Windows SDK. May be W-DEV; outputs copied to W-D09 | W-DEV today: VS 2022 and SDK 10.0.26100 present, **WDK not installed** |
 | B-2 | A **test-signing certificate** generated on the build machine; the M1-B catalog signed with it; the certificate installed on W-D09 (Trusted Root + Trusted Publishers) | validation only — not shippable (F-5) |
-| S-1 | W-D09 runs with **test-signing enabled**, which needs Secure Boot off | required for M1-B |
+| S-1 | W-D09 runs with **test-signing enabled**, which needs Secure Boot off — on the D-09 installation only, for M1-B validation only; never on the daily installation | required for M1-B |
 | S-2 | M1-A uses VDD's upstream signed release, installed as shipped; version and SHA-256 recorded. Whether it installs without test-signing is **observed**, not assumed | A2 means adopting the upstream artefact |
 | S-3 | Both candidates run under the **same** boot configuration (S-1's); Secure Boot, test-signing and Memory Integrity states recorded with every result | the comparison must not differ by environment |
 | S-4 | The EV certificate is **not** needed for the gate — only for shipping | keeps the gate independent of procurement |
@@ -158,9 +158,9 @@ same pixels. Each run lasts **60 s**; every sample is kept, none discarded.
 
 | prerequisite | state | missing | action |
 |---|---|---|---|
-| W-1..W-7 host | **not ready** | no bare-metal Windows 11 machine free of other indirect displays (F-8) | provide one |
-| W-8 camera | **not ready** | none identified | provide one; record its frame rate |
-| B-1 build machine | **not ready** | WDK | install the WDK matching SDK 10.0.26100 on the build machine |
+| W-1..W-7 host | **not ready** | hardware approved (F-8); the fresh D-09 installation does not exist yet | install Windows 10 22H2 or 11 minimally on separate storage; UHD 770 off in firmware; capture `baseline/` |
+| W-8 camera | optional — none | — | if one is provided, record its frame rate; otherwise glass-to-glass is not collected |
+| B-1 build machine | **not ready** | WDK | install WDK 10.0.26100 (VS 2022 build 26100.6584) + Spectre-mitigated libraries on the separate build environment |
 | B-2 test certificate | **not ready** | not generated | generate once B-1 is ready |
 | prototypes, workloads, fixture | **not ready** | not written | write under `harness/d09/` once the host exists |
 | devices | ready | — | D3 over USB (primary); Pixel options from F-6 |

@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | D-09 gate | host approved | VP-002 W-1 (Windows 10 22H2 or 11, OS/IddCx labelled per run), W-6 (archive hash via fetch-adb), W-8 camera optional; still NOT READY: D-09 install, WDK, test cert, prototypes |
 | 2026-09-22 | D-09 gate | audited | VP-002 readiness: NOT READY (host, camera, WDK, test cert, prototypes); doc corrections for H0, fixture scope, timing, artefacts, PI-1 |
 | 2026-09-22 | D-09 gate | planned | VP-002 written: evidence procedure for M1-A vs M1-B; no thresholds, no decision; blocked on a clean Windows 11 host |
 | 2026-09-22 | INT-01 | done | native connection manager + live dashboard; e4813f500601: USB transport, UHID available, AOA noHostDriver, Mode 2 available, no notConnected; verify-full red only on BE-11 (Play Protect, PI-1) — 9d4ad42 |
