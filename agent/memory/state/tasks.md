@@ -38,7 +38,7 @@ EPIC-03  Capability + connection                        done
 ├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            done
 ├── BE-09  ConnectionStateMachine                       done
-│   └── BE-09a D-12 usb_connected / transport_failed      ready
+│   └── BE-09a D-12 usb_connected / transport_failed      done  2fe4d94
 ├── BE-10  ReachabilityWatcher                          done  d5d184e
 └── BE-12  resolutionOptions()          pure            done  dbeb8ff
 
