@@ -26,7 +26,7 @@ for D-09. The daily installation is never modified — no uninstall, no
 | # | decision | options | note |
 |---|---|---|---|
 | A-1 | OS (W-1) | **Windows 10 22H2 x64** — chosen | media: `D:\SRPPC\Downloads\Windows.iso`, en-GB multi-edition, UEFI + BIOS bootable (§5); evidence labelled and scoped to Windows 10 / IddCx 1.5 |
-| A-2 | storage (W-1) | **open** — E: on disk0 is the intended target; no second SSD exists | every route needs a repartition of disk0: proposal and risks in §5, **awaiting approval** |
+| A-2 | storage (W-1) | **done** — E: shrunk by exactly 200 GB on 2026-09-22; 200.001 GB unallocated at the end of disk0 | E: 931.5 → 731.5 GB, 269.3 GB free, NTFS healthy; D: untouched; nothing created, deleted or formatted (§5) |
 | A-3 | build environment (B-1) | **EWDK ISO mounted on the daily install** — chosen | installs nothing. VP-002 B-1 says "VS 2022 + WDK"; the EWDK carries its own matching build tools, SDK and WDK, so B-1 needs a one-line amendment — **not made yet** |
 | A-4 | disk image (W-3) | **Rescuezilla live USB, image stored as a file on E:** — chosen | nothing installed on W-D09; E: is not formatted, repartitioned for the image, or otherwise altered — the image is one new file. Not created yet |
 | A-5 | firmware (W-4, S-1) | **open** — UHD 770 off; later Secure Boot off for S-1 | **machine-wide**: also in effect when the daily install boots, unless switched back |
@@ -36,7 +36,7 @@ for D-09. The daily installation is never modified — no uninstall, no
 | # | who | action | destructive |
 |---|---|---|---|
 | 1 | agent | this runbook; `harness/d09/capture-baseline.ps1` (read-only) | no |
-| 2 | owner | make room on disk0 for the D-09 partitions (A-2, §5) | **yes** |
+| 2 | agent | **done 2026-09-22**: E: shrunk by 200 GB; the space is left unallocated for setup | **done** |
 | 3 | owner | write `Windows.iso` to a spare USB stick (Rufus or the Media Creation Tool) | formats the stick |
 | 4 | owner | power off; **disconnect disk1 (the NVMe) and disk2 (the USB disk)**. disk0 stays, since it holds the target space; with no other disk attached, setup cannot write to the daily EFI partition or add itself to the daily boot menu | physical |
 | 5 | owner | custom install onto the target only; local account; no OEM suites, phone tools, spacedesk, TeamViewer, remote-desktop tools | formats the target |
@@ -63,13 +63,13 @@ configuration (S-3), and the baseline's `os.txt` is captured again then.
 | `monitor.txt` | W-5 |
 | `adb.txt`, `fetch-adb.txt` | W-6 |
 
-## 5. Storage proposal for A-2 — not executed
+## 5. Storage layout for A-2 — shrink done, nothing else
 
 | item | value |
 |---|---|
 | disk0 | GPT, 1863 GB: partition 1 = D: (931.5 GB), partition 2 = **E: (931.5 GB, last on the disk, 469.2 GB free)** |
 | the ISO | 4.57 GB, `ESD_ISO`, amd64, `vb_release`, en-GB, multi-edition (`install.esd`, no `ei.cfg`), boots UEFI and BIOS. setup 10.0.19041.1 — Windows 10 media of the 22H2 line. The exact image build needs one elevated `dism /Get-WimInfo` |
-| proposal | shrink E: from its end by **150–200 GB** and leave that space unallocated. Windows setup, run with disk1 and D: disconnected, creates its own EFI, MSR, OS and recovery partitions inside it. Existing E: files are not moved between partitions and D: is untouched |
+| done | E: shrunk from its end by **200 GB** (214,748,364,800 bytes) → 731.5 GB at offset 1000199946240; **200.001 GB unallocated** at the end of disk0. Windows setup will create its own EFI, MSR, OS and recovery partitions inside that space |
 | isolation | the D-09 installation gets **its own EFI partition on disk0**; the daily EFI partition on disk1 is never written, and no entry is added to the daily boot menu. Installations are chosen with the firmware boot menu (F11) |
 | restore (W-3) | Rescuezilla images the D-09 partitions into a file on E: — no repartition, no format |
 

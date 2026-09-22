@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | D-09 gate | host prep | E: shrunk 931.5 -> 731.5 GB (exactly 200 GB), 200.001 GB unallocated on disk0; repo bundled off E: first; next gate A-5 firmware |
 | 2026-09-22 | D-09 gate | host prep | runbook + read-only baseline script (dry-run on the daily install, scratchpad only); waiting on A-1..A-5 and the owner's install |
 | 2026-09-22 | D-09 gate | host approved | VP-002 W-1 (Windows 10 22H2 or 11, OS/IddCx labelled per run), W-6 (archive hash via fetch-adb), W-8 camera optional; still NOT READY: D-09 install, WDK, test cert, prototypes |
 | 2026-09-22 | D-09 gate | audited | VP-002 readiness: NOT READY (host, camera, WDK, test cert, prototypes); doc corrections for H0, fixture scope, timing, artefacts, PI-1 |
