@@ -33,7 +33,7 @@ EPIC-02  Device layer (ADB)                             running
 
 EPIC-03  Capability + connection                        blocked: EPIC-01
 ├── BE-04  probeUhid()                                  done  4afac61
-├── BE-05  probeAoa()                                   ready
+├── BE-05  probeAoa()                                   blocked: AOA-PROBE
 ├── BE-06  CapabilityCache                              done  00c7718
 ├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            done

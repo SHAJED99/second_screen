@@ -12,14 +12,16 @@
     "percent": 97
   },
   "current": null,
-  "next": [
-    "BE-05"
-  ],
+  "next": [],
   "todo": [
     "BE-05",
     "INT-01"
   ],
   "blockers": [
+    {
+      "what": "BE-05 AOA probe",
+      "on": "AOA-PROBE"
+    },
     {
       "what": "Mode 1 frame path",
       "on": "D-09"
@@ -50,6 +52,7 @@
     }
   ],
   "questions": [
+    "AOA-PROBE",
     "D-09",
     "D-10",
     "Q-03",

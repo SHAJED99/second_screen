@@ -33,6 +33,7 @@ What remains is listed below - none of it is a research question.
 | Q-03 | Transport per mode | measurement-gated | R-21, N-01/02/03/05/07/08 | hardware sweep M1, M2, M3, M5, M9 |
 | Q-05 | Codec and frame pipeline | measurement-gated | R-22, N-04/05/06 | hardware sweep M6, M7, M8 |
 | HW | The validation sweep itself | execution | all non-functional rows | `project/docs/validation-plan.md`; needs devices + a clean Windows image |
+| AOA-PROBE | How BE-05 probes AOA while adb holds the device, and what `NO_HOST_DRIVER` means before the INF exists | decision (safety floor) | BE-05, then INT-01 | product owner - options below |
 
 Nothing here is a research question. No new ones will be opened without a new
 blocking technical finding.
@@ -47,3 +48,23 @@ executable. Full write-up: `project/packaging/README.md`.
 BE-01, BE-02, BE-03, BE-04, BE-05, BE-06, BE-10 and BE-11 are unblocked on the
 adb question. BE-01's done-when still wants an attached device, which remains
 part of the HW sweep.
+
+## AOA-PROBE - opened 2026-09-22 by BE-05
+
+BE-05 must return `AVAILABLE` / `NO_HOST_DRIVER` / `UNSUPPORTED`. The only
+documented probe (VR-002, `p11-aoa-trigger.ps1`) sends `GET_PROTOCOL` on EP0
+through the WinUSB-bound **ADB interface**, which the adb server holds
+exclusively. Re-run 2026-09-22 with adb running, read-only `-Probe`:
+`RESULT: OPEN_FAILED win32=5`. VR-002 only worked after `adb kill-server`.
+
+| gap | why the docs do not settle it |
+|---|---|
+| G1 reaching EP0 | killing adb drops every device, Wi-Fi sessions included (N4); no documented alternative route |
+| G2 `NO_HOST_DRIVER` | no operational definition; the signed accessory INF does not exist yet (R-18, EV cert) |
+| G3 accessory held by another app | CF-5 on D3 (spacedesk); P-CAP-1 `OWNED_BY_OTHER` is proposed, not accepted |
+| G4 Wi-Fi-only device | AOA is USB-only; no documented value for "not probeable over this transport" |
+
+Options for G1: (a) probe only before adb claims the device or with adb
+stopped; (b) infer AOA support device-side over adb (e.g. accessory gadget
+function present) and probe the host driver separately; (c) defer the probe
+to the moment AOA is actually started. Each changes the probe contract.
