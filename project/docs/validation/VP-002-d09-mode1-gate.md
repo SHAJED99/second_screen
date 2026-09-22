@@ -37,7 +37,7 @@ the decision is the product owner's, afterwards.
 | W-1 | **Windows 10 22H2 x64 or Windows 11 x64, bare metal** — a fresh, minimal installation on separate storage, or a separately restorable installation, on the approved PC (F-8); the daily installation stays untouched. The build's IddCx version must meet each candidate's declared minimum (M1-B sample: 1.4; M1-A VDD: 1.3); a build that does not is rejected, not worked around. Windows 10 is **not** treated as equivalent to Windows 11: the exact OS build and IddCx version are recorded for every run, every record and evidence file is labelled with them, and results are scoped to that environment | `winver`; IddCx version from `IddCxGetVersion` where a candidate logs it, else Microsoft's IddCx version table for the build; each driver's declared minimum | `baseline/os.txt`, repeated in each VR |
 | W-2 | **No other indirect display driver** — no spacedesk, TeamViewer virtual monitor driver, Duet, Parsec, earlier VDD, leftover sample driver | `pnputil /enum-drivers`, `Get-PnpDevice -Class Display,Monitor`, the display list from `QueryDisplayConfig` | `baseline/display-drivers.txt` |
 | W-3 | **Disk-image restore, not a VM.** A virtual GPU invalidates D9-4..D9-7. Image taken before the first install, restored between candidates, the tool recorded; W-2's capture repeated after every restore | restore log + repeated W-2 capture | `baseline/restore-<n>.txt` |
-| W-4 | One active physical GPU — not a hybrid pair. On the approved PC: the **Intel Arc A770** is the sole active GPU and the integrated **UHD 770 is disabled in firmware**; model, driver version and the firmware setting recorded | `dxdiag /t` lists no other hardware adapter | `baseline/dxdiag.txt` |
+| W-4 | **One GPU does everything measured**: desktop composition, the indirect display's render adapter, the capture process's device and the physical output are the same adapter, identically for both candidates. Met either by leaving one GPU enabled, or, on a multi-GPU host, by pinning the render adapter in both candidates (M1-A: VDD's `adapter.txt`; M1-B: the same `IddCxAdapterSetRenderAdapter` call, a delta recorded under D9-9) and pinning the workload apps to that adapter. On the approved PC: the **Arc A770**, with the UHD 770 left enabled and idle. Every GPU present is recorded with model, driver version and **LUID** | `dxdiag /t`; the pinning settings; the H0 adapter LUID logged in every run | `baseline/dxdiag.txt`, `baseline/gpu.txt`, each run's raw data |
 | W-5 | One physical monitor, as a user would have; its resolution and refresh rate recorded | Display Settings | `baseline/monitor.txt` |
 | W-6 | The pinned adb (ADB-BIN 36.0.0) only. `fetch-adb.ps1` verifies the **archive** SHA-256 against `platform-tools.lock.json` (the lock pins only the archive); the SHA-256 of each extracted file is recorded. No other adb copy, no OEM phone USB driver package, no Zadig or libusb. **W-D09 is not W-CLEAN afterwards** — restore before any Q-13 V1 use | `fetch-adb.ps1` output + `Get-FileHash` of the extracted files | `baseline/adb.txt` |
 | W-7 | Operated **locally**. No Remote Desktop session during any run — RDP brings its own indirect display adapter | observation | noted in each VR |
@@ -77,6 +77,10 @@ candidate's cost. H0's timestamp is QPC, taken in the capture process in both
 candidates. M1-B's in-driver acquire time may also be logged, labelled
 informational, never compared.
 
+The capture process also records the **adapter LUID** of the H0 texture in
+every run (W-4). A run whose LUID differs from the adapter established in
+`baseline/gpu.txt` is **void** — it is re-run, never adjusted.
+
 **The fixture** (encode → transport → decode → present) exists only to
 measure glass-to-glass latency. It is the same build for both candidates, and
 every part is recorded (encoder and settings, transport, decoder app build
@@ -107,12 +111,14 @@ p50/p95/p99 where a distribution exists. Paths are under
 | D9-6 | CPU/GPU | CPU per process (dwm, WUDFHost, capture process); GPU engine utilisation; per workload — **overhead runs, no readback** | WPR capture, WPA export | `D9-6/<run>.etl`, `D9-6/<run>-summary.csv` |
 | D9-7 | copies/conversion | number, size and format of GPU copies and conversions from composition to H0; memory bandwidth estimate — confirms or corrects F-4. Each row labelled **measured** (trace) or **inferred** (code/docs) | GPU trace + code path | `D9-7/copies.csv` |
 | D9-8 | reconnect/removal | ×10 PnP disable/enable of the candidate's adapter — the same trigger for both: times, window relocation, arrangement restored or not. Also: capture-process kill/restart, sleep/resume, user switch; DDA access-lost recovery (M1-A). M1-B's monitor-level departure/arrival may run too, labelled not comparable. Unplugging the phone affects only the fixture | scripted cycles + observation | `D9-8/cycles.csv` |
-| D9-9 | complexity/maintenance | prototype delta (files, lines); components needing signing; toolchain; upstream changes M1-A needed — **whether VDD could stay unmodified**; what M1-B's handoff to H0 required | repository record | `D9-9/complexity.md` |
+| D9-9 | complexity/maintenance | prototype delta (files, lines); components needing signing; toolchain; upstream changes M1-A needed — **whether VDD could stay unmodified**; what M1-B's handoff to H0 required; M1-B's render-adapter pinning delta (W-4) | repository record | `D9-9/complexity.md` |
 
 ## 6. Workloads — identical for both
 
 All three are harness programs under `harness/d09/`, so a rerun draws the
 same pixels. Each run lasts **60 s**; every sample is kept, none discarded.
+Each one is pinned to the W-4 adapter in Windows' graphics settings, and
+that setting is recorded in `baseline/gpu.txt`.
 
 | # | workload | exercises |
 |---|---|---|

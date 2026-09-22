@@ -29,7 +29,7 @@ for D-09. The daily installation is never modified — no uninstall, no
 | A-2 | storage (W-1) | **done** — E: shrunk by exactly 200 GB on 2026-09-22; 200.001 GB unallocated at the end of disk0 | E: 931.5 → 731.5 GB, 269.3 GB free, NTFS healthy; D: untouched; nothing created, deleted or formatted (§5) |
 | A-3 | build environment (B-1) | **EWDK ISO mounted on the daily install** — chosen | installs nothing. VP-002 B-1 says "VS 2022 + WDK"; the EWDK carries its own matching build tools, SDK and WDK, so B-1 needs a one-line amendment — **not made yet** |
 | A-4 | disk image (W-3) | **Rescuezilla live USB, image stored as a file on E:** — chosen | nothing installed on W-D09; E: is not formatted, repartitioned for the image, or otherwise altered — the image is one new file. Not created yet |
-| A-5 | firmware (W-4, S-1) | **open** — UHD 770 off; later Secure Boot off for S-1 | **machine-wide**: also in effect when the daily install boots, unless switched back |
+| A-5 | firmware (S-1) | **open** — Secure Boot off, for test-signing, before the first candidate install | **machine-wide**: also in effect when the daily install boots, unless switched back. The UHD 770 is **not** disabled: W-4 now pins the render adapter instead |
 
 ## 3. Steps
 
@@ -41,7 +41,7 @@ for D-09. The daily installation is never modified — no uninstall, no
 | 4 | owner | power off; **disconnect disk1 (the NVMe) and disk2 (the USB disk)**. disk0 stays, since it holds the target space; with no other disk attached, setup cannot write to the daily EFI partition or add itself to the daily boot menu | physical |
 | 5 | owner | custom install onto the target only; local account; no OEM suites, phone tools, spacedesk, TeamViewer, remote-desktop tools | formats the target |
 | 6 | owner | Arc A770 driver — the version is recorded (W-4); activation state recorded (an unactivated desktop draws a watermark into every frame) | no |
-| 7 | owner | firmware: UHD 770 off (A-5) | firmware |
+| 7 | owner | pin the workload apps to the Arc A770 in Windows' graphics settings; record every GPU's model, driver version and LUID (W-4). No firmware change | no |
 | 8 | owner | reconnect the disks; choose the installation from the firmware boot menu (F11), never from the daily boot manager | physical |
 | 9 | owner | in the D-09 install: inbound Remote Desktop off (W-7) | no |
 | 10 | owner | `fetch-adb.ps1 -OutputDir C:\d09\adb *> fetch-adb.txt` — the pinned adb only (W-6) | no |
@@ -59,7 +59,7 @@ configuration (S-3), and the baseline's `os.txt` is captured again then.
 |---|---|
 | `os.txt` | W-1 build + IddCx, S-3 Secure Boot / test-signing / Memory Integrity, W-7 sessions |
 | `display-drivers.txt`, `drivers-all.txt` | W-2 driver store, display/monitor devices, active paths |
-| `gpu.txt`, `dxdiag.txt` | W-4 |
+| `gpu.txt`, `dxdiag.txt` | W-4 — every GPU with model, driver version and LUID, plus the pinning settings |
 | `monitor.txt` | W-5 |
 | `adb.txt`, `fetch-adb.txt` | W-6 |
 
