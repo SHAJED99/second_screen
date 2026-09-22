@@ -6,6 +6,7 @@ library;
 
 import 'dart:ffi';
 
+import '../domain/connection/authorisation.dart';
 import '../domain/device/device_identity.dart';
 import 'native_json.dart';
 import 'native_library.dart';
@@ -19,9 +20,16 @@ typedef _SetPathDart = void Function(Pointer<Uint8>);
 typedef _GetPathNative = Pointer<Uint8> Function();
 typedef _GetPathDart = Pointer<Uint8> Function();
 
+typedef _ReadAuthNative = Int32 Function(Pointer<Uint8>);
+typedef _ReadAuthDart = int Function(Pointer<Uint8>);
+
+/// Mirrors `TABBRIDGE_DEVICE_FAILED`.
+const int _deviceFailed = -1;
+
 _ListDart? _list;
 _SetPathDart? _setPath;
 _GetPathDart? _getPath;
+_ReadAuthDart? _readAuth;
 
 void _bind() {
   if (_list != null) return;
@@ -35,6 +43,19 @@ void _bind() {
   _getPath = library.lookupFunction<_GetPathNative, _GetPathDart>(
     'tabbridge_get_adb_path',
   );
+  _readAuth = library.lookupFunction<_ReadAuthNative, _ReadAuthDart>(
+    'tabbridge_read_authorisation',
+  );
+}
+
+/// Thrown when a scalar device call fails outright — adb could not be run.
+class DeviceBridgeError implements Exception {
+  DeviceBridgeError(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'DeviceBridgeError: $message';
 }
 
 /// Where the native side will look for adb.
@@ -74,4 +95,18 @@ List<DeviceIdentity> listDevices() {
   return <DeviceIdentity>[
     for (final entry in entries) DeviceIdentity.fromMap(entry),
   ];
+}
+
+/// The [Authorisation] of one [serial] (R-07).
+///
+/// An unauthorised device is [Authorisation.unauthorised], not an exception.
+/// Throws [DeviceBridgeError] only when adb could not be run.
+Authorisation readAuthorisation(String serial) {
+  _bind();
+
+  final index = withNativeString(serial, (buffer) => _readAuth!(buffer));
+  if (index == _deviceFailed) {
+    throw DeviceBridgeError('readAuthorisation($serial): adb could not run');
+  }
+  return Authorisation.values[index];
 }

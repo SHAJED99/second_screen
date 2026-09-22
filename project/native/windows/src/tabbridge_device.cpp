@@ -3,8 +3,10 @@
 #include <windows.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "tabbridge/tabbridge_capability.h"
 #include "tabbridge/tabbridge_json_internal.h"
 
 namespace {
@@ -136,13 +138,10 @@ std::string Trim(const std::string& value) {
   return value.substr(first, last - first + 1);
 }
 
-// Serials of devices in the "device" state.
-//
-// Deliberately excludes "unauthorized", "offline" and "no permissions": those
-// are authorisation and reachability, which BE-02 and BE-10 own. Listing them
-// here would collapse axes ADR N1 keeps apart.
-std::vector<std::string> ParseDeviceSerials(const std::string& output) {
-  std::vector<std::string> serials;
+// One "serial<whitespace>state" entry per line of `adb devices`, in order.
+std::vector<std::pair<std::string, std::string>> ParseDeviceStates(
+    const std::string& output) {
+  std::vector<std::pair<std::string, std::string>> entries;
   size_t start = 0;
 
   while (start <= output.size()) {
@@ -162,14 +161,33 @@ std::vector<std::string> ParseDeviceSerials(const std::string& output) {
       continue;
     }
     const std::string serial = line.substr(0, tab);
-    const std::string state = Trim(line.substr(tab));
-
-    if (serial.empty() || state.rfind("device", 0) != 0) {
-      continue;
+    if (!serial.empty()) {
+      entries.emplace_back(serial, Trim(line.substr(tab)));
     }
-    serials.push_back(serial);
+  }
+  return entries;
+}
+
+// Serials of devices in the "device" state.
+//
+// Deliberately excludes "unauthorized", "offline" and "no permissions": those
+// are authorisation and reachability, which BE-02 and BE-10 own. Listing them
+// here would collapse axes ADR N1 keeps apart.
+std::vector<std::string> ParseDeviceSerials(const std::string& output) {
+  std::vector<std::string> serials;
+  for (const auto& entry : ParseDeviceStates(output)) {
+    if (entry.second.rfind("device", 0) == 0) {
+      serials.push_back(entry.first);
+    }
   }
   return serials;
+}
+
+// A wireless-debugging serial is either an mDNS service name or host:port.
+// Everything else adb lists came over USB.
+bool IsWirelessSerial(const std::string& serial) {
+  return serial.find("._adb-tls-connect._tcp") != std::string::npos ||
+         serial.find(':') != std::string::npos;
 }
 
 // Pulls one property out of `getprop` output, which is one
@@ -257,4 +275,35 @@ extern "C" char* tabbridge_list_devices(void) {
   json += "]";
 
   return tabbridge::DuplicateUtf8(json);
+}
+
+extern "C" int32_t tabbridge_read_authorisation(const char* serial) {
+  if (serial == nullptr || *serial == '\0') {
+    return TABBRIDGE_DEVICE_FAILED;
+  }
+
+  std::string listing;
+  if (!RunAdb("devices", &listing)) {
+    return TABBRIDGE_DEVICE_FAILED;
+  }
+
+  for (const auto& entry : ParseDeviceStates(listing)) {
+    if (entry.first != serial) {
+      continue;
+    }
+    if (entry.second.rfind("device", 0) == 0) {
+      // One serial is one transport. AUTH_BOTH and REVOKED need history
+      // across serials and time, which the state machine (BE-09) holds.
+      return IsWirelessSerial(entry.first) ? TABBRIDGE_AUTH_WIFI
+                                           : TABBRIDGE_AUTH_USB;
+    }
+    if (entry.second.rfind("unauthorized", 0) == 0) {
+      return TABBRIDGE_AUTH_UNAUTHORISED;
+    }
+    // offline, authorizing, recovery, ...: adb cannot say whether the key
+    // was accepted, so neither can we.
+    return TABBRIDGE_AUTH_UNKNOWN;
+  }
+  // Not listed at all: never seen, as far as this host can tell right now.
+  return TABBRIDGE_AUTH_UNKNOWN;
 }

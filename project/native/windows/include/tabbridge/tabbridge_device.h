@@ -14,6 +14,10 @@
 #include "tabbridge/tabbridge_json.h"
 #include "tabbridge/tabbridge_native.h"
 
+// Returned by scalar device calls when adb could not be run or the serial was
+// missing. Never a valid enum index.
+#define TABBRIDGE_DEVICE_FAILED (-1)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -46,6 +50,14 @@ TABBRIDGE_API char* tabbridge_get_adb_path(void);
 //
 // Caller frees with tabbridge_free_string.
 TABBRIDGE_API char* tabbridge_list_devices(void);
+
+// BE-02 — the Authorisation of one serial (R-07), as a TABBRIDGE_AUTH_* index
+// from tabbridge_capability.h.
+//
+// An unauthorised device is an answer, TABBRIDGE_AUTH_UNAUTHORISED, never a
+// failure. A serial adb does not list is TABBRIDGE_AUTH_UNKNOWN.
+// TABBRIDGE_DEVICE_FAILED only when adb could not be run.
+TABBRIDGE_API int32_t tabbridge_read_authorisation(const char* serial);
 
 #ifdef __cplusplus
 }  // extern "C"
