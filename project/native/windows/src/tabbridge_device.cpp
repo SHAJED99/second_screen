@@ -209,6 +209,36 @@ std::string PropertyValue(const std::string& properties,
   return properties.substr(value_start, value_end - value_start);
 }
 
+// Quoted so a serial is always one argument to adb.
+std::string SerialArgument(const std::string& serial) {
+  return "-s \"" + serial + "\"";
+}
+
+// The integer after `label` on its own line of `wm` output, or -1.
+//
+// `wm` prints a "Physical" line and, when the user or OEM has changed it, an
+// "Override" line as well. Only the physical value is the device's real
+// geometry (R-15), so the label is matched in full.
+long long WmValue(const std::string& output, const std::string& label) {
+  const size_t at = output.find(label);
+  if (at == std::string::npos) {
+    return -1;
+  }
+  size_t cursor = at + label.size();
+  long long value = 0;
+  bool any = false;
+  while (cursor < output.size() && output[cursor] >= '0' &&
+         output[cursor] <= '9') {
+    value = value * 10 + (output[cursor] - '0');
+    any = true;
+    ++cursor;
+    if (value > 1000000) {
+      return -1;
+    }
+  }
+  return any ? value : -1;
+}
+
 void AppendString(std::string* json, const char* key,
                   const std::string& value) {
   *json += "\"";
@@ -306,4 +336,36 @@ extern "C" int32_t tabbridge_read_authorisation(const char* serial) {
   }
   // Not listed at all: never seen, as far as this host can tell right now.
   return TABBRIDGE_AUTH_UNKNOWN;
+}
+
+extern "C" char* tabbridge_read_display_metrics(const char* serial) {
+  if (serial == nullptr || serial[0] == 0) {
+    return nullptr;
+  }
+
+  std::string size;
+  std::string density;
+  if (!RunAdb(SerialArgument(serial) + " shell wm size", &size) ||
+      !RunAdb(SerialArgument(serial) + " shell wm density", &density)) {
+    return nullptr;
+  }
+
+  // "Physical size: 1080x2400"
+  const long long width = WmValue(size, "Physical size: ");
+  const size_t cross = size.find('x', size.find("Physical size: "));
+  const long long height =
+      cross == std::string::npos ? -1 : WmValue(size.substr(cross), "x");
+  // "Physical density: 440"
+  const long long dpi = WmValue(density, "Physical density: ");
+
+  if (width <= 0 || height <= 0 || dpi <= 0) {
+    // Unknown serial, a device that went away, or output we do not
+    // recognise. No guess: SH-03 requires positive real values.
+    return nullptr;
+  }
+
+  const std::string json = "{\"width\":" + std::to_string(width) +
+                           ",\"height\":" + std::to_string(height) +
+                           ",\"density\":" + std::to_string(dpi) + "}";
+  return tabbridge::DuplicateUtf8(json);
 }

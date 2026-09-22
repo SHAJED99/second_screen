@@ -8,6 +8,7 @@ import 'dart:ffi';
 
 import '../domain/connection/authorisation.dart';
 import '../domain/device/device_identity.dart';
+import '../domain/device/display_metrics.dart';
 import 'native_json.dart';
 import 'native_library.dart';
 
@@ -26,10 +27,14 @@ typedef _ReadAuthDart = int Function(Pointer<Uint8>);
 /// Mirrors `TABBRIDGE_DEVICE_FAILED`.
 const int _deviceFailed = -1;
 
+typedef _ReadMetricsNative = Pointer<Uint8> Function(Pointer<Uint8>);
+typedef _ReadMetricsDart = Pointer<Uint8> Function(Pointer<Uint8>);
+
 _ListDart? _list;
 _SetPathDart? _setPath;
 _GetPathDart? _getPath;
 _ReadAuthDart? _readAuth;
+_ReadMetricsDart? _readMetrics;
 
 void _bind() {
   if (_list != null) return;
@@ -45,6 +50,9 @@ void _bind() {
   );
   _readAuth = library.lookupFunction<_ReadAuthNative, _ReadAuthDart>(
     'tabbridge_read_authorisation',
+  );
+  _readMetrics = library.lookupFunction<_ReadMetricsNative, _ReadMetricsDart>(
+    'tabbridge_read_display_metrics',
   );
 }
 
@@ -109,4 +117,25 @@ Authorisation readAuthorisation(String serial) {
     throw DeviceBridgeError('readAuthorisation($serial): adb could not run');
   }
   return Authorisation.values[index];
+}
+
+/// The real display geometry of [serial] (R-15) — the physical panel, never a
+/// user or OEM override.
+///
+/// Throws [NativeJsonError] when adb could not be run, the serial is not
+/// attached, or the device reported nothing usable.
+DisplayMetrics readDisplayMetrics(String serial) {
+  _bind();
+
+  final decoded = withNativeString(
+    serial,
+    (buffer) =>
+        consumeNativeJson(_readMetrics!(buffer), context: 'readDisplayMetrics'),
+  );
+  if (decoded is! Map<String, Object?>) {
+    throw NativeJsonError(
+      'readDisplayMetrics: expected a JSON object, got ${decoded.runtimeType}',
+    );
+  }
+  return DisplayMetrics.fromMap(decoded);
 }

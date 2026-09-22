@@ -59,6 +59,18 @@ TABBRIDGE_API char* tabbridge_list_devices(void);
 // TABBRIDGE_DEVICE_FAILED only when adb could not be run.
 TABBRIDGE_API int32_t tabbridge_read_authorisation(const char* serial);
 
+// BE-03 — the device's real display geometry (R-15), as a JSON object with
+// SH-03's field names:
+//
+//   {"width":1080,"height":2400,"density":440}
+//
+// The physical values from `wm size` / `wm density`, never an override: an
+// override is a user or OEM setting, not the panel.
+//
+// NULL when adb could not be run, the serial is not attached, or the device
+// reported nothing usable. Caller frees with tabbridge_free_string.
+TABBRIDGE_API char* tabbridge_read_display_metrics(const char* serial);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif
