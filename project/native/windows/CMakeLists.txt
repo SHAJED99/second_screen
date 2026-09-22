@@ -14,6 +14,7 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_json.cpp"
   "src/tabbridge_device.cpp"
   "src/tabbridge_probe.cpp"
+  "src/tabbridge_capability_cache.cpp"
   "include/tabbridge/tabbridge_native.h"
   "include/tabbridge/tabbridge_display.h"
   "include/tabbridge/tabbridge_capability.h"
@@ -22,6 +23,7 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "include/tabbridge/tabbridge_json_internal.h"
   "include/tabbridge/tabbridge_adb_internal.h"
   "include/tabbridge/tabbridge_probe.h"
+  "include/tabbridge/tabbridge_capability_cache.h"
 )
 
 target_include_directories(${TABBRIDGE_NATIVE_TARGET}
