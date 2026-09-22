@@ -128,11 +128,19 @@ No TeamViewer monitor device exists at capture time.
 
 ## 8. Boot configuration
 
-**Gap - not captured.** `bcdedit /enum all` requires elevation and the UAC
-prompt was cancelled, so the store could not be read. What is known from
-unprivileged sources: `SystemStartOptions` carries **no TESTSIGNING, no DEBUG
-and no NOINTEGRITYCHECKS**, and Secure Boot reads as enabled. One elevated
-`bcdedit /enum all` would complete this section; nothing else is missing.
+**Gap - not captured, and not capturable over the remote session.**
+`bcdedit /enum all` needs elevation. Two attempts on 2026-09-22 ended as
+"cancelled by the user" with no prompt ever shown: Windows draws UAC on the
+**secure desktop**, which Chrome Remote Desktop does not transmit. The only
+workarounds are Group Policy changes to UAC's secure-desktop behaviour -
+system changes, deliberately not made.
+
+Established from unprivileged sources instead: `SystemStartOptions` carries
+**no TESTSIGNING, no DEBUG and no NOINTEGRITYCHECKS**, and
+`SecureBoot\State\UEFISecureBootEnabled` is `1`. Completing this section needs
+a local console session; the script for it is `18-elevated-gaps-script.ps1`,
+which also covers `Confirm-SecureBootUEFI`, Defender exclusions and the
+WUDFHost mapping.
 
 ## 9. Processes and remote session state
 
@@ -216,7 +224,7 @@ the Windows ISO (`a887cfb3...25e9`, verified twice this session).
 |---|---|---|
 | Secure Boot | **ON** (registry `1`; unprivileged read) | **Yes** - firmware setting, restored only in the BIOS |
 | TESTSIGNING | **OFF** - absent from `SystemStartOptions` | **Yes** - `bcdedit /set testsigning off` would undo it |
-| BCD | **not captured** (needs elevation) | **Yes** - capture before any boot change |
+| BCD | **not captured** - elevation unavailable over the remote session | **Yes** - capture from the console before any boot change |
 | Drivers | Arc 32.0.101.8737, UHD 32.0.101.7088, spacedesk 10.2.398.176, TeamViewer monitor 11.24.54.284; no display filters | **Yes** - a new driver adds a store package and a class subkey |
 | Driver Store | full `pnputil` package list captured | **Yes** - the comparison point for anything added later |
 | Services | chromoting, spacedesk, TeamViewer, Intel graphics, Defender, Update, Hyper-V, WSL all running | Yes - start types recorded, so a stopped service can be restored |
@@ -241,8 +249,8 @@ are a summary of them.
 |---|---|
 | The full registry | only the D-09-relevant keys, as instructed |
 | File contents, user data, documents | irrelevant to D-09 and private |
-| Defender exclusions, `bcdedit` output, `Confirm-SecureBootUEFI` | need elevation; the UAC prompt was cancelled |
-| WUDFHost hosted-driver mapping | the process runs as LocalSystem; its modules are unreadable unelevated |
+| Defender exclusions, `bcdedit` output, `Confirm-SecureBootUEFI` | need elevation, which cannot be granted over Chrome Remote Desktop (secure-desktop UAC); attempted twice on 2026-09-22 |
+| WUDFHost hosted-driver mapping | runs as LocalSystem; modules unreadable unelevated, and elevation is unavailable remotely (above). Matters for D9-6, which attributes CPU to WUDFHost |
 | Event logs, scheduled tasks, installed Windows features | not needed to detect D-09 changes |
 | A disk image | out of scope - this is documentation, not a backup |
 
