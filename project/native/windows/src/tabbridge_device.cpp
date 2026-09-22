@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "tabbridge/tabbridge_adb_internal.h"
 #include "tabbridge/tabbridge_capability.h"
 #include "tabbridge/tabbridge_json_internal.h"
 
@@ -61,72 +62,6 @@ std::wstring ToWide(const std::string& value) {
   MultiByteToWideChar(CP_UTF8, 0, value.c_str(),
                       static_cast<int>(value.size()), &wide[0], size);
   return wide;
-}
-
-// Runs adb with `arguments` and captures stdout. Returns false if the process
-// could not be started at all, which is the only case the caller reports as a
-// failure — a non-zero exit with output is adb telling us something.
-bool RunAdb(const std::string& arguments, std::string* out) {
-  out->clear();
-
-  SECURITY_ATTRIBUTES security{};
-  security.nLength = sizeof(security);
-  security.bInheritHandle = TRUE;
-
-  HANDLE read_end = nullptr;
-  HANDLE write_end = nullptr;
-  if (!CreatePipe(&read_end, &write_end, &security, 0)) {
-    return false;
-  }
-  // The child must not inherit our read end, or the pipe never reports EOF.
-  SetHandleInformation(read_end, HANDLE_FLAG_INHERIT, 0);
-
-  STARTUPINFOW startup{};
-  startup.cb = sizeof(startup);
-  startup.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
-  startup.hStdOutput = write_end;
-  startup.hStdError = write_end;
-  startup.hStdInput = nullptr;
-  // adb is a console program; without this every call flashes a window.
-  startup.wShowWindow = SW_HIDE;
-
-  std::wstring command =
-      L"\"" + ToWide(ResolveAdbPath()) + L"\" " + ToWide(arguments);
-  // CreateProcessW may write to the command line buffer.
-  std::vector<wchar_t> mutable_command(command.begin(), command.end());
-  mutable_command.push_back(L'\0');
-
-  PROCESS_INFORMATION process{};
-  const BOOL started =
-      CreateProcessW(nullptr, mutable_command.data(), nullptr, nullptr, TRUE,
-                     CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
-
-  CloseHandle(write_end);
-  if (!started) {
-    CloseHandle(read_end);
-    return false;
-  }
-
-  char buffer[4096];
-  DWORD read = 0;
-  while (ReadFile(read_end, buffer, sizeof(buffer), &read, nullptr) &&
-         read > 0) {
-    out->append(buffer, read);
-  }
-
-  CloseHandle(read_end);
-
-  // Never wait forever. adb normally answers in well under a second, and a
-  // wedged child must not take the UI with it — an unbounded wait here froze
-  // the whole test run once.
-  if (WaitForSingleObject(process.hProcess, kAdbTimeoutMs) == WAIT_TIMEOUT) {
-    TerminateProcess(process.hProcess, 1);
-    WaitForSingleObject(process.hProcess, kAdbTimeoutMs);
-  }
-
-  CloseHandle(process.hProcess);
-  CloseHandle(process.hThread);
-  return true;
 }
 
 std::string Trim(const std::string& value) {
@@ -209,11 +144,6 @@ std::string PropertyValue(const std::string& properties,
   return properties.substr(value_start, value_end - value_start);
 }
 
-// Quoted so a serial is always one argument to adb.
-std::string SerialArgument(const std::string& serial) {
-  return "-s \"" + serial + "\"";
-}
-
 // The integer after `label` on its own line of `wm` output, or -1.
 //
 // `wm` prints a "Physical" line and, when the user or OEM has changed it, an
@@ -250,6 +180,81 @@ void AppendString(std::string* json, const char* key,
 
 }  // namespace
 
+namespace tabbridge {
+
+// Runs adb with `arguments` and captures stdout. Returns false if the process
+// could not be started at all, which is the only case the caller reports as a
+// failure — a non-zero exit with output is adb telling us something.
+bool RunAdb(const std::string& arguments, std::string* out) {
+  out->clear();
+
+  SECURITY_ATTRIBUTES security{};
+  security.nLength = sizeof(security);
+  security.bInheritHandle = TRUE;
+
+  HANDLE read_end = nullptr;
+  HANDLE write_end = nullptr;
+  if (!CreatePipe(&read_end, &write_end, &security, 0)) {
+    return false;
+  }
+  // The child must not inherit our read end, or the pipe never reports EOF.
+  SetHandleInformation(read_end, HANDLE_FLAG_INHERIT, 0);
+
+  STARTUPINFOW startup{};
+  startup.cb = sizeof(startup);
+  startup.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+  startup.hStdOutput = write_end;
+  startup.hStdError = write_end;
+  startup.hStdInput = nullptr;
+  // adb is a console program; without this every call flashes a window.
+  startup.wShowWindow = SW_HIDE;
+
+  std::wstring command =
+      L"\"" + ToWide(ResolveAdbPath()) + L"\" " + ToWide(arguments);
+  // CreateProcessW may write to the command line buffer.
+  std::vector<wchar_t> mutable_command(command.begin(), command.end());
+  mutable_command.push_back(L'\0');
+
+  PROCESS_INFORMATION process{};
+  const BOOL started =
+      CreateProcessW(nullptr, mutable_command.data(), nullptr, nullptr, TRUE,
+                     CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+
+  CloseHandle(write_end);
+  if (!started) {
+    CloseHandle(read_end);
+    return false;
+  }
+
+  char buffer[4096];
+  DWORD read = 0;
+  while (ReadFile(read_end, buffer, sizeof(buffer), &read, nullptr) &&
+         read > 0) {
+    out->append(buffer, read);
+  }
+
+  CloseHandle(read_end);
+
+  // Never wait forever. adb normally answers in well under a second, and a
+  // wedged child must not take the UI with it — an unbounded wait here froze
+  // the whole test run once.
+  if (WaitForSingleObject(process.hProcess, kAdbTimeoutMs) == WAIT_TIMEOUT) {
+    TerminateProcess(process.hProcess, 1);
+    WaitForSingleObject(process.hProcess, kAdbTimeoutMs);
+  }
+
+  CloseHandle(process.hProcess);
+  CloseHandle(process.hThread);
+  return true;
+}
+
+// Quoted so a serial is always one argument to adb.
+std::string SerialArgument(const std::string& serial) {
+  return "-s \"" + serial + "\"";
+}
+
+}  // namespace tabbridge
+
 extern "C" void tabbridge_set_adb_path(const char* path) {
   g_adb_path = (path == nullptr) ? std::string() : std::string(path);
 }
@@ -260,7 +265,7 @@ extern "C" char* tabbridge_get_adb_path(void) {
 
 extern "C" char* tabbridge_list_devices(void) {
   std::string listing;
-  if (!RunAdb("devices", &listing)) {
+  if (!tabbridge::RunAdb("devices", &listing)) {
     // adb itself could not be started. Distinct from "no devices".
     return nullptr;
   }
@@ -272,7 +277,7 @@ extern "C" char* tabbridge_list_devices(void) {
     const std::string& serial = serials[i];
 
     std::string properties;
-    if (!RunAdb("-s " + serial + " shell getprop", &properties)) {
+    if (!tabbridge::RunAdb("-s " + serial + " shell getprop", &properties)) {
       continue;
     }
 
@@ -313,7 +318,7 @@ extern "C" int32_t tabbridge_read_authorisation(const char* serial) {
   }
 
   std::string listing;
-  if (!RunAdb("devices", &listing)) {
+  if (!tabbridge::RunAdb("devices", &listing)) {
     return TABBRIDGE_DEVICE_FAILED;
   }
 
@@ -345,8 +350,9 @@ extern "C" char* tabbridge_read_display_metrics(const char* serial) {
 
   std::string size;
   std::string density;
-  if (!RunAdb(SerialArgument(serial) + " shell wm size", &size) ||
-      !RunAdb(SerialArgument(serial) + " shell wm density", &density)) {
+  const std::string target = tabbridge::SerialArgument(serial);
+  if (!tabbridge::RunAdb(target + " shell wm size", &size) ||
+      !tabbridge::RunAdb(target + " shell wm density", &density)) {
     return nullptr;
   }
 

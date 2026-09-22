@@ -1,0 +1,25 @@
+// The adb process runner, shared by the native layers that talk to a device.
+//
+// Internal: not exported, never seen by Dart. It exists so the device layer
+// (BE-01..BE-03, BE-11), the capability layer (BE-04) and the connection layer
+// (BE-10) run adb one way — bundled path, no console window, bounded wait —
+// rather than three. ADB-INT: adb stays replaceable behind this one function.
+
+#ifndef TABBRIDGE_ADB_INTERNAL_H_
+#define TABBRIDGE_ADB_INTERNAL_H_
+
+#include <string>
+
+namespace tabbridge {
+
+// Runs the bundled adb with `arguments` and captures stdout and stderr into
+// `out`. Returns false only if the process could not be started; a non-zero
+// exit with output is adb telling us something.
+bool RunAdb(const std::string& arguments, std::string* out);
+
+// "-s <serial>", quoted so a serial is always one argument to adb.
+std::string SerialArgument(const std::string& serial);
+
+}  // namespace tabbridge
+
+#endif  // TABBRIDGE_ADB_INTERNAL_H_
