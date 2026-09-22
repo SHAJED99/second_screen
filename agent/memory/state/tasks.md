@@ -50,7 +50,7 @@ EPIC-04  Windows UI shell                               done
 ├── FE-06  Settings shell                               done
 └── FE-07  System tray                                  done
 
-INT-01  Wire Flutter ↔ native, live device              ready  (INT-01a JSON boundary done 643a31a)
+INT-01  Wire Flutter ↔ native, live device              blocked: INT-TRANSPORT  (INT-01a done 643a31a)
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
 ```
 

@@ -32,6 +32,7 @@ What remains is listed below - none of it is a research question.
 | D-10 | Input capture: user-process hooks or a SYSTEM service | decision | R-20, elevated-window coverage | deferrable to implementation; decide before Mode 2 is called complete |
 | Q-03 | Transport per mode | measurement-gated | R-21, N-01/02/03/05/07/08 | hardware sweep M1, M2, M3, M5, M9 |
 | Q-05 | Codec and frame pipeline | measurement-gated | R-22, N-04/05/06 | hardware sweep M6, M7, M8 |
+| INT-TRANSPORT | What moves transport out of `CONNECTING` for USB, and whether an authorised adb link counts as the live transport before Q-03 | decision (safety floor) | INT-01 | product owner - see below |
 | HW | The validation sweep itself | execution | all non-functional rows | `project/docs/validation-plan.md`; needs devices + a clean Windows image |
 
 Nothing here is a research question. No new ones will be opened without a new
@@ -72,3 +73,20 @@ Options for G1: (a) probe only before adb claims the device or with adb
 stopped; (b) infer AOA support device-side over adb (e.g. accessory gadget
 function present) and probe the host driver separately; (c) defer the probe
 to the moment AOA is actually started. Each changes the probe contract.
+
+## INT-TRANSPORT - opened 2026-09-22 by INT-01
+
+INT-01 must surface state and reasons for a real device. Both key off the
+transport axis (BE-08 formulas; FE-03 `classify`), and the accepted model
+cannot produce a live USB transport:
+
+| gap | evidence |
+|---|---|
+| T1 no "channel up" / "timeout" events | q14 diagram has `Connecting --> Connected: channel up` and `--> Failed: timeout`; its event table, and so BE-09's 15 `ConnectionEvent`s, has neither. `usbAttached` sets `CONNECTING`; nothing sets `USB` |
+| T2 what the live channel is | transport selection is Q-03 (measurement-gated, R-21). Unstated whether an authorised adb link (`adb devices` = `device`) counts as `USB`/`WIFI` meanwhile |
+
+Consequence without a decision: a USB-attached Xiaomi with UHID `AVAILABLE`
+would read "Mode 2 unavailable - not connected". Options: (a) add
+`usbConnected` + `transportFailed` events to SH-01/BE-09 and treat an adb
+`device` link as the channel until Q-03; (b) treat the adb link as transport
+directly, outside the event machine; (c) keep INT-01 blocked until Q-03.

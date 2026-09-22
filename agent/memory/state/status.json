@@ -12,13 +12,15 @@
     "percent": 97
   },
   "current": null,
-  "next": [
-    "INT-01"
-  ],
+  "next": [],
   "todo": [
     "INT-01"
   ],
   "blockers": [
+    {
+      "what": "INT-01 live transport",
+      "on": "INT-TRANSPORT"
+    },
     {
       "what": "Mode 1 frame path",
       "on": "D-09"
@@ -49,6 +51,7 @@
     }
   ],
   "questions": [
+    "INT-TRANSPORT",
     "D-09",
     "D-10",
     "Q-03",
