@@ -37,6 +37,15 @@ The device was in **accessory mode throughout**. The error came from reading
 accessory interface reporting an MTP compatible ID. Corrected in VR-002 F1;
 the original wording is kept in VR-001 so the mistake stays visible.
 
+## Product issues observed during implementation
+
+Not validation-plan results — seen while building, recorded so they are not
+lost. Evidence on D3 only.
+
+| id | issue | requirement | evidence | status |
+|---|---|---|---|---|
+| **PI-1** | **Google Play Protect holds an adb install for a user decision.** Repeated installs of the (non-Play) test APK raised `PlayProtectDialogsActivity` on D3; the install waits for a tap and BE-11's bounded runner reports failure after 5 min. Earlier installs the same day went through in ~5 s | **R-08** — "user reaches Mode 1 with no manual APK install" | 2026-09-22, BE-11 hardware test, twice; `dumpsys window` focus = `com.android.vending/...PlayProtectDialogsActivity`; package not installed afterwards | **OPEN** — validation/product issue. Play Protect settings were not changed and the BE-11 test was not weakened. Revisit when the renderer APK (D-09) and its signing/distribution are specified |
+
 ## Proposed, not accepted
 
 | id | proposal | status |

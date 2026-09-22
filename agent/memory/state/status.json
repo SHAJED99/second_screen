@@ -7,19 +7,17 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 33,
+    "done": 34,
     "total": 34,
-    "percent": 97
+    "percent": 100
   },
   "current": null,
   "next": [],
-  "todo": [
-    "INT-01"
-  ],
+  "todo": [],
   "blockers": [
     {
-      "what": "INT-01 live transport",
-      "on": "INT-TRANSPORT"
+      "what": "R-08 install without manual step (Play Protect prompt, PI-1)",
+      "on": "renderer APK signing/distribution (D-09)"
     },
     {
       "what": "Mode 1 frame path",
@@ -51,7 +49,6 @@
     }
   ],
   "questions": [
-    "INT-TRANSPORT",
     "D-09",
     "D-10",
     "Q-03",
@@ -92,6 +89,6 @@
   ],
   "updated": {
     "at": "2026-09-22",
-    "commit": "2fe4d94"
+    "commit": "9d4ad42"
   }
 }

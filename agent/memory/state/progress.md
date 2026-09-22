@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | INT-01 | done | native connection manager + live dashboard; e4813f500601: USB transport, UHID available, AOA noHostDriver, Mode 2 available, no notConnected; verify-full red only on BE-11 (Play Protect, PI-1) — 9d4ad42 |
 | 2026-09-22 | BE-09a | done | D-12 usb_connected/transport_failed; q14 events + indices unchanged; header pinned — 2fe4d94 |
 | 2026-09-22 | BE-05 | done | AOA-PROBE resolved: FEATURE_USB_ACCESSORY + host WinUSB scan, adb untouched; D3 = NO_HOST_DRIVER — f9865aa |
 | 2026-09-22 | BE-11 | done | install/version/remove of a test APK on both devices, left clean; adb runner bound now holds on a wedged child — 9ab6a22 |

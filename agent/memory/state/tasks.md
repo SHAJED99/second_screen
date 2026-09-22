@@ -51,7 +51,7 @@ EPIC-04  Windows UI shell                               done
 ├── FE-06  Settings shell                               done
 └── FE-07  System tray                                  done
 
-INT-01  Wire Flutter ↔ native, live device              blocked: INT-TRANSPORT  (INT-01a done 643a31a)
+INT-01  Wire Flutter ↔ native, live device              ready  (INT-01a done 643a31a)
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
 ```
 
@@ -96,7 +96,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~FE-05~~ **done** | resolution options | dropdown | no | `…/features/second_screen/` | shows only generated options; **no width/height inputs**; selecting does not apply (gated) | R-15, R-16 | — |
 | ~~FE-06~~ **done** | — | settings shell | no | `…/features/settings/` | renders; contains no monitor-arrangement controls | R-16 | — |
 | ~~FE-07~~ **done** | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | — |
-| INT-01 | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
+| ~~INT-01~~ **done** `9d4ad42` | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
 | ~~INT-02~~ **done** `2d158f6` | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
 
 ## Explicitly NOT decomposed — gated
