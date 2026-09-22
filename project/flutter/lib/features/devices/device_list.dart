@@ -6,9 +6,8 @@ import 'device_card.dart';
 /// The devices pane (F-19).
 ///
 /// Takes the list rather than fetching it: discovery is BE-01's and lives
-/// native (D-08), and INT-01 is the task that connects the two. Until then
-/// this renders whatever it is given, which is also what makes it testable
-/// without a device attached.
+/// native (D-08). DeviceDashboard (INT-01) supplies it live; rendering what it
+/// is given is also what makes this testable without a device attached.
 class DeviceList extends StatelessWidget {
   const DeviceList({
     required this.devices,

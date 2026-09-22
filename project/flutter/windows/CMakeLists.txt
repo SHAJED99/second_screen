@@ -86,6 +86,20 @@ install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../packaging/third-party-licenses"
   DESTINATION "${CMAKE_INSTALL_PREFIX}" COMPONENT Runtime)
 
+# ADB-BIN: the pinned adb goes in adb\ beside the executable, which is where
+# the native device layer looks — never PATH. fetch-adb.ps1 puts the verified
+# copy in vendor\; without it the app runs but reports that adb cannot start.
+set(TABBRIDGE_ADB_VENDOR "${CMAKE_CURRENT_SOURCE_DIR}/../../packaging/adb/vendor")
+if(EXISTS "${TABBRIDGE_ADB_VENDOR}/adb.exe")
+  install(FILES
+    "${TABBRIDGE_ADB_VENDOR}/adb.exe"
+    "${TABBRIDGE_ADB_VENDOR}/AdbWinApi.dll"
+    "${TABBRIDGE_ADB_VENDOR}/AdbWinUsbApi.dll"
+    DESTINATION "${CMAKE_INSTALL_PREFIX}/adb" COMPONENT Runtime)
+else()
+  message(WARNING "adb not fetched: run project/packaging/adb/fetch-adb.ps1")
+endif()
+
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 

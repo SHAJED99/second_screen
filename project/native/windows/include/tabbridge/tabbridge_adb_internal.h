@@ -8,6 +8,7 @@
 #ifndef TABBRIDGE_ADB_INTERNAL_H_
 #define TABBRIDGE_ADB_INTERNAL_H_
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -37,6 +38,9 @@ std::vector<std::pair<std::string, std::string>> ParseDeviceStates(
 // True for a wireless-debugging serial: an mDNS service name or host:port.
 // Everything else adb lists came over USB.
 bool IsWirelessSerial(const std::string& serial);
+
+// BE-02's mapping from one `adb devices` state to a TABBRIDGE_AUTH_* index.
+int32_t AuthorisationFor(const std::string& serial, const std::string& state);
 
 }  // namespace tabbridge
 

@@ -6,6 +6,7 @@
 
 #include "tabbridge/tabbridge_adb_internal.h"
 #include "tabbridge/tabbridge_json_internal.h"
+#include "tabbridge/tabbridge_reachability_internal.h"
 
 namespace {
 
@@ -58,15 +59,18 @@ void AddSightings(const std::string& output,
 
 }  // namespace
 
-extern "C" char* tabbridge_reachability_poll(void) {
+namespace tabbridge {
+
+bool PollReachabilityChanges(ReachabilityChanges* changes) {
+  changes->clear();
   std::string listing;
-  if (!tabbridge::RunAdb("devices", &listing)) {
-    return nullptr;
+  if (!RunAdb("devices", &listing)) {
+    return false;
   }
 
   std::map<std::string, std::string> now;
-  for (const auto& entry : tabbridge::ParseDeviceStates(listing)) {
-    if (!tabbridge::IsWirelessSerial(entry.first)) {
+  for (const auto& entry : ParseDeviceStates(listing)) {
+    if (!IsWirelessSerial(entry.first)) {
       now[entry.first] = kUsbPresent;
     } else if (entry.second.rfind("device", 0) == 0) {
       now[entry.first] = kReachable;
@@ -75,33 +79,42 @@ extern "C" char* tabbridge_reachability_poll(void) {
 
   // No mDNS answer is no sightings, not a failure: discovery can be off.
   std::string services;
-  if (tabbridge::RunAdb("mdns services", &services)) {
+  if (RunAdb("mdns services", &services)) {
     AddSightings(services, &now);
   }
 
   std::lock_guard<std::mutex> lock(g_mutex);
-  std::string json = "[";
-  auto append = [&json](const std::string& serial, const char* value) {
-    if (json.size() > 1) {
-      json += ",";
-    }
-    json += "{\"serial\":\"" + tabbridge::EscapeJson(serial) +
-            "\",\"reachability\":\"" + value + "\"}";
-  };
-
   for (const auto& entry : now) {
     const auto previous = g_last.find(entry.first);
     if (previous == g_last.end() || previous->second != entry.second) {
-      append(entry.first, entry.second.c_str());
+      changes->emplace_back(entry.first, entry.second);
     }
   }
   for (const auto& entry : g_last) {
     if (now.find(entry.first) == now.end()) {
-      append(entry.first, kUnreachable);
+      changes->emplace_back(entry.first, kUnreachable);
     }
   }
-  json += "]";
-
   g_last = now;
+  return true;
+}
+
+}  // namespace tabbridge
+
+extern "C" char* tabbridge_reachability_poll(void) {
+  tabbridge::ReachabilityChanges changes;
+  if (!tabbridge::PollReachabilityChanges(&changes)) {
+    return nullptr;
+  }
+
+  std::string json = "[";
+  for (const auto& change : changes) {
+    if (json.size() > 1) {
+      json += ",";
+    }
+    json += "{\"serial\":\"" + tabbridge::EscapeJson(change.first) +
+            "\",\"reachability\":\"" + change.second + "\"}";
+  }
+  json += "]";
   return tabbridge::DuplicateUtf8(json);
 }

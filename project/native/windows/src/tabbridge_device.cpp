@@ -277,6 +277,20 @@ bool IsWirelessSerial(const std::string& serial) {
          serial.find(':') != std::string::npos;
 }
 
+int32_t AuthorisationFor(const std::string& serial, const std::string& state) {
+  if (state.rfind("device", 0) == 0) {
+    // One serial is one transport. AUTH_BOTH and REVOKED need history
+    // across serials and time, which the state machine (BE-09) holds.
+    return IsWirelessSerial(serial) ? TABBRIDGE_AUTH_WIFI : TABBRIDGE_AUTH_USB;
+  }
+  if (state.rfind("unauthorized", 0) == 0) {
+    return TABBRIDGE_AUTH_UNAUTHORISED;
+  }
+  // offline, authorizing, recovery, ...: adb cannot say whether the key was
+  // accepted, so neither can we.
+  return TABBRIDGE_AUTH_UNKNOWN;
+}
+
 }  // namespace tabbridge
 
 extern "C" void tabbridge_set_adb_path(const char* path) {
@@ -347,21 +361,9 @@ extern "C" int32_t tabbridge_read_authorisation(const char* serial) {
   }
 
   for (const auto& entry : tabbridge::ParseDeviceStates(listing)) {
-    if (entry.first != serial) {
-      continue;
+    if (entry.first == serial) {
+      return tabbridge::AuthorisationFor(entry.first, entry.second);
     }
-    if (entry.second.rfind("device", 0) == 0) {
-      // One serial is one transport. AUTH_BOTH and REVOKED need history
-      // across serials and time, which the state machine (BE-09) holds.
-      return tabbridge::IsWirelessSerial(entry.first) ? TABBRIDGE_AUTH_WIFI
-                                           : TABBRIDGE_AUTH_USB;
-    }
-    if (entry.second.rfind("unauthorized", 0) == 0) {
-      return TABBRIDGE_AUTH_UNAUTHORISED;
-    }
-    // offline, authorizing, recovery, ...: adb cannot say whether the key
-    // was accepted, so neither can we.
-    return TABBRIDGE_AUTH_UNKNOWN;
   }
   // Not listed at all: never seen, as far as this host can tell right now.
   return TABBRIDGE_AUTH_UNKNOWN;

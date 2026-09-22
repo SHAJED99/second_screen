@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../domain/device/device_identity.dart';
-import '../features/devices/device_list.dart';
+import '../features/devices/device_dashboard.dart';
 import '../features/settings/settings_screen.dart';
 
 /// The sections of the Windows controller.
@@ -26,7 +25,11 @@ enum AppSection {
 /// conventions keep routing out of this project, and a desktop app with two
 /// permanent sections has nothing to route.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({this.loader = loadDashboardInBackground, super.key});
+
+  /// Where the devices pane gets its data. The live native layers by default;
+  /// tests supply their own so they need no device and no adb.
+  final DashboardLoader loader;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -35,13 +38,8 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   AppSection _section = AppSection.devices;
 
-  /// The devices pane renders whatever list it is given. Discovery is BE-01
-  /// and lives native (D-08); INT-01 is the task that supplies this list, so
-  /// until then it is empty and the pane shows its empty state.
-  static const List<DeviceIdentity> _devices = <DeviceIdentity>[];
-
   Widget _body() => switch (_section) {
-    AppSection.devices => const DeviceList(devices: _devices),
+    AppSection.devices => DeviceDashboard(loader: widget.loader),
     AppSection.settings => const SettingsScreen(),
   };
 

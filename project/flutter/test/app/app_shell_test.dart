@@ -7,11 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabbridge/app/app.dart';
 import 'package:tabbridge/app/app_shell.dart';
+import 'package:tabbridge/features/devices/dashboard_source.dart';
+
+/// No device layer: these tests are about the frame, not the data.
+Future<DashboardSnapshot> _noDevices(DashboardSnapshot _) async =>
+    DashboardSnapshot.empty;
 
 void main() {
   group('the app shell', () {
     testWidgets('builds and shows every section', (tester) async {
-      await tester.pumpWidget(const TabBridgeApp());
+      await tester.pumpWidget(const TabBridgeApp(loader: _noDevices));
 
       for (final section in AppSection.values) {
         expect(
@@ -23,16 +28,16 @@ void main() {
     });
 
     testWidgets('starts on devices', (tester) async {
-      await tester.pumpWidget(const TabBridgeApp());
+      await tester.pumpWidget(const TabBridgeApp(loader: _noDevices));
 
-      // FE-02 replaced the placeholder; with no list supplied yet it shows
-      // the empty state rather than nothing at all.
+      // With no device attached the pane shows its empty state rather than
+      // nothing at all.
       expect(find.text('No devices'), findsOneWidget);
       expect(find.text('Second screen'), findsNothing);
     });
 
     testWidgets('navigates between sections', (tester) async {
-      await tester.pumpWidget(const TabBridgeApp());
+      await tester.pumpWidget(const TabBridgeApp(loader: _noDevices));
 
       await tester.tap(find.byIcon(AppSection.settings.icon));
       await tester.pumpAndSettle();
@@ -47,7 +52,7 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-      await tester.pumpWidget(const TabBridgeApp());
+      await tester.pumpWidget(const TabBridgeApp(loader: _noDevices));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);

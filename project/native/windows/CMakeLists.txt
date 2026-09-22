@@ -18,6 +18,7 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "src/tabbridge_capability_cache.cpp"
   "src/tabbridge_reachability.cpp"
   "src/tabbridge_apk.cpp"
+  "src/tabbridge_connection_manager.cpp"
   "include/tabbridge/tabbridge_native.h"
   "include/tabbridge/tabbridge_display.h"
   "include/tabbridge/tabbridge_capability.h"
@@ -30,6 +31,8 @@ add_library(${TABBRIDGE_NATIVE_TARGET} SHARED
   "include/tabbridge/tabbridge_capability_cache.h"
   "include/tabbridge/tabbridge_reachability.h"
   "include/tabbridge/tabbridge_apk.h"
+  "include/tabbridge/tabbridge_connection_manager.h"
+  "include/tabbridge/tabbridge_reachability_internal.h"
 )
 
 target_include_directories(${TABBRIDGE_NATIVE_TARGET}
