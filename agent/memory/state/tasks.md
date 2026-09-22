@@ -25,15 +25,15 @@ EPIC-01  Shared contracts                               done
 ├── SH-03  DeviceIdentity + DisplayMetrics              done  53ea275
 └── SH-04  Native↔Dart channel schema                   done  f2acf59
 
-EPIC-02  Device layer (ADB)                             running
+EPIC-02  Device layer (ADB)                             done
 ├── BE-01  listDevices()                                done
 ├── BE-02  readAuthorisation()                          done  ac5a13f
 ├── BE-03  readDisplayMetrics()                         done  1927a93
 └── BE-11  APK install / verify / remove                done  9ab6a22
 
-EPIC-03  Capability + connection                        blocked: EPIC-01
+EPIC-03  Capability + connection                        done
 ├── BE-04  probeUhid()                                  done  4afac61
-├── BE-05  probeAoa()                                   blocked: AOA-PROBE
+├── BE-05  probeAoa()                                   done  f9865aa
 ├── BE-06  CapabilityCache                              done  00c7718
 ├── BE-07  selectMode2Path()            pure            done
 ├── BE-08  deriveModeAvailability()     pure            done
@@ -50,7 +50,7 @@ EPIC-04  Windows UI shell                               done
 ├── FE-06  Settings shell                               done
 └── FE-07  System tray                                  done
 
-INT-01  Wire Flutter ↔ native, live device              blocked: EPIC-02  (INT-01a JSON boundary done 643a31a)
+INT-01  Wire Flutter ↔ native, live device              ready  (INT-01a JSON boundary done 643a31a)
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
 ```
 
@@ -79,7 +79,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~BE-02~~ **done** `ac5a13f` | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | — |
 | ~~BE-03~~ **done** `1927a93` | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | — |
 | ~~BE-04~~ **done** `4afac61` | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | — |
-| BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | — |
+| ~~BE-05~~ **done** `f9865aa` | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | — |
 | ~~BE-06~~ **done** `00c7718` | serial, capabilities | cached capabilities | no | native capability layer | second read performs no probe; entry invalidates when the device build id changes | R-04 | — |
 | ~~BE-07~~ **done** | capabilities, transport | chosen path: UHID \| AOA \| none + reason | **yes** | native, pure | UHID available → UHID; UHID unavailable + AOA + USB → AOA; neither → none with reason | R-03, ADR D-05 | — |
 | ~~BE-08~~ **done** | the five axes | `{mode1: bool, mode2: bool, reasons}` | **yes** | native, pure | matches ADR §5 formulas exactly; **no persisted availability field exists** | R-05, R-06 | — |

@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | BE-05 | done | AOA-PROBE resolved: FEATURE_USB_ACCESSORY + host WinUSB scan, adb untouched; D3 = NO_HOST_DRIVER — f9865aa |
 | 2026-09-22 | BE-11 | done | install/version/remove of a test APK on both devices, left clean; adb runner bound now holds on a wedged child — 9ab6a22 |
 | 2026-09-22 | BE-10 | done | poll-based watcher over D-11; USB→usbPresent on real device; mDNS→discoverable via adb's format (no live sighting on this bench) — d5d184e |
 | 2026-09-22 | BE-06 | done | in-memory per-serial cache validated against ro.build.id; probe counter proves no re-probe; aoa UNKNOWN pending BE-05 — 00c7718 |

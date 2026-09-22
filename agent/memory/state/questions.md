@@ -33,7 +33,6 @@ What remains is listed below - none of it is a research question.
 | Q-03 | Transport per mode | measurement-gated | R-21, N-01/02/03/05/07/08 | hardware sweep M1, M2, M3, M5, M9 |
 | Q-05 | Codec and frame pipeline | measurement-gated | R-22, N-04/05/06 | hardware sweep M6, M7, M8 |
 | HW | The validation sweep itself | execution | all non-functional rows | `project/docs/validation-plan.md`; needs devices + a clean Windows image |
-| AOA-PROBE | How BE-05 probes AOA while adb holds the device, and what `NO_HOST_DRIVER` means before the INF exists | decision (safety floor) | BE-05, then INT-01 | product owner - options below |
 
 Nothing here is a research question. No new ones will be opened without a new
 blocking technical finding.
@@ -49,7 +48,12 @@ BE-01, BE-02, BE-03, BE-04, BE-05, BE-06, BE-10 and BE-11 are unblocked on the
 adb question. BE-01's done-when still wants an attached device, which remains
 part of the HW sweep.
 
-## AOA-PROBE - opened 2026-09-22 by BE-05
+## AOA-PROBE - opened and resolved 2026-09-22 (BE-05, f9865aa)
+
+Resolved by the product owner: never stop adb to probe; device and host
+halves kept separate; NO_HOST_DRIVER only when absence is established; no
+OWNED_BY_OTHER; Wi-Fi serials stay UNKNOWN. Implemented as documented in
+`tabbridge_probe.h` and `tabbridge_aoa_host.h`. Original write-up:
 
 BE-05 must return `AVAILABLE` / `NO_HOST_DRIVER` / `UNSUPPORTED`. The only
 documented probe (VR-002, `p11-aoa-trigger.ps1`) sends `GET_PROTOCOL` on EP0
