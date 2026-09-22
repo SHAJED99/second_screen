@@ -27,7 +27,7 @@ EPIC-01  Shared contracts                               done
 
 EPIC-02  Device layer (ADB)                             running
 ├── BE-01  listDevices()                                done
-├── BE-02  readAuthorisation()                          ready
+├── BE-02  readAuthorisation()                          done  ac5a13f
 ├── BE-03  readDisplayMetrics()                         ready
 └── BE-11  APK install / verify / remove                ready
 
@@ -76,7 +76,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~SH-03~~ **done** `53ea275` | — | `DeviceIdentity {serial, manufacturer, model, release, sdk, buildId, abi}`, `DisplayMetrics {w, h, density}` | yes | `…/domain/device/` | round-trips to/from map | R-01, R-15 | OPS-02 |
 | ~~SH-04~~ **done** `f2acf59` | the above types | channel method + event schema, versioned | no | `…/platform/contract.dart` + native header | schema doc and Dart side agree; unknown method → typed error | ADR D-08, R-17 | — |
 | ~~BE-01~~ **done** | — | `List<DeviceIdentity>` | no | native device layer | with a device attached returns ≥1 with a non-empty serial; with none returns empty, not error | R-01 | — |
-| BE-02 | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | — |
+| ~~BE-02~~ **done** `ac5a13f` | serial | `Authorisation` | no | native device layer | unauthorised device → UNAUTHORISED, not an exception | R-07 | — |
 | BE-03 | serial | `DisplayMetrics` | no | native device layer | returns the device's real w/h/density | R-15 | — |
 | BE-04 | serial | `uhid` capability value | no | native capability layer | returns AVAILABLE or DENIED_POLICY; never throws on denial | R-01 | — |
 | BE-05 | serial | `aoa` capability value | no | native capability layer | returns a value for both bound and unbound host-driver states | R-02 | — |

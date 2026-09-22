@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-09-22 | BE-02 | done | adb state → Authorisation; unauthorised is an answer; checked on USB + Wi-Fi devices — ac5a13f |
 | 2026-09-22 | BE-01 | done | device enumeration over bundled adb; verified on 2 attached devices — 91f8dfa |
 | 2026-09-22 | INT-01a | done | D-11 JSON boundary, both directions; ownership tested — 643a31a |
 | 2026-09-22 | FE-07 | done | system tray; close hides (M-11); tray_manager+window_manager, both MIT per D-01 |
