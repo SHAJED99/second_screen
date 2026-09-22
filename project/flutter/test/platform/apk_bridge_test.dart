@@ -73,11 +73,16 @@ void main() {
               'this test did not make',
         );
 
+        final installed = installApk(serial, _testApk.absolute.path);
         try {
+          // An on-device prompt (Play Protect, MIUI's USB-install check) holds
+          // the install until someone answers it, and the bounded runner then
+          // reports a failure. The reason is what needs seeing, so it is the
+          // assertion — not the clean-up that follows it.
           expect(
-            installApk(serial, _testApk.absolute.path),
+            installed,
             const ApkInstalled(),
-            reason: serial,
+            reason: '$serial: $installed',
           );
           expect(
             installedApkVersion(serial, _package),
@@ -85,7 +90,9 @@ void main() {
             reason: serial,
           );
         } finally {
-          expect(removeApk(serial, _package), isTrue, reason: serial);
+          if (installedApkVersion(serial, _package) != null) {
+            expect(removeApk(serial, _package), isTrue, reason: serial);
+          }
         }
 
         expect(installedApkVersion(serial, _package), isNull, reason: serial);
