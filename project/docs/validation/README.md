@@ -14,6 +14,7 @@ This file is the running register of what is **confirmed**.
 | `VR-001-phase0-p13.md` | Phase 0 + P1.3 read-only WCID probe | W-DIRTY | PASS |
 | `VR-002-p11-aoa-enumeration.md` | P1.1 AOA enumeration | W-DIRTY | PARTIAL — see below |
 | `VP-001-clean-host-v1-v2.md` | V1 / V2a / V2b procedure | W-CLEAN | **not executed** |
+| `D-09-current-host-change-matrix.md` | can VP-002 run on the daily installation? before-state, change/rollback matrix, route comparison | W-DEV | read-only analysis; no change executed |
 | `W-D09-host-prep.md` | fresh D-09 installation on the approved PC + `harness/d09/capture-baseline.ps1` | W-D09 | runbook; nothing installed — approvals A-1..A-5 pending |
 | `VP-002-d09-mode1-gate.md` | D-09 measurement gate — M1-A (VDD + DDA) vs M1-B (own IddCx + swapchain) | W-D09 (fresh Windows 10 22H2 or 11 install, no other indirect display) | **not executed, not ready** — D-09 installation, WDK, test certificate and prototypes missing; camera optional (VP-002 §10) |
 
