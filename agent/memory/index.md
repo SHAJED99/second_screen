@@ -1,6 +1,6 @@
 ---
 updated: 2026-09-21
-harness_version: 2.0.0
+harness_version: 2.1.0
 ---
 
 # Memory index

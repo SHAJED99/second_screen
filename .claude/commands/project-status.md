@@ -1,5 +1,5 @@
 ---
 description: "Print project progress, current task, blockers"
 ---
-Follow harness/commands/status.md exactly.
+Follow harness/commands/project-status.md exactly.
 Arguments: $ARGUMENTS

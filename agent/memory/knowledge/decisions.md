@@ -28,3 +28,4 @@ stay terse.
 | 2026-09-21 | D-08 Flutter for UI, native for OS-level work | driver, encoder, hooks and libusb cannot be Dart | Flutter-everything; native shell with no Flutter |
 | 2026-09-21 | transport and codec deliberately NOT frozen | both are measurement-gated; a paper choice would not survive hardware | deciding them with the rest |
 | 2026-09-21 | OWNED_BY_OTHER recorded as PROPOSED only (P-CAP-1), ADR left unamended | CF-5 is confirmed on one device in one contaminated environment; not enough to change an accepted decision | amending ADR D-05 now |
+| 2026-09-25 | harness 2.0.0 → 2.1.0 | fixes vanishing-command and serve.py bugs; /init and /status renamed to /init-app and /project-status (built-in clash); adds /decompose | staying on 2.0.0 |
