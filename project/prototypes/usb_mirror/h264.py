@@ -10,10 +10,25 @@ import statistics
 import struct
 import subprocess
 import threading
-from time import monotonic, sleep
+from time import perf_counter as monotonic, sleep
 
-from mirror import adb
+from mirror import adb as usb_adb, ADB
+import adaptive
+import monitor
 from displays import enumerate_displays, select_extended
+
+target = None
+
+
+def adb(*args):
+    if target is None:
+        return usb_adb(*args)
+    result = subprocess.run([str(ADB), "-s", target, *args], capture_output=True,
+                            text=True, timeout=10)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "USB ADB command failed")
+    return result.stdout.strip()
+
 
 PACKAGE = "com.tabbridge.usbviewer"
 AUD = b"\x00\x00\x00\x01\x09"
@@ -107,12 +122,13 @@ def open_viewer(port, token):
 
 
 @contextlib.contextmanager
-def connect():
+def connect(auto=False):
     token = secrets.token_hex(32)
     name = "tabbridge_" + secrets.token_hex(16)
     with forward(name) as port:
         result = adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.ViewerActivity",
-                     "--es", "socket", name, "--es", "token", token)
+                     "--es", "socket", name, "--es", "token", token, "--ez", "adaptive", str(auto).lower(),
+                     "--ez", "gestures", str(auto).lower())
         if "Error" in result or "Exception" in result:
             raise RuntimeError("Viewer failed to start. Check installation and unlock the phone.")
         with open_viewer(port, token) as conn:
@@ -121,8 +137,9 @@ def connect():
 
 def encoder_command(width, height, fps, display=None):
     adapter, output = (display.adapter, display.output) if display else (0, 0)
+    rotate = "transpose=clock," if height > width else ""
     graph = (f"ddagrab=output_idx={output}:framerate={fps}:draw_mouse=1,hwdownload,"
-             f"format=bgra,scale={width}:{height}:force_original_aspect_ratio=decrease:"
+             f"format=bgra,{rotate}scale={width}:{height}:force_original_aspect_ratio=decrease:"
              f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,format=nv12")
     # Frames cross system memory before encoding. Keep QSV on the Arc even
     # when the selected output belongs to another DXGI adapter.
@@ -158,7 +175,10 @@ def encoder(width, height, fps, display=None):
 
 class Feedback:
     """The viewer replies with each frame number after releaseOutputBuffer."""
-    def __init__(self):
+    def __init__(self, display=None):
+        self.display = display
+        self.rotate = False
+        self.failure = None
         self.pending = {}
         self.delay = deque(maxlen=3600)
         self.start = self.end = None
@@ -166,9 +186,19 @@ class Feedback:
         self.closed = threading.Event()
 
     def receive(self, conn):
+        pointer = None
         try:
             while True:
                 index, = struct.unpack(">I", read_exact(conn, 4))
+                if self.display and index == 0xfffffffe:
+                    self.rotate = True
+                    self.closed.set()
+                    return
+                if self.display and index >= 0x80000000:
+                    if pointer is None:
+                        pointer = adaptive.Pointer(self.display)
+                    pointer.handle(index)
+                    continue
                 sent, size = self.pending.pop(index)
                 now = monotonic()
                 if self.start is None:
@@ -177,8 +207,14 @@ class Feedback:
                 self.count += 1
                 self.size += size
                 self.delay.append(1000 * (now - sent))
-        except (OSError, KeyError):
+        except ConnectionError:
+            pass
+        except Exception as exc:
+            self.failure = exc
+        finally:
             self.closed.set()
+            if pointer:
+                pointer.release()
 
     def report(self):
         if self.count < 2:
@@ -191,7 +227,7 @@ class Feedback:
               f"median {statistics.median(self.delay):.1f} ms, p95 {p95:.1f} ms")
 
 
-def stream(conn, frames, width, height, fps, seconds):
+def stream(conn, frames, width, height, fps, seconds, display=None):
     first = next(frames, None)
     if not first:
         raise RuntimeError("No QSV video. Check FFmpeg and the active Windows desktop.")
@@ -200,31 +236,119 @@ def stream(conn, frames, width, height, fps, seconds):
     length, = struct.unpack(">H", read_exact(conn, 2))
     decoder = read_exact(conn, length).decode()
     print(f"{width}x{height} @ {fps} fps -> {decoder}. Press Ctrl+C to stop.", flush=True)
-    stats = Feedback()
+    stats = Feedback(display)
     reader = threading.Thread(target=stats.receive, args=(conn,), daemon=True)
     reader.start()
     start = monotonic()
+    next_send = start
     frame = first
     index = 0
     try:
         while not stats.closed.is_set():
+            if display and index and index % fps == 0:
+                if select_extended(enumerate_displays(), display.key) != display:
+                    raise RuntimeError("Display layout changed. Restart the session.")
             if seconds and monotonic() - start >= seconds:
                 break
             if len(stats.pending) > fps * 2:
                 raise RuntimeError("Android decoder stopped responding")
+            if display:
+                # Desktop Duplication can deliver bursts. Space submissions without
+                # letting a slow capture accumulate more than one frame of debt.
+                now = monotonic()
+                if next_send > now:
+                    sleep(next_send - now)
+                next_send = max(next_send + 1/fps, now)
             stats.pending[index] = (monotonic(), len(frame))
             conn.sendall(packet(frame))
             index += 1
             frame = next(frames, None)
             if not frame:
                 raise RuntimeError("Encoder exited early")
-    except (KeyboardInterrupt, ConnectionError):
+    except KeyboardInterrupt:
+        return False
+    except ConnectionError:
         pass
     finally:
         with contextlib.suppress(OSError):
             conn.shutdown(socket.SHUT_RDWR)
         reader.join(timeout=2)
-    stats.report()
+    if stats.failure:
+        raise RuntimeError(f"Viewer feedback stopped: {stats.failure}") from stats.failure
+    if stats.count >= 2:
+        stats.report()
+    elif not display:
+        raise RuntimeError("No sustained decoded frames from Android")
+    return stats.rotate
+
+
+def online():
+    try:
+        return adb("get-state") == "device"
+    except (RuntimeError, subprocess.TimeoutExpired):
+        return False
+
+
+def wait_for_return(serial):
+    """Only resume after a USB disconnect and return of this same handset."""
+    print("Waiting for the same USB phone. Press Ctrl+C to stop.", flush=True)
+    while True:
+        sleep(2)
+        try:
+            if usb_adb("get-serialno") != serial:
+                continue
+            policy = adb("shell", "dumpsys", "window", "policy")
+            if re.search(r"(?m)^\s*showing=false\s*$", policy):
+                return
+        except (RuntimeError, subprocess.TimeoutExpired):
+            continue
+
+
+def adaptive_session(args, display, serial):
+    global target
+    screen = monitor.Monitor(display)
+    target = serial
+    retries = 0
+    deadline = monotonic() + args.seconds if args.seconds else None
+    try:
+        while not deadline or monotonic() < deadline:
+            try:
+                with connect(True) as conn:
+                    local_port = conn.getpeername()[1]
+                    viewport = struct.unpack(">HH", read_exact(conn, 4))
+                    display = screen.attach(viewport, args.height)
+                    display, w, h = adaptive.configure(display, viewport, args.height)
+                    remaining = max(.01, deadline-monotonic()) if deadline else 0
+                    with encoder(w, h, args.fps, display) as frames:
+                        rotate = stream(conn, frames, w, h, args.fps, remaining, display)
+                    if not rotate:
+                        screen.detach()
+                        # A deliberate exit leaves the ADB forward intact.
+                        if any(row.split()[:2] == [serial, f"tcp:{local_port}"]
+                               for row in adb("forward", "--list").splitlines()):
+                            return
+                        raise TunnelLost("USB forwarding was interrupted")
+                sleep(.15)
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+                screen.detach()
+                if args.watch and (not online() or isinstance(exc, TunnelLost)):
+                    wait_for_return(serial)
+                    continue
+                if retries >= 3 or (not isinstance(exc, TunnelLost) and online()):
+                    raise
+                retries += 1
+                print("Waiting for the original phone...", flush=True)
+                for _ in range(30):
+                    sleep(1)
+                    if deadline and monotonic() >= deadline:
+                        return
+                    if online():
+                        break
+                else:
+                    raise RuntimeError("USB reconnect timed out") from exc
+    finally:
+        target = None
+        screen.detach()
 
 
 def main():
@@ -234,22 +358,42 @@ def main():
     parser.add_argument("--seconds", type=int, default=0)
     parser.add_argument("--list-displays", action="store_true")
     parser.add_argument("--extended", nargs="?", const="auto", metavar="ADAPTER:OUTPUT")
+    parser.add_argument("--adaptive", action="store_true")
     parser.add_argument("--check-capture", action="store_true",
                         help="encode one frame locally without connecting to Android")
+    parser.add_argument("--watch", action="store_true",
+                        help="Wait for the same phone after USB loss until Ctrl+C")
     args = parser.parse_args()
+    if args.adaptive and not args.extended:
+        parser.error("--adaptive requires --extended")
+    if args.watch and (not args.extended or not args.adaptive or args.seconds):
+        parser.error("--watch requires --extended --adaptive without a time limit")
     if args.seconds < 0:
         parser.error("Duration must be nonnegative")
+    if args.adaptive:
+        import ctypes
+        # Match Windows cursor coordinates to DXGI pixels on mixed-DPI desktops.
+        ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
     if args.list_displays:
         for display in enumerate_displays():
             print(display)
         return
-    display = (select_extended(enumerate_displays(), args.extended)
-               if args.extended is not None else None)
+    display = None
+    if args.extended:
+        outputs = enumerate_displays()
+        auto_create = (args.adaptive and not args.check_capture and args.extended == "auto"
+                       and len(outputs) == 1 and outputs[0].primary)
+        if not auto_create:
+            display = select_extended(outputs, args.extended)
     if display:
         print(f"Selected {display}", flush=True)
     width = args.height * 16 // 9
     if args.check_capture:
-        with encoder(width, args.height, args.fps, display) as frames:
+        height = args.height
+        if display and args.adaptive:
+            x, y, right, bottom = display.bounds
+            width, height = right-x, bottom-y
+        with encoder(width, height, args.fps, display) as frames:
             frame = next(frames, None)
             if not frame:
                 raise RuntimeError("No video received from the selected capture output")
@@ -259,6 +403,14 @@ def main():
     serial = adb("get-serialno")
     if "package:" not in adb("shell", "pm", "path", PACKAGE):
         raise RuntimeError("Install the TabBridge USB viewer first")
+    if args.adaptive:
+        import win32api
+        if display is None or adaptive.virtual_device(win32api, display.name):
+            with monitor.session_lock():
+                return adaptive_session(args, display, serial)
+        if args.watch:
+            raise RuntimeError("USB watch requires an Amyuni virtual display")
+        print("Physical secondary display selected. Streaming video only.")
     for attempt in range(2):
         try:
             with connect() as conn, encoder(width, args.height, args.fps, display) as frames:
@@ -273,5 +425,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except KeyboardInterrupt:
+        print("USB session stopped.")
     except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError) as error:
         raise SystemExit(f"Mirror stopped. {error}")

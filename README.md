@@ -4,10 +4,35 @@ Use an Android phone or tablet as a Windows second display, and drive Android wi
 
 ## Stream an extended monitor
 
-**Extend USB.cmd** streams an existing secondary Windows desktop to the
-native USB viewer. Windows must already have a second output in Extend mode.
-This prototype installs no drivers and changes no Windows settings.
-If only the primary display is present, it stops before contacting the phone.
+Connect one authorised, unlocked phone with viewer **0.5** installed.
+The **TabBridge USB** icon opens connection instructions. Start streaming
+from Windows. The top-right FPS badge counts Android MediaCodec render
+callbacks each second. The display compositor may show fewer frames.
+
+Double-click **Extend USB.cmd**. If only the main display is active, the
+sender attaches an available Amyuni virtual monitor to its right once the
+viewer connects. Closing the viewer, losing USB or stopping the sender with
+Ctrl+C detaches the selected Amyuni monitor. Reconnecting restores it.
+The driver stays installed. Physical secondary monitors stream video only
+and remain active. The local capture check requires an already active output.
+
+For an Amyuni USB Mobile Monitor, install pywin32 in the sender's Python
+environment. The sender changes only the active virtual monitor mode to fit
+the phone. Rotation briefly restarts the stream. For a 20:9 phone, the driver
+needs 2400 ? 1080 and 1600 ? 720 available for both quality choices.
+Use `& '.\Extend USB.cmd' --height 720` for the lighter stream.
+
+Touch starts disabled. Tap the video and choose **Enable touch** to move
+the Windows pointer and click on the virtual monitor. Tap twice to double-click,
+hold then release to right-click, drag with one finger, or scroll with two.
+Touch with three fingers to show **Disable touch** and **Stop USB**.
+After rotation or reconnection, enable touch again.
+
+**Watch USB.cmd** starts the session and waits for the same phone after
+a lost USB connection. Reconnect and unlock that phone to resume. It uses
+the Android window policy lock status, which may differ by vendor.
+Press Ctrl+C in the console to stop watching. No startup service is installed.
+The normal launcher retries for a limited time.
 
 With multiple secondary monitors, use the adapter and output numbers printed
 by the first command. Replace `0:1` below with your secondary output.
@@ -25,12 +50,12 @@ remains open under [D-09](project/docs/validation/VP-002-d09-mode1-gate.md).
 ## Native USB mirror
 
 Unlock the authorised phone and double-click **Mirror USB HD.cmd** on
-Windows. Tap the video for **Stop USB mirror**. Switching apps or pressing
+Windows. Tap the video for **Stop USB**. Switching apps or pressing
 Ctrl+C also stops the session. The viewer shows the primary monitor,
 including notifications. It carries video only. Android screen recordings
 and remote viewing tools can also see the mirrored desktop.
 
-Use viewer **0.2** with this launcher. Windows opens a temporary ADB forward
+Use viewer **0.5** with this launcher. Windows opens a temporary ADB forward
 to an Android local socket. The viewer needs no Internet permission. The
 connecting message clears when MediaCodec reports the first rendered frame.
 If upgrading the original 0.1 prototype, rebuild and use `install -r` with
