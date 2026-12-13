@@ -2,7 +2,41 @@
 
 Use an Android phone or tablet as a Windows second display, and drive Android with the Windows mouse and keyboard by crossing the screen edge.
 
-## USB mirroring prototype
+## Native USB mirror
+
+Unlock the authorised phone and double-click **Mirror USB HD.cmd** on
+Windows. Tap the video for **Stop USB mirror**. Switching apps or pressing
+Ctrl+C also stops the session. The viewer shows the primary monitor,
+including notifications. It carries video only.
+
+The default is 1080p at 60 fps. For a lighter session in PowerShell, run
+`& '.\Mirror USB HD.cmd' --height 720 --fps 30`. If the USB connection resets,
+wait for ADB to reconnect and launch again.
+
+This prototype uses the same Python, Pillow and bundled ADB as the Chrome
+version below. It invokes a separately installed FFmpeg with Desktop
+Duplication and Intel Quick Sync H.264 on adapter 0. FFmpeg is not bundled.
+The Android viewer uses MediaCodec and runs only when launched over ADB.
+It has its own package, `com.tabbridge.usbviewer`.
+
+### Building the viewer for another test phone
+
+With the Android SDK and JDK configured, run these from the repository root.
+The Flutter debug build creates the local Gradle wrapper on a fresh checkout.
+Install only on the intended USB phone, with no existing viewer installation.
+
+```powershell
+.\project\flutter\android\gradlew.bat -p project/prototypes/usb_mirror/viewer assembleDebug
+.\project\packaging\adb\vendor\adb.exe -d install project/prototypes/usb_mirror/viewer/build/outputs/apk/debug/viewer-debug.apk
+python -B -m unittest discover -s project/prototypes/usb_mirror
+```
+
+Use `--seconds 60` for a timed run. The reported fps counts Android decoder
+outputs submitted to the display surface. Acknowledgement time covers the
+encoded frame leaving Python through the phone's reply. It excludes desktop
+capture, encoding, waiting for the next frame delimiter and screen scan-out.
+
+## Chrome USB mirror
 
 With one authorised USB phone connected, double-click **Mirror USB.cmd**.
 Chrome opens on the phone and shows the primary Windows monitor, including
