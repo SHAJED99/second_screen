@@ -38,11 +38,6 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   AppSection _section = AppSection.devices;
 
-  Widget _body() => switch (_section) {
-    AppSection.devices => DeviceDashboard(loader: widget.loader),
-    AppSection.settings => const SettingsScreen(),
-  };
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -63,7 +58,16 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: _body()),
+          // Keep one device poll running for the tray while Settings is open.
+          Expanded(
+            child: IndexedStack(
+              index: _section.index,
+              children: <Widget>[
+                DeviceDashboard(loader: widget.loader),
+                const SettingsScreen(),
+              ],
+            ),
+          ),
         ],
       ),
     );

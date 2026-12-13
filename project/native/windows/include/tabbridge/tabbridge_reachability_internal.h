@@ -17,9 +17,11 @@ namespace tabbridge {
 // (serial, Dart `Reachability` name), one per device that moved.
 using ReachabilityChanges = std::vector<std::pair<std::string, std::string>>;
 
-// Every change since the previous poll. False only when adb could not be
-// run; the snapshot is then left untouched.
-bool PollReachabilityChanges(ReachabilityChanges* changes);
+using DeviceStates = std::vector<std::pair<std::string, std::string>>;
+
+// Return the adb states behind this poll so the manager settles each link
+// from the same snapshot as its presence. A failed poll leaves history intact.
+bool PollReachabilityChanges(ReachabilityChanges* changes, DeviceStates* states);
 
 }  // namespace tabbridge
 

@@ -1,10 +1,4 @@
-// BE-02 done-when: unauthorised device → UNAUTHORISED, not an exception.
-//
-// The attached devices cover the authorised half, over USB and over Wi-Fi.
-// The unauthorised half uses a stand-in adb that prints a canned listing:
-// making a real device unauthorised means revoking its key, which would wipe
-// user state (a hard block), so the parser is exercised on adb's own format
-// instead.
+// BE-02 — replay adb listings without changing any authorisation keys.
 
 @TestOn('windows')
 library;
@@ -14,15 +8,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabbridge/domain/connection/authorisation.dart';
 import 'package:tabbridge/platform/device_bridge.dart';
-
-/// The copy fetch-adb.ps1 places, relative to project/flutter.
-final String _vendorAdb = [
-  '..',
-  'packaging',
-  'adb',
-  'vendor',
-  'adb.exe',
-].join(Platform.pathSeparator);
 
 /// `adb devices` output covering every state adb reports, tab-separated as
 /// adb prints it.
@@ -41,12 +26,6 @@ late String _fakeAdb;
 
 void main() {
   setUpAll(() {
-    expect(
-      File(_vendorAdb).existsSync(),
-      isTrue,
-      reason: r'run project\packaging\adb\fetch-adb.ps1 first (ADB-BIN)',
-    );
-
     _temp = Directory.systemTemp.createTempSync('tabbridge_be02_');
     _fakeAdb = '${_temp.path}${Platform.pathSeparator}fake-adb.cmd';
     final echoes = _cannedListing
@@ -68,14 +47,10 @@ void main() {
 
   group('R-07 — adb states map onto the Authorisation axis', () {
     setUp(() => setAdbPath(_fakeAdb));
-    tearDown(() => setAdbPath(_vendorAdb));
 
     test('an unauthorised device is UNAUTHORISED, not an exception', () {
       late Authorisation result;
-      expect(
-        () => result = readAuthorisation('UNAUTHSERIAL'),
-        returnsNormally,
-      );
+      expect(() => result = readAuthorisation('UNAUTHSERIAL'), returnsNormally);
       expect(result, Authorisation.unauthorised);
     });
 
@@ -113,32 +88,11 @@ void main() {
 
   group('R-07 — failure stays distinguishable from an answer', () {
     test('an adb that cannot be run is an error', () {
-      setAdbPath(r'C:\nonexistent\tabbridge\adb.exe');
+      setAdbPath('${_temp.path}${Platform.pathSeparator}missing.exe');
       expect(
         () => readAuthorisation('USBSERIAL01'),
         throwsA(isA<DeviceBridgeError>()),
       );
-      setAdbPath(_vendorAdb);
-    });
-  });
-
-  group('real hardware', () {
-    setUp(() => setAdbPath(_vendorAdb));
-
-    test('every attached device reads as authorised on its transport', () {
-      final devices = listDevices();
-      expect(devices, isNotEmpty, reason: 'attach a device and re-run');
-
-      for (final device in devices) {
-        final wireless =
-            device.serial.contains('._adb-tls-connect._tcp') ||
-            device.serial.contains(':');
-        expect(
-          readAuthorisation(device.serial),
-          wireless ? Authorisation.authWifi : Authorisation.authUsb,
-          reason: device.serial,
-        );
-      }
     });
   });
 }

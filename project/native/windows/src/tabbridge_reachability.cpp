@@ -61,15 +61,17 @@ void AddSightings(const std::string& output,
 
 namespace tabbridge {
 
-bool PollReachabilityChanges(ReachabilityChanges* changes) {
+bool PollReachabilityChanges(ReachabilityChanges* changes, DeviceStates* states) {
   changes->clear();
+  states->clear();
   std::string listing;
   if (!RunAdb("devices", &listing)) {
     return false;
   }
 
+  *states = ParseDeviceStates(listing);
   std::map<std::string, std::string> now;
-  for (const auto& entry : ParseDeviceStates(listing)) {
+  for (const auto& entry : *states) {
     if (!IsWirelessSerial(entry.first)) {
       now[entry.first] = kUsbPresent;
     } else if (entry.second.rfind("device", 0) == 0) {
@@ -103,7 +105,8 @@ bool PollReachabilityChanges(ReachabilityChanges* changes) {
 
 extern "C" char* tabbridge_reachability_poll(void) {
   tabbridge::ReachabilityChanges changes;
-  if (!tabbridge::PollReachabilityChanges(&changes)) {
+  tabbridge::DeviceStates states;
+  if (!tabbridge::PollReachabilityChanges(&changes, &states)) {
     return nullptr;
   }
 

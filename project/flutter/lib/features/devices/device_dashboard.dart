@@ -42,7 +42,6 @@ class DeviceDashboard extends StatefulWidget {
 class _DeviceDashboardState extends State<DeviceDashboard> {
   DashboardSnapshot _snapshot = DashboardSnapshot.empty;
   Timer? _next;
-  bool _disposed = false;
 
   @override
   void initState() {
@@ -53,15 +52,20 @@ class _DeviceDashboardState extends State<DeviceDashboard> {
   // Each load schedules the next only when it finishes, so a slow adb never
   // stacks up overlapping passes.
   Future<void> _load() async {
-    final snapshot = await widget.loader(_snapshot);
-    if (_disposed) return;
+    DashboardSnapshot snapshot;
+    try {
+      snapshot = await widget.loader(_snapshot);
+    } catch (error) {
+      // The background isolate itself can fail before it returns a snapshot.
+      snapshot = DashboardSnapshot(devices: _snapshot.devices, error: '$error');
+    }
+    if (!mounted) return;
     setState(() => _snapshot = snapshot);
     _next = Timer(widget.interval, _load);
   }
 
   @override
   void dispose() {
-    _disposed = true;
     _next?.cancel();
     super.dispose();
   }
@@ -78,7 +82,9 @@ class _DeviceDashboardState extends State<DeviceDashboard> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Text(
-              'The device layer could not start: ${_snapshot.error}',
+              'Could not refresh devices. Retrying… ${_snapshot.error}',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.error,
               ),

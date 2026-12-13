@@ -77,9 +77,13 @@ bool Live(int32_t transport) {
 
 // D-12, provisional: the USB attempt ends on what adb says about the link.
 void SettleUsbAttempt(Device* d, bool authorised_live) {
-  if (d->transport == TABBRIDGE_TRANSPORT_FAILED && authorised_live) {
-    // The user has now accepted the key, say: a fresh attempt, which q14
-    // starts with usb_attached.
+  if (d->transport == TABBRIDGE_TRANSPORT_USB && !authorised_live) {
+    // The cable is still present, but adb lost the session. End it first:
+    // D-12 only allows transport_failed to change a pending attempt.
+    Apply(d, TABBRIDGE_EVENT_USB_DETACHED);
+    Apply(d, TABBRIDGE_EVENT_USB_ATTACHED);
+  } else if (d->transport == TABBRIDGE_TRANSPORT_FAILED && authorised_live) {
+    // The link recovered or the user accepted the key without replugging.
     Apply(d, TABBRIDGE_EVENT_USB_ATTACHED);
   }
   if (d->transport == TABBRIDGE_TRANSPORT_CONNECTING) {
@@ -99,21 +103,19 @@ void AppendField(std::string* json, const char* key, const char* value) {
 }  // namespace
 
 extern "C" char* tabbridge_connection_refresh(void) {
+  std::lock_guard<std::mutex> lock(g_mutex);
   tabbridge::ReachabilityChanges changes;
-  std::string listing;
-  if (!tabbridge::PollReachabilityChanges(&changes) ||
-      !tabbridge::RunAdb("devices", &listing)) {
+  tabbridge::DeviceStates states;
+  if (!tabbridge::PollReachabilityChanges(&changes, &states)) {
     return nullptr;
   }
-
-  std::lock_guard<std::mutex> lock(g_mutex);
 
   for (const auto& change : changes) {
     Apply(&g_devices[change.first],
           EventForReachability(change.first, change.second));
   }
 
-  for (const auto& entry : tabbridge::ParseDeviceStates(listing)) {
+  for (const auto& entry : states) {
     Device& d = g_devices[entry.first];
     const bool authorised_live = entry.second.rfind("device", 0) == 0;
 

@@ -1,16 +1,4 @@
-// BE-05 done-when: returns a value for both bound and unbound host-driver
-// states.
-//
-// AOA-PROBE (2026-09-22): probed without taking USB from adb. The device half
-// is Android's FEATURE_USB_ACCESSORY over adb's shell; the host half scans the
-// driver store and the device nodes Windows already has.
-//
-// The real host is the unbound case, and a demanding one: it carries a WinUSB
-// package for the ADB interfaces of accessory PIDs (MI_01/MI_02) and a
-// competitor's non-WinUSB driver on the accessory interface itself. Only a
-// scan that reads which interface goes to which service gets it right. The
-// bound case plants a package in a test directory, since writing to
-// %windir%\INF would change the machine.
+// BE-05 — simulate both adb and the driver store in a temporary directory.
 
 @TestOn('windows')
 library;
@@ -22,15 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tabbridge/domain/connection/device_capabilities.dart';
 import 'package:tabbridge/platform/device_bridge.dart';
 import 'package:tabbridge/platform/probe_bridge.dart';
-
-/// The copy fetch-adb.ps1 places, relative to project/flutter.
-final String _vendorAdb = [
-  '..',
-  'packaging',
-  'adb',
-  'vendor',
-  'adb.exe',
-].join(Platform.pathSeparator);
 
 String get _sep => Platform.pathSeparator;
 
@@ -74,13 +53,7 @@ AddService = WinUSB,0x00000002,WinUSB_ServiceInstall
 
 void main() {
   setUpAll(() {
-    expect(
-      File(_vendorAdb).existsSync(),
-      isTrue,
-      reason: r'run project\packaging\adb\fetch-adb.ps1 first (ADB-BIN)',
-    );
     _temp = Directory.systemTemp.createTempSync('tabbridge_be05_');
-    setAdbPath(_vendorAdb);
   });
 
   tearDownAll(() {
@@ -89,51 +62,7 @@ void main() {
     _temp.deleteSync(recursive: true);
   });
 
-  group('real hardware', () {
-    test('a USB device on this host: supported, no host driver', () {
-      final usb = listDevices().where(
-        (d) =>
-            !d.serial.contains('._adb-tls-connect._tcp') &&
-            !d.serial.contains(':'),
-      );
-      expect(usb, isNotEmpty, reason: 'attach a device over USB and re-run');
-
-      for (final device in usb) {
-        expect(
-          probeAoa(device.serial),
-          AoaCapability.noHostDriver,
-          reason: device.serial,
-        );
-      }
-    });
-
-    test('a Wi-Fi serial stays UNKNOWN — AOA waits for USB', () {
-      final wireless = listDevices().where(
-        (d) =>
-            d.serial.contains('._adb-tls-connect._tcp') ||
-            d.serial.contains(':'),
-      );
-      if (wireless.isEmpty) {
-        markTestSkipped('no wireless device attached');
-        return;
-      }
-      for (final device in wireless) {
-        expect(probeAoa(device.serial), AoaCapability.unknown);
-      }
-    });
-
-    test('probing leaves adb in charge of every device', () {
-      final before = listDevices().map((d) => d.serial).toSet();
-      for (final serial in before) {
-        probeAoa(serial);
-      }
-      expect(listDevices().map((d) => d.serial).toSet(), before);
-    });
-  });
-
   group('R-02 — the device half', () {
-    tearDown(() => setAdbPath(_vendorAdb));
-
     test('no accessory feature → UNSUPPORTED, whatever the host has', () {
       setAdbPath(
         _fakeAdb('no_accessory', <String>['feature:android.hardware.usb.host']),
@@ -149,17 +78,14 @@ void main() {
     });
 
     test('an adb that cannot be run is an error', () {
-      setAdbPath(r'C:\nonexistent\tabbridge\adb.exe');
+      setAdbPath('${_temp.path}${Platform.pathSeparator}missing.exe');
       expect(() => probeAoa('ANY-SERIAL'), throwsA(isA<DeviceBridgeError>()));
     });
   });
 
   group('R-02 — the host half, bound and unbound', () {
     setUp(() => setAdbPath(_fakeAdb('accessory', _withAccessory)));
-    tearDown(() {
-      setAdbPath(_vendorAdb);
-      setInfDirectory(null);
-    });
+    tearDown(() => setInfDirectory(null));
 
     test('WinUSB bound to the accessory interface → not NO_HOST_DRIVER', () {
       setInfDirectory(

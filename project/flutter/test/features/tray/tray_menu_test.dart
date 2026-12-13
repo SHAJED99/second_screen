@@ -127,10 +127,12 @@ void main() {
         ['lib', 'main.dart'].join(Platform.pathSeparator),
       ).readAsStringSync();
 
+      final install = main.indexOf('await tray.install()');
+      expect(install, greaterThanOrEqualTo(0));
       expect(
-        main.indexOf('TrayController'),
-        lessThan(main.indexOf('runApp')),
-        reason: 'the tray must be installed before the app runs',
+        install,
+        lessThan(main.indexOf('TabBridgeApp(loader: tray.loadDashboard)')),
+        reason: 'the Windows dashboard must use the installed tray controller',
       );
     });
 

@@ -50,7 +50,11 @@ class DashboardSnapshot {
 
   final List<DeviceView> devices;
 
-  /// Set when adb could not be run — a broken install, not "no devices".
+  /// The manager retains disconnected devices for later reconnection.
+  int get connectedCount =>
+      devices.where((view) => _live(view.state.transport)).length;
+
+  /// On a failed refresh [devices] is the last successful snapshot.
   final String? error;
 }
 
@@ -65,13 +69,16 @@ bool _live(TransportSession t) =>
 /// resolutions are carried over from [previous] once read, because the
 /// device's getprop and panel do not change while it stays attached.
 DashboardSnapshot loadDashboard(DashboardSnapshot previous) {
-  final List<DeviceConnection> connections;
   try {
-    connections = refreshConnections();
+    return DashboardSnapshot(devices: _readDevices(previous));
   } on Exception catch (e) {
+    // Identity lookup can also fail after connection discovery succeeded.
     return DashboardSnapshot(devices: previous.devices, error: '$e');
   }
+}
 
+List<DeviceView> _readDevices(DashboardSnapshot previous) {
+  final connections = refreshConnections();
   final known = <String, DeviceView>{
     for (final view in previous.devices) view.serial: view,
   };
@@ -112,5 +119,5 @@ DashboardSnapshot loadDashboard(DashboardSnapshot previous) {
       ),
     );
   }
-  return DashboardSnapshot(devices: views);
+  return views;
 }

@@ -7,8 +7,8 @@
   },
   "mode": "auto",
   "progress": {
-    "done": 34,
-    "total": 34,
+    "done": 35,
+    "total": 35,
     "percent": 100
   },
   "current": null,
@@ -89,7 +89,7 @@
     }
   ],
   "updated": {
-    "at": "2026-09-22",
-    "commit": "9d4ad42"
+    "at": "2026-12-13",
+    "commit": "task/phase-1-stabilization"
   }
 }

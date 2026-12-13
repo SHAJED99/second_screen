@@ -1,8 +1,8 @@
 // INT-01 — the native connection manager's event sources.
 //
 // A stand-in adb plays the states that cannot be produced on the bench
-// without touching a device: an unauthorised attach, the user accepting the
-// key, an unplug. The real device is live_device_test.dart's.
+// without touching a device, including a session lost with the cable still
+// attached. The real device is live_device_test.dart's.
 
 @TestOn('windows')
 library;
@@ -60,6 +60,32 @@ void main() {
     expect(c.recovery, Recovery.auto);
   });
 
+  for (final (adbState, expectedAuth) in const [
+    ('offline', Authorisation.authUsb),
+    ('unauthorized', Authorisation.unauthorised),
+  ]) {
+    test('USB goes $adbState and recovers without replugging', () {
+      const serial = 'CABLED1';
+      _stage(['$serial\tdevice']);
+      expect(_only(serial).state.transport, TransportSession.usb);
+
+      _stage(['$serial\t$adbState']);
+      final lost = _only(serial);
+      expect(lost.state.transport, TransportSession.failed);
+      expect(lost.state.reachability, Reachability.usbPresent);
+      expect(lost.state.authorisation, expectedAuth);
+      expect(lost.recovery, Recovery.needsUser);
+      expect(_only(serial), lost, reason: 'unchanged on another poll');
+
+      _stage(['$serial\tdevice']);
+      final restored = _only(serial);
+      expect(restored.state.transport, TransportSession.usb);
+      expect(restored.state.reachability, Reachability.usbPresent);
+      expect(restored.state.authorisation, Authorisation.authUsb);
+      expect(restored.recovery, Recovery.auto);
+    });
+  }
+
   test('an unauthorised attach fails the attempt and needs the user', () {
     _stage(<String>['UNAUTH1\tunauthorized']);
     final c = _only('UNAUTH1');
@@ -70,6 +96,9 @@ void main() {
   });
 
   test('accepting the key afterwards brings it to USB', () {
+    _stage(<String>['UNAUTH1\tunauthorized']);
+    expect(_only('UNAUTH1').state.transport, TransportSession.failed);
+
     _stage(<String>['UNAUTH1\tdevice']);
     final c = _only('UNAUTH1');
 
@@ -78,6 +107,9 @@ void main() {
   });
 
   test('unplugged, it stays authorised but unreachable (R-07)', () {
+    _stage(<String>['UNAUTH1\tdevice']);
+    expect(_only('UNAUTH1').state.transport, TransportSession.usb);
+
     _stage(<String>[]);
     final c = _only('UNAUTH1');
 
@@ -87,6 +119,11 @@ void main() {
   });
 
   test('replugged, it is live again', () {
+    _stage(<String>['UNAUTH1\tdevice']);
+    expect(_only('UNAUTH1').state.transport, TransportSession.usb);
+    _stage(<String>[]);
+    expect(_only('UNAUTH1').state.transport, TransportSession.none);
+
     _stage(<String>['UNAUTH1\tdevice']);
     expect(_only('UNAUTH1').state.transport, TransportSession.usb);
   });

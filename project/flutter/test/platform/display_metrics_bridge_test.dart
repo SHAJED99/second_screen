@@ -1,9 +1,4 @@
-// BE-03 done-when: returns the device's real w/h/density.
-//
-// "Real" is checked against adb itself on every attached device: the bridge
-// must agree with the Physical lines `wm` prints, and must never return an
-// Override line — both attached devices at the time of writing carry an
-// override density, so that case is exercised, not assumed.
+// BE-03 — physical panel metrics from staged adb shell output.
 
 @TestOn('windows')
 library;
@@ -15,100 +10,45 @@ import 'package:tabbridge/domain/device/display_metrics.dart';
 import 'package:tabbridge/platform/device_bridge.dart';
 import 'package:tabbridge/platform/native_json.dart';
 
-/// The copy fetch-adb.ps1 places, relative to project/flutter.
-final String _vendorAdb = [
-  '..',
-  'packaging',
-  'adb',
-  'vendor',
-  'adb.exe',
-].join(Platform.pathSeparator);
-
-String _wm(String serial, String what) =>
-    Process.runSync(_vendorAdb, <String>[
-          '-s',
-          serial,
-          'shell',
-          'wm',
-          what,
-        ]).stdout
-        as String;
-
-int? _after(String output, String label) {
-  final match = RegExp('^$label: (\\d+)', multiLine: true).firstMatch(output);
-  return match == null ? null : int.parse(match.group(1)!);
-}
-
 void main() {
+  late Directory temp;
+  late File fakeAdb;
+
   setUpAll(() {
-    expect(
-      File(_vendorAdb).existsSync(),
-      isTrue,
-      reason: r'run project\packaging\adb\fetch-adb.ps1 first (ADB-BIN)',
+    temp = Directory.systemTemp.createTempSync('tabbridge_be03_');
+    fakeAdb = File('${temp.path}${Platform.pathSeparator}fake-adb.cmd');
+  });
+  setUp(() => setAdbPath(fakeAdb.path));
+  tearDownAll(() {
+    setAdbPath(null);
+    temp.deleteSync(recursive: true);
+  });
+
+  test('physical dimensions and density win over overrides', () {
+    fakeAdb.writeAsStringSync(
+      '@echo off\r\n'
+      'if "%~5"=="size" echo Physical size: 1080x2400\r\n'
+      'if "%~5"=="size" echo Override size: 720x1600\r\n'
+      'if "%~5"=="density" echo Physical density: 440\r\n'
+      'if "%~5"=="density" echo Override density: 360\r\n',
     );
-    setAdbPath(_vendorAdb);
+    expect(
+      readDisplayMetrics('USB01'),
+      const DisplayMetrics(width: 1080, height: 2400, density: 440),
+    );
   });
 
-  tearDownAll(() => setAdbPath(null));
-
-  group('R-15 — the real panel, on every attached device', () {
-    test('matches the Physical values adb reports', () {
-      final devices = listDevices();
-      expect(devices, isNotEmpty, reason: 'attach a device and re-run');
-
-      for (final device in devices) {
-        final size = RegExp(
-          r'^Physical size: (\d+)x(\d+)',
-          multiLine: true,
-        ).firstMatch(_wm(device.serial, 'size'))!;
-        final expected = DisplayMetrics(
-          width: int.parse(size.group(1)!),
-          height: int.parse(size.group(2)!),
-          density: _after(_wm(device.serial, 'density'), 'Physical density')!,
-        );
-
-        expect(
-          readDisplayMetrics(device.serial),
-          expected,
-          reason: device.serial,
-        );
-      }
-    });
-
-    test('an override density is never mistaken for the panel', () {
-      var overrides = 0;
-      for (final device in listDevices()) {
-        final density = _wm(device.serial, 'density');
-        final override = _after(density, 'Override density');
-        final physical = _after(density, 'Physical density');
-        if (override == null || override == physical) continue;
-
-        overrides++;
-        expect(
-          readDisplayMetrics(device.serial).density,
-          physical,
-          reason: '${device.serial} returned its override $override',
-        );
-      }
-      if (overrides == 0) {
-        markTestSkipped('no attached device has an override density');
-      }
-    });
+  test('override values alone are insufficient', () {
+    fakeAdb.writeAsStringSync(
+      '@echo off\r\n'
+      'echo Override size: 720x1600\r\n'
+      'echo Override density: 360\r\n',
+    );
+    expect(() => readDisplayMetrics('USB01'), throwsA(isA<NativeJsonError>()));
   });
 
-  group('failure is an error, never a guess', () {
-    test('a serial that is not attached throws', () {
-      expect(
-        () => readDisplayMetrics('NOT-ATTACHED-SERIAL'),
-        throwsA(isA<NativeJsonError>()),
-      );
-    });
-
-    test('an adb that cannot be run throws', () {
-      setAdbPath(r'C:\nonexistent\tabbridge\adb.exe');
-      const serial = 'ANY-SERIAL';
-      expect(() => readDisplayMetrics(serial), throwsA(isA<NativeJsonError>()));
-      setAdbPath(_vendorAdb);
-    });
+  test('an adb that cannot be run throws', () {
+    setAdbPath('${temp.path}${Platform.pathSeparator}missing.exe');
+    expect(() => readDisplayMetrics('USB01'), throwsA(isA<NativeJsonError>()));
   });
 }

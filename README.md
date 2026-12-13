@@ -32,7 +32,36 @@ Use **`verify-full.ps1` on a clean checkout**: the native boundary test loads
 until Windows has been built. The test fails rather than skipping when the
 library is missing, so a broken boundary cannot pass silently.
 
-Both run from any working directory and use `fvm flutter` only.
+Both scripts run from any working directory. They use the pinned Flutter SDK
+and run only `project/flutter/test/`, which uses simulated devices. Neither
+script requires a phone, a bundled ADB executable or an APK.
+
+To check the Android build from `project/flutter/`, run
+`fvm flutter build apk --debug`. The Android client shows its status. Display
+streaming is pending the [D-09 comparison](project/docs/validation/VP-002-d09-mode1-gate.md).
+
+## Optional hardware tests
+
+First build Windows with `verify-full.ps1` and fetch the
+[bundled ADB files](project/packaging/README.md). From `project/flutter/`,
+run `fvm flutter test hardware_test` to probe the attached devices. The full
+suite expects the authorised D3 reference phone over USB, UHID access, and a
+host without the WinUSB accessory driver. Individual files also run separately.
+
+The APK install test skips unless you select a device explicitly. To exercise
+installation on a test device, build the Android debug APK as above, then run
+these commands from `project/flutter/` with a Gradle-compatible JDK. Replace
+`SERIAL` with the chosen device's exact ADB serial.
+
+```powershell
+.\android\gradlew.bat -p android :app:assembleDebugAndroidTest
+fvm flutter test --dart-define=TABBRIDGE_APK_TEST_SERIAL=SERIAL hardware_test/apk_bridge_test.dart
+```
+
+The test uses the separate `com.tabbridge.tabbridge.test` package and stops
+if that package already exists. It removes the test package only after a
+successful installation and version check. A failed check can leave the test
+package on the selected device.
 
 ## Stacks
 

@@ -9,8 +9,6 @@
 @TestOn('windows')
 library;
 
-import 'dart:io';
-
 import 'package:flutter/material.dart' hide ConnectionState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabbridge/app/theme.dart';
@@ -26,16 +24,9 @@ import 'package:tabbridge/features/status/mode_availability_view.dart';
 import 'package:tabbridge/platform/capability_cache_bridge.dart';
 import 'package:tabbridge/platform/device_bridge.dart';
 
-const String _serial = 'e4813f500601';
+import 'hardware_adb.dart';
 
-/// The copy fetch-adb.ps1 places, relative to project/flutter.
-final String _vendorAdb = [
-  '..',
-  'packaging',
-  'adb',
-  'vendor',
-  'adb.exe',
-].join(Platform.pathSeparator);
+const String _serial = 'e4813f500601';
 
 DeviceView _find(DashboardSnapshot snapshot) =>
     snapshot.devices.firstWhere((d) => d.serial == _serial);
@@ -43,13 +34,8 @@ DeviceView _find(DashboardSnapshot snapshot) =>
 void main() {
   late DashboardSnapshot snapshot;
 
+  useHardwareAdb();
   setUpAll(() {
-    expect(
-      File(_vendorAdb).existsSync(),
-      isTrue,
-      reason: r'run project\packaging\adb\fetch-adb.ps1 first (ADB-BIN)',
-    );
-    setAdbPath(_vendorAdb);
     expect(
       listDevices().map((d) => d.serial),
       contains(_serial),
@@ -57,8 +43,6 @@ void main() {
     );
     snapshot = loadDashboard(DashboardSnapshot.empty);
   });
-
-  tearDownAll(() => setAdbPath(null));
 
   group('R-01…R-07 on $_serial', () {
     test('enumerated, with its own serial and identity', () {

@@ -1,5 +1,5 @@
 ---
-updated: 2026-09-22
+updated: 2026-12-13
 scope: partial decomposition — stable-under-ADR work only
 excluded gates: D-09 · D-10 · Q-03 · Q-05 · HW sweep · W-CLEAN · EV cert
 ---
@@ -53,6 +53,7 @@ EPIC-04  Windows UI shell                               done
 
 INT-01  Wire Flutter ↔ native, live device              done  9d4ad42  (INT-01a 643a31a)
 INT-02  Guard test: no platform logic in Dart           done  2d158f6
+INT-03  Phase 1 stabilization and test isolation        done
 ```
 
 done · running · ready · blocked
@@ -98,6 +99,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~FE-07~~ **done** `19de814` | status | tray icon + menu | no | `…/features/tray/` | status, open dashboard, exit; app usable with window closed | F-20, M-11 | — |
 | ~~INT-01~~ **done** `9d4ad42` | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
 | ~~INT-02~~ **done** `2d158f6` | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
+| ~~INT-03~~ **done** | platform, device state | tray and dashboard, Android status screen | no | `flutter/`, `native/windows/` | USB and polling recover, Android skips desktop plugins, routine tests run without hardware | R-07…R-09, F-20 | INT-01, OPS-04 |
 
 ## Explicitly NOT decomposed — gated
 

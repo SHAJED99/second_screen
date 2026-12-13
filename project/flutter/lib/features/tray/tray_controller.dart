@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../devices/dashboard_source.dart' show DashboardSnapshot;
+import '../devices/device_dashboard.dart';
 import 'tray_menu.dart';
 
 /// Wires the Windows tray icon to the window (F-20, M-11).
@@ -14,12 +18,36 @@ import 'tray_menu.dart';
 /// The menu's content lives in tray_menu.dart and is tested there; this class
 /// is the thin part that talks to the platform, which a unit test cannot.
 class TrayController with TrayListener, WindowListener {
-  TrayController({this.onExitRequested});
+  TrayController({
+    this.onExitRequested,
+    this.loader = loadDashboardInBackground,
+  });
+
+  final DashboardLoader loader;
 
   /// Called instead of quitting outright, so the app can shut down cleanly.
   final Future<void> Function()? onExitRequested;
 
   bool _installed = false;
+  String? _lastStatus;
+
+  /// Use the same snapshot for the tray and dashboard, without extra adb calls.
+  Future<DashboardSnapshot> loadDashboard(DashboardSnapshot previous) async {
+    final snapshot = await loader(previous);
+    if (_installed && snapshot.error == null) {
+      try {
+        // Capability probes do not start sessions. Neither mode runs yet.
+        await updateStatus(
+          deviceCount: snapshot.connectedCount,
+          activeModes: 0,
+        );
+      } on PlatformException catch (error) {
+        // Retry on the next poll without discarding the dashboard's data.
+        debugPrint('Could not update the tray. $error');
+      }
+    }
+    return snapshot;
+  }
 
   /// Installs the icon, the menu and the close-to-tray behaviour.
   ///
@@ -48,6 +76,7 @@ class TrayController with TrayListener, WindowListener {
       deviceCount: deviceCount,
       activeModes: activeModes,
     );
+    if (status == _lastStatus) return;
 
     await trayManager.setToolTip(status);
     await trayManager.setContextMenu(
@@ -60,11 +89,13 @@ class TrayController with TrayListener, WindowListener {
         ],
       ),
     );
+    _lastStatus = status;
   }
 
   Future<void> dispose() async {
     if (!_installed) return;
     _installed = false;
+    _lastStatus = null;
     trayManager.removeListener(this);
     windowManager.removeListener(this);
     await trayManager.destroy();

@@ -1,9 +1,4 @@
-// BE-10 done-when: USB attach → USB_PRESENT; mDNS sighting → DISCOVERABLE.
-//
-// USB presence is checked against the attached devices. Attach, detach and
-// mDNS sightings cannot be produced on demand — nobody is at the cable, and
-// adb's mDNS discovery lists nothing on this bench — so a stand-in adb replays
-// adb's own output formats, changed between polls to play each event.
+// BE-10 — replay staged adb devices and mDNS responses between polls.
 
 @TestOn('windows')
 library;
@@ -15,15 +10,6 @@ import 'package:tabbridge/domain/connection/reachability.dart';
 import 'package:tabbridge/platform/device_bridge.dart';
 import 'package:tabbridge/platform/native_json.dart';
 import 'package:tabbridge/platform/reachability_bridge.dart';
-
-/// The copy fetch-adb.ps1 places, relative to project/flutter.
-final String _vendorAdb = [
-  '..',
-  'packaging',
-  'adb',
-  'vendor',
-  'adb.exe',
-].join(Platform.pathSeparator);
 
 late Directory _temp;
 late String _fakeAdb;
@@ -49,11 +35,6 @@ void _settle() {
 
 void main() {
   setUpAll(() {
-    expect(
-      File(_vendorAdb).existsSync(),
-      isTrue,
-      reason: r'run project\packaging\adb\fetch-adb.ps1 first (ADB-BIN)',
-    );
     _temp = Directory.systemTemp.createTempSync('tabbridge_be10_');
     _fakeAdb = '${_temp.path}${_sep}fake-adb.cmd';
     File(_fakeAdb).writeAsStringSync(
@@ -148,7 +129,7 @@ void main() {
       _stage(devices: ['USB1\tdevice']);
       pollReachability();
 
-      setAdbPath(r'C:\nonexistent\tabbridge\adb.exe');
+      setAdbPath('${_temp.path}${Platform.pathSeparator}missing.exe');
       expect(pollReachability, throwsA(isA<NativeJsonError>()));
 
       setAdbPath(_fakeAdb);
@@ -157,35 +138,6 @@ void main() {
         isEmpty,
         reason: 'the failed poll must not have emptied the snapshot',
       );
-    });
-  });
-
-  group('real hardware', () {
-    test('attached devices surface on their transport', () {
-      setAdbPath(_fakeAdb);
-      _stage();
-      _settle();
-
-      setAdbPath(_vendorAdb);
-      final devices = listDevices();
-      expect(devices, isNotEmpty, reason: 'attach a device and re-run');
-
-      final changes = pollReachability();
-      for (final device in devices) {
-        final wireless =
-            device.serial.contains('._adb-tls-connect._tcp') ||
-            device.serial.contains(':');
-        expect(
-          changes,
-          contains((
-            serial: device.serial,
-            reachability: wireless
-                ? Reachability.reachable
-                : Reachability.usbPresent,
-          )),
-          reason: device.serial,
-        );
-      }
     });
   });
 }

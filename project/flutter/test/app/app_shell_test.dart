@@ -46,6 +46,28 @@ void main() {
       expect(find.text('No devices'), findsNothing);
     });
 
+    testWidgets('one dashboard keeps polling while Settings is open', (
+      tester,
+    ) async {
+      var polls = 0;
+      await tester.pumpWidget(
+        TabBridgeApp(
+          loader: (previous) async {
+            polls++;
+            return previous;
+          },
+        ),
+      );
+      expect(polls, 1);
+      await tester.tap(find.byIcon(AppSection.settings.icon));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      expect(polls, 2);
+      await tester.tap(find.byIcon(AppSection.devices.icon));
+      await tester.pumpAndSettle();
+      expect(polls, 2, reason: 'Going back must reuse the existing poller.');
+    });
+
     testWidgets('renders in dark mode too', (tester) async {
       // The palette is generated from one seed, so dark mode must work
       // without a second set of colours being maintained by hand.

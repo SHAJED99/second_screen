@@ -1,5 +1,5 @@
 ---
-updated: 2026-09-22
+updated: 2026-12-13
 ---
 
 # Progress
@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-12-13 | INT-03 | done | Phase 1 stabilization. Windows and Android debug builds passed, 242 device-free tests passed. Hardware checks are opt-in. D-09 and PI-1 remain open. |
 | 2026-09-24 | D-09 gate | analysis | current-host change/rollback matrix: every step mechanically possible, W-3 deviation unquantifiable, 8 items not revertible; no change made |
 | 2026-09-22 | D-09 gate | runbook | daily-install path rejected (W-3 unsatisfiable, physical access needed anyway); P0-P6 install runbook written, every phase gated; A-6 open: how W-D09 is operated remotely |
 | 2026-09-22 | D-09 gate | methodology | W-4 restated as one adapter for composition/render/capture/output with both candidates pinned; H0 records the adapter LUID and a mismatched run is void; UHD 770 stays enabled, no BIOS change |

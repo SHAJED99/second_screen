@@ -97,7 +97,9 @@ if ($IncludeWindowsBuild) {
     Invoke-Fvm 'build windows (debug)' @('flutter', 'build', 'windows', '--debug')
 }
 
-Invoke-Fvm 'test' @('flutter', 'test')
+# The sibling hardware_test/ suite is opt-in, including on a developer PC
+# with authorised Android devices attached.
+Invoke-Fvm 'tests without hardware' @('flutter', 'test', './test')
 
 # --- Flutter DoD cleanliness: compare against "before" --------------------
 
