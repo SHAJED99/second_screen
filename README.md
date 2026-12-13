@@ -2,6 +2,25 @@
 
 Use an Android phone or tablet as a Windows second display, and drive Android with the Windows mouse and keyboard by crossing the screen edge.
 
+## USB mirroring prototype
+
+With one authorised USB phone connected, double-click **Mirror USB.cmd**.
+Chrome opens on the phone and shows the primary Windows monitor, including
+any notifications. Tap the picture for **Full screen** or **Stop**. Switching
+away from the viewer or pressing Ctrl+C in the Windows console also ends it.
+
+This standalone development tool needs Windows, Python 3.10+, Pillow,
+[bundled ADB](project/packaging/README.md) and Android Chrome. It sends
+JPEG frames over a temporary USB reverse tunnel with a per-session key.
+It saves no images to disk. It does not extend the desktop or relay input.
+
+For a timed run in PowerShell, use
+`& '.\Mirror USB.cmd' --seconds 15 --width 1280 --quality 82`.
+Frame timing includes the browser's next request after drawing. It is
+not a physical display latency measurement. PSNR compares the first JPEG
+to the resized source. These prototype measurements do not decide D-09,
+Q-03 or Q-05.
+
 ## Working on this
 
 This project is driven by the harness in `harness/` — read `AGENT.md`

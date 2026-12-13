@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TabBridge · USB mirror</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; color:#edf5fc; background:#05090f; font:15px system-ui,sans-serif }
+  canvas { position:fixed; inset:0; width:100%; height:100%; object-fit:contain }
+  #message { position:fixed; inset:0; display:grid; place-content:center; text-align:center }
+  strong { font-size:24px; margin-bottom:8px }
+  footer { position:fixed; bottom:max(16px,env(safe-area-inset-bottom)); left:50%;
+    transform:translateX(-50%); background:#111d2df2; border:1px solid #334456;
+    display:flex; gap:10px; align-items:center; border-radius:24px; padding:6px 6px 6px 16px;
+    white-space:nowrap; font-size:13px }
+  button { font:inherit; font-weight:600; color:#102335; background:#b3e1ff;
+    border:0; border-radius:22px; padding:12px 16px }
+  #stop { background:#ffcbc6 }
+  [hidden] { display:none !important }
+</style>
+<canvas></canvas>
+<div id="message"><strong>TabBridge</strong><span>Connecting over USB…</span></div>
+<footer hidden><span id="rate">USB</span><button id="full">Full screen</button>
+  <button id="stop">Stop</button></footer>
+<script>
+  const key = location.hash.slice(1);
+  history.replaceState(null, '', '/');
+  const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const message = document.querySelector('#message'), bar = document.querySelector('footer');
+  const full = document.querySelector('#full');
+  let running = true, wake, timer, last = performance.now(), count = 0;
+  const post = path => fetch(path, {method:'POST', cache:'no-store', keepalive:path==='/stop',
+    headers:{Authorization:'Bearer '+key}});
+  function controls() {
+    if (!running) return;
+    bar.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => bar.hidden = true, 4000);
+  }
+  function stop() {
+    if (!running) return;
+    running = false;
+    canvas.width = 0;
+    bar.hidden = true;
+    message.hidden = false;
+    message.querySelector('span').textContent = 'USB mirroring ended';
+    if (wake) wake.release();
+    if (document.fullscreenElement) document.exitFullscreen();
+    if (key) post('/stop').catch(() => {});
+  }
+  canvas.onclick = controls;
+  document.querySelector('#stop').onclick = stop;
+  document.onvisibilitychange = () => { if (document.hidden) stop(); };
+  window.onpagehide = stop;
+  document.onfullscreenchange = () => {
+    full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    controls();
+  };
+  full.onclick = async () => {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    await document.documentElement.requestFullscreen();
+    try { await screen.orientation.lock('landscape'); } catch {}
+  };
+  async function play() {
+    if (!key || document.hidden) return stop();
+    try {
+      wake = await navigator.wakeLock.request('screen');
+      if (!running) wake.release();
+    } catch {}
+    while (running) {
+      const response = await post('/frame');
+      if (!response.ok) return stop();
+      const frame = await createImageBitmap(await response.blob());
+      if (!running) { frame.close(); return; }
+      if (canvas.width !== frame.width || canvas.height !== frame.height) {
+        canvas.width = frame.width;
+        canvas.height = frame.height;
+        message.hidden = true;
+        controls();
+      }
+      ctx.drawImage(frame, 0, 0);
+      frame.close();
+      await new Promise(requestAnimationFrame);
+      const now = performance.now();
+      count++;
+      if (now-last >= 1000) {
+        document.querySelector('#rate').textContent = 'USB · '+Math.round(1000*count/(now-last))+' fps';
+        last = now;
+        count = 0;
+      }
+    }
+  }
+  play().catch(stop);
+</script>
+</html>
