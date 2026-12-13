@@ -10,9 +10,9 @@ import statistics
 import struct
 import subprocess
 import threading
-from time import monotonic
+from time import monotonic, sleep
 
-from mirror import adb, linked, usb_link
+from mirror import adb
 
 PACKAGE = "com.tabbridge.usbviewer"
 AUD = b"\x00\x00\x00\x01\x09"
@@ -20,7 +20,7 @@ LIMIT = 4 * 1024 * 1024
 
 
 class TunnelLost(RuntimeError):
-    """ADB restarted before the viewer connected."""
+    """The viewer could not establish the initial session."""
 
 
 def access_units(pipe):
@@ -66,29 +66,56 @@ def read_exact(conn, size):
 
 
 @contextlib.contextmanager
+def forward(name):
+    # ADB 36.0.0 can abort when the phone opens a reverse tcp:0 mapping.
+    # Keep all connection initiation on Windows, with a unique Android socket.
+    remote = "localabstract:" + name
+    port = int(adb("forward", "--no-rebind", "tcp:0", remote))
+    local = f"tcp:{port}"
+    try:
+        yield port
+    finally:
+        try:
+            entries = adb("forward", "--list").splitlines()
+            if any(line.split()[-2:] == [local, remote] for line in entries):
+                adb("forward", "--remove", local)
+        except (RuntimeError, subprocess.TimeoutExpired) as error:
+            print("Could not confirm forwarding cleanup:", error)
+
+
+def open_viewer(port, token):
+    # ADB accepts the TCP connection before Android has bound its socket.
+    deadline = monotonic() + 7
+    while monotonic() < deadline:
+        conn = socket.socket()
+        try:
+            conn.settimeout(2)
+            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            conn.connect(("127.0.0.1", port))
+            answer = read_exact(conn, len(token))
+        except OSError:
+            conn.close()
+            sleep(.15)
+            continue
+        if not secrets.compare_digest(answer, token.encode()):
+            conn.close()
+            raise RuntimeError("Viewer authentication failed")
+        conn.settimeout(5)
+        return conn
+    raise TunnelLost("No response from the USB viewer. Check that the phone is unlocked.")
+
+
+@contextlib.contextmanager
 def connect():
     token = secrets.token_hex(32)
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        listener.listen(1)
-        listener.settimeout(7)
-        with usb_link(listener.getsockname()[1]) as port:
-            result = adb("shell", "am", "start", "-n", PACKAGE + "/.ViewerActivity",
-                         "--ei", "port", str(port), "--es", "token", token)
-            if "Error" in result or "Exception" in result:
-                raise RuntimeError("Viewer failed to start. Check installation and unlock the phone.")
-            try:
-                conn, _ = listener.accept()
-            except TimeoutError:
-                if not linked(port, listener.getsockname()[1]):
-                    raise TunnelLost("USB forwarding disappeared during startup")
-                raise RuntimeError("Viewer did not connect. Unlock the phone and try again.")
-            with conn:
-                conn.settimeout(5)
-                conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-                if not secrets.compare_digest(read_exact(conn, len(token)), token.encode()):
-                    raise RuntimeError("Viewer authentication failed")
-                yield conn
+    name = "tabbridge_" + secrets.token_hex(16)
+    with forward(name) as port:
+        result = adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.ViewerActivity",
+                     "--es", "socket", name, "--es", "token", token)
+        if "Error" in result or "Exception" in result:
+            raise RuntimeError("Viewer failed to start. Check installation and unlock the phone.")
+        with open_viewer(port, token) as conn:
+            yield conn
 
 
 @contextlib.contextmanager
@@ -202,7 +229,7 @@ def main():
         except TunnelLost:
             if attempt or adb("get-serialno") != serial:
                 raise
-            print("ADB restarted during launch. Reconnecting once to the same phone.", flush=True)
+            print("No viewer response. Reconnecting once to the same phone.", flush=True)
 
 
 if __name__ == "__main__":

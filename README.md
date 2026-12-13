@@ -7,7 +7,14 @@ Use an Android phone or tablet as a Windows second display, and drive Android wi
 Unlock the authorised phone and double-click **Mirror USB HD.cmd** on
 Windows. Tap the video for **Stop USB mirror**. Switching apps or pressing
 Ctrl+C also stops the session. The viewer shows the primary monitor,
-including notifications. It carries video only.
+including notifications. It carries video only. Android screen recordings
+and remote viewing tools can also see the mirrored desktop.
+
+Use viewer **0.2** with this launcher. Windows opens a temporary ADB forward
+to an Android local socket. The viewer needs no Internet permission. The
+connecting message clears when MediaCodec reports the first rendered frame.
+If upgrading the original 0.1 prototype, rebuild and use `install -r` with
+the same debug signing key.
 
 The default is 1080p at 60 fps. For a lighter session in PowerShell, run
 `& '.\Mirror USB HD.cmd' --height 720 --fps 30`. If the USB connection resets,
@@ -37,6 +44,9 @@ encoded frame leaving Python through the phone's reply. It excludes desktop
 capture, encoding, waiting for the next frame delimiter and screen scan-out.
 
 ## Chrome USB mirror
+
+Prefer the HD launcher on this PC. The legacy Chrome prototype still uses
+reverse forwarding, which has triggered ADB server crashes on this setup.
 
 With one authorised USB phone connected, double-click **Mirror USB.cmd**.
 Chrome opens on the phone and shows the primary Windows monitor, including

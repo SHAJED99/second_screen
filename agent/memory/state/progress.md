@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-12-13 | USB viewer 0.2 | tested | Replaced HD reverse forwarding after ADB fatal rejection. Compared Android display pixels with Windows in memory. Four more 1080p launches kept the same ADB server. |
 | 2026-12-13 | Native USB prototype | tested | Arc A770 QSV to D3 MediaCodec over USB. 3,607 decoder outputs in 60 s at 1080p, median send-to-ack 16 ms, p95 32 ms. Some launches lost ADB forwarding, so startup retries once on the same serial. No D-09 or codec decision. |
 | 2026-12-13 | USB mirror prototype | tested | Chrome on D3 over USB. 720p at 11.4 fps and 1080p at 9.9 fps. Median capture to next request 79 and 94 ms. Primary screen only, outside the D-09 comparison. |
 | 2026-12-13 | INT-03 | done | Phase 1 stabilization. Windows and Android debug builds passed, 242 device-free tests passed. Hardware checks are opt-in. D-09 and PI-1 remain open. |

@@ -11,6 +11,32 @@ import h264
 
 
 class FramingTest(unittest.TestCase):
+    @patch("h264.adb")
+    def test_hd_never_uses_reverse_and_cleans_up_on_failure(self, adb):
+        adb.side_effect = ["4567", "device tcp:4567 localabstract:viewer", ""]
+        with self.assertRaises(ConnectionError):
+            with h264.forward("viewer") as port:
+                self.assertEqual(port, 4567)
+                raise ConnectionError()
+        self.assertTrue(all(c.args[0] == "forward" for c in adb.call_args_list))
+        adb.assert_called_with("forward", "--remove", "tcp:4567")
+
+    @patch("h264.adb")
+    def test_never_remove_another_viewers_mapping(self, adb):
+        adb.side_effect = ["4567", "device tcp:4567 localabstract:another"]
+        with h264.forward("viewer"):
+            pass
+        self.assertEqual(adb.call_count, 2)
+
+    @patch("h264.socket.socket")
+    def test_no_video_for_an_unauthenticated_viewer(self, make_socket):
+        conn = make_socket.return_value
+        conn.recv.return_value = b"wrong"
+        with self.assertRaisesRegex(RuntimeError, "authentication"):
+            h264.open_viewer(1234, "token")
+        conn.close.assert_called_once()
+        conn.sendall.assert_not_called()
+
     def test_startup_retry_only_on_original_phone(self):
         for serial in ("same", "different"):
             with (patch("sys.argv", ["h264.py"]),

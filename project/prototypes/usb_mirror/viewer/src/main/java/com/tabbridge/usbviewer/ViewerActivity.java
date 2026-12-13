@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
+import android.net.LocalServerSocket;
+import android.net.LocalSocket;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -15,20 +17,21 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
 /** A single foreground session. Closing the activity releases the USB stream. */
 public final class ViewerActivity extends Activity implements SurfaceHolder.Callback {
-    private final Socket socket = new Socket();
+    private volatile LocalSocket socket;
+    private volatile LocalServerSocket listener;
+    private TextView status;
     private FrameLayout root;
     private SurfaceView video;
     private Button stop;
@@ -38,13 +41,24 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_SECURE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         video = new SurfaceView(this);
         video.getHolder().addCallback(this);
         root.addView(video);
+        status = new TextView(this);
+        status.setText("TabBridge · Connecting over USB…");
+        status.setTextColor(Color.WHITE);
+        status.setTextSize(20);
+        root.addView(status, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        root.postDelayed(() -> {
+            if (!stopping && status.getVisibility() == View.VISIBLE) {
+                Toast.makeText(this, "No video received. Check USB.", Toast.LENGTH_SHORT).show();
+                disconnect();
+                finish();
+            }
+        }, 12000);
         stop = new Button(this);
         stop.setText("Stop USB mirror");
         stop.setOnClickListener(v -> finish());
@@ -82,7 +96,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                 }
             } finally {
                 disconnect();
-                runOnUiThread(this::finish);
+                runOnUiThread(() -> { if (!isFinishing()) finish(); });
             }
         }, "USB receiver");
         worker.start();
@@ -92,13 +106,14 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
     @Override public void surfaceDestroyed(SurfaceHolder holder) { disconnect(); }
     @Override protected void onStop() {
         disconnect();
-        finish();
+        if (!isFinishing()) finish();
         super.onStop();
     }
 
     private void disconnect() {
         stopping = true;
-        try { socket.close(); } catch (IOException ignored) {}
+        try { if (listener != null) listener.close(); } catch (IOException ignored) {}
+        try { if (socket != null) socket.close(); } catch (IOException ignored) {}
     }
 
     private static byte[] packet(DataInputStream in, int limit) throws IOException {
@@ -110,12 +125,18 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void receive(Surface surface) throws IOException {
-        int port = getIntent().getIntExtra("port", 0);
+        String name = getIntent().getStringExtra("socket");
         String token = getIntent().getStringExtra("token");
-        if (port <= 0 || token == null) return;
-        socket.connect(new InetSocketAddress("127.0.0.1", port), 5000);
+        if (name == null || token == null) return;
+        try (LocalServerSocket server = new LocalServerSocket(name)) {
+            listener = server;
+            if (stopping) return;
+            socket = server.accept();
+            listener = null;
+        }
+        int uid = socket.getPeerCredentials().getUid();
+        if (stopping || (uid != 2000 && uid != 0)) return;
         socket.setSoTimeout(8000);
-        socket.setTcpNoDelay(true);
         DataOutputStream out = new DataOutputStream(socket.getOutputStream());
         out.write(token.getBytes(StandardCharsets.US_ASCII));
         DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
@@ -139,6 +160,12 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                 format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1);
             }
             codec.configure(format, surface, null, 0);
+            codec.setOnFrameRenderedListener((decoder, pts, time) -> {
+                if (status.getVisibility() == View.VISIBLE) {
+                    status.setVisibility(View.GONE);
+                    android.util.Log.i("TabBridgeViewer", "First frame rendered");
+                }
+            }, new android.os.Handler(getMainLooper()));
             codec.start();
             out.writeUTF(codec.getName());
             decode(codec, in, out, fps);
