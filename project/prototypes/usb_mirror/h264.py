@@ -13,6 +13,7 @@ import threading
 from time import monotonic, sleep
 
 from mirror import adb
+from displays import enumerate_displays, select_extended
 
 PACKAGE = "com.tabbridge.usbviewer"
 AUD = b"\x00\x00\x00\x01\x09"
@@ -118,21 +119,38 @@ def connect():
             yield conn
 
 
-@contextlib.contextmanager
-def encoder(width, height, fps):
-    graph = (f"ddagrab=output_idx=0:framerate={fps}:draw_mouse=1,hwdownload,"
+def encoder_command(width, height, fps, display=None):
+    adapter, output = (display.adapter, display.output) if display else (0, 0)
+    graph = (f"ddagrab=output_idx={output}:framerate={fps}:draw_mouse=1,hwdownload,"
              f"format=bgra,scale={width}:{height}:force_original_aspect_ratio=decrease:"
              f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,format=nv12")
-    command = [
+    # Frames cross system memory before encoding. Keep QSV on the Arc even
+    # when the selected output belongs to another DXGI adapter.
+    devices = ["-init_hw_device", f"d3d11va=dx:{adapter}"]
+    if adapter:
+        devices += ["-init_hw_device", "d3d11va=arc:0"]
+    devices += ["-init_hw_device", "qsv=q@arc" if adapter else "qsv=q@dx"]
+    return [
         "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
-        "-init_hw_device", "d3d11va=dx:0", "-init_hw_device", "qsv=q@dx",
+        *devices,
         "-filter_hw_device", "dx", "-filter_complex", graph,
         "-c:v", "h264_qsv", "-preset", "veryfast", "-async_depth", "1",
         "-bf", "0", "-g", str(fps), "-aud", "1", "-b:v", "12M",
         "-flush_packets", "1", "-f", "h264", "pipe:1",
     ]
+
+
+@contextlib.contextmanager
+def encoder(width, height, fps, display=None):
+    command = encoder_command(width, height, fps, display)
     with subprocess.Popen(command, stdout=subprocess.PIPE) as proc:
         try:
+            if display:
+                # Check again after FFmpeg opens the output, before sending pixels.
+                if not proc.stdout.peek(1):
+                    raise RuntimeError("Desktop Duplication could not capture the selected output.")
+                if select_extended(enumerate_displays(), display.key) != display:
+                    raise RuntimeError("Windows display layout changed. Start the session again.")
             yield access_units(proc.stdout)
         finally:
             proc.terminate()
@@ -214,16 +232,36 @@ def main():
     parser.add_argument("--fps", type=int, choices=[30, 60], default=60)
     parser.add_argument("--height", type=int, choices=[720, 1080], default=1080)
     parser.add_argument("--seconds", type=int, default=0)
+    parser.add_argument("--list-displays", action="store_true")
+    parser.add_argument("--extended", nargs="?", const="auto", metavar="ADAPTER:OUTPUT")
+    parser.add_argument("--check-capture", action="store_true",
+                        help="encode one frame locally without connecting to Android")
     args = parser.parse_args()
     if args.seconds < 0:
         parser.error("Duration must be nonnegative")
+    if args.list_displays:
+        for display in enumerate_displays():
+            print(display)
+        return
+    display = (select_extended(enumerate_displays(), args.extended)
+               if args.extended is not None else None)
+    if display:
+        print(f"Selected {display}", flush=True)
+    width = args.height * 16 // 9
+    if args.check_capture:
+        with encoder(width, args.height, args.fps, display) as frames:
+            frame = next(frames, None)
+            if not frame:
+                raise RuntimeError("No video received from the selected capture output")
+            list(parameters(frame))
+            print(f"Local H.264 capture passed ({len(frame)} bytes). No phone connection.")
+        return
     serial = adb("get-serialno")
     if "package:" not in adb("shell", "pm", "path", PACKAGE):
         raise RuntimeError("Install the TabBridge USB viewer first")
-    width = args.height * 16 // 9
     for attempt in range(2):
         try:
-            with connect() as conn, encoder(width, args.height, args.fps) as frames:
+            with connect() as conn, encoder(width, args.height, args.fps, display) as frames:
                 stream(conn, frames, width, args.height, args.fps, args.seconds)
             return
         except TunnelLost:

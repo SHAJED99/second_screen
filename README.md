@@ -2,6 +2,26 @@
 
 Use an Android phone or tablet as a Windows second display, and drive Android with the Windows mouse and keyboard by crossing the screen edge.
 
+## Stream an extended monitor
+
+**Extend USB.cmd** streams an existing secondary Windows desktop to the
+native USB viewer. Windows must already have a second output in Extend mode.
+This prototype installs no drivers and changes no Windows settings.
+If only the primary display is present, it stops before contacting the phone.
+
+With multiple secondary monitors, use the adapter and output numbers printed
+by the first command. Replace `0:1` below with your secondary output.
+
+```powershell
+python -B project/prototypes/usb_mirror/h264.py --list-displays
+& '.\Extend USB.cmd' 0:1 --check-capture
+& '.\Extend USB.cmd' 0:1
+```
+
+The capture check runs locally. Stop streaming before rearranging monitors.
+The prototype uses Desktop Duplication. The virtual driver comparison
+remains open under [D-09](project/docs/validation/VP-002-d09-mode1-gate.md).
+
 ## Native USB mirror
 
 Unlock the authorised phone and double-click **Mirror USB HD.cmd** on
