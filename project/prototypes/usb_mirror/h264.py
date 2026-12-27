@@ -1,8 +1,9 @@
-"""Windows Desktop Duplication -> Intel QSV -> USB -> Android MediaCodec."""
+"""Windows Desktop Duplication -> H.264 -> USB -> Android MediaCodec."""
 
 import argparse
 from collections import deque
 import contextlib
+import os
 import re
 import secrets
 import socket
@@ -12,19 +13,39 @@ import subprocess
 import threading
 from time import perf_counter as monotonic, sleep
 
-from mirror import adb as usb_adb, ADB
+from pathlib import Path
+import sys
 import adaptive
 import monitor
-from displays import enumerate_displays, select_extended
+from displays import enumerate_displays, select_extended, refresh_extended
 
+BUNDLE = Path(sys.executable).parent if getattr(sys, "frozen", False) else None
+ADB = (BUNDLE if BUNDLE else Path(__file__).resolve().parents[2] / "packaging" / "adb" / "vendor") / "adb.exe"
+FFMPEG = str(BUNDLE / "ffmpeg.exe") if BUNDLE else "ffmpeg"
 target = None
+ui_mode = False
+safe_area = False
+touch_enabled = True
+stop_requested = threading.Event()
+hidden = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def check_cancel():
+    if stop_requested.is_set():
+        raise KeyboardInterrupt
 
 
 def adb(*args):
-    if target is None:
-        return usb_adb(*args)
-    result = subprocess.run([str(ADB), "-s", target, *args], capture_output=True,
-                            text=True, timeout=10)
+    return run_adb(["-s", target] if target else ["-d"], *args)
+
+
+def usb_adb(*args):
+    return run_adb(["-d"], *args)
+
+
+def run_adb(selector, *args):
+    result = subprocess.run([str(ADB), *selector, *args], capture_output=True,
+                            text=True, timeout=10, creationflags=hidden)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "USB ADB command failed")
     return result.stdout.strip()
@@ -40,22 +61,33 @@ class TunnelLost(RuntimeError):
 
 
 def access_units(pipe):
-    """QSV writes one Annex B access-unit delimiter per frame."""
-    data = bytearray()
-    offset = 0
-    while chunk := pipe.read1(65536):
-        data.extend(chunk)
-        while (end := data.find(AUD, max(offset, len(AUD)))) >= 0:
-            if not data.startswith(AUD):
-                raise RuntimeError("Expected H.264 access-unit delimiters")
-            yield bytes(data[:end])
-            del data[:end]
-            offset = 0
-        if len(data) > LIMIT:
-            raise RuntimeError("Oversized frame or missing access-unit delimiter")
-        offset = len(data) - len(AUD) + 1
-    if data.startswith(AUD):
-        yield bytes(data)
+    """Strip FFmpeg's local streaming AVI framing. No next-frame lookahead."""
+    def take(n):
+        data = pipe.read(n)
+        if len(data) != n:
+            raise RuntimeError("Truncated encoder output")
+        return data
+
+    if take(12) != b"RIFF" + bytes([255])*4 + b"AVI ":
+        raise RuntimeError("Expected streaming AVI")
+    while True:
+        tag, size = struct.unpack("<4sI", take(8))
+        if tag == b"LIST" and size == 0xffffffff and take(4) == b"movi":
+            break
+        if size > LIMIT:
+            raise RuntimeError("Invalid AVI header")
+        take(size + (size & 1))
+    while header := pipe.read(8):
+        if len(header) != 8:
+            raise RuntimeError("Truncated frame header")
+        tag, size = struct.unpack("<4sI", header)
+        if tag != b"00dc" or size > LIMIT:
+            raise RuntimeError("Invalid encoder frame")
+        if size:
+            frame = take(size)
+            if size & 1:
+                take(1)
+            yield frame
 
 
 def parameters(frame):
@@ -122,60 +154,142 @@ def open_viewer(port, token):
 
 
 @contextlib.contextmanager
-def connect(auto=False):
+def connect(auto=False, wide_fps=0):
     token = secrets.token_hex(32)
     name = "tabbridge_" + secrets.token_hex(16)
     with forward(name) as port:
         result = adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.ViewerActivity",
                      "--es", "socket", name, "--es", "token", token, "--ez", "adaptive", str(auto).lower(),
-                     "--ez", "gestures", str(auto).lower())
+                     "--ei", "wideFps", str(wide_fps), "--ez", "resize", "true", "--ez", "gestures", str(auto and touch_enabled).lower())
         if "Error" in result or "Exception" in result:
             raise RuntimeError("Viewer failed to start. Check installation and unlock the phone.")
+        check_cancel()
         with open_viewer(port, token) as conn:
             yield conn
 
 
-def encoder_command(width, height, fps, display=None):
+def encoder_command(width, height, fps, display=None, backend="h264_qsv"):
     adapter, output = (display.adapter, display.output) if display else (0, 0)
-    rotate = "transpose=clock," if height > width else ""
+    rotation = display.rotation if display else int(height > width)
+    rotate = ("", "transpose=clock,", "hflip,vflip,", "transpose=cclock,")[rotation]
     graph = (f"ddagrab=output_idx={output}:framerate={fps}:draw_mouse=1,hwdownload,"
              f"format=bgra,{rotate}scale={width}:{height}:force_original_aspect_ratio=decrease:"
              f"force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,format=nv12")
-    # Frames cross system memory before encoding. Keep QSV on the Arc even
-    # when the selected output belongs to another DXGI adapter.
     devices = ["-init_hw_device", f"d3d11va=dx:{adapter}"]
-    if adapter:
-        devices += ["-init_hw_device", "d3d11va=arc:0"]
-    devices += ["-init_hw_device", "qsv=q@arc" if adapter else "qsv=q@dx"]
+    if backend == "h264_amf":
+        codec = ["-c:v", backend, "-usage", "ultralowlatency", "-quality", "speed",
+                 "-async_depth", "1", "-latency", "1", "-aud", "1"]
+    elif backend == "libx264":
+        codec = ["-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
+                 "-x264-params", "aud=1:repeat-headers=1"]
+    else:
+        if adapter:
+            devices += ["-init_hw_device", "d3d11va=arc:0"]
+        devices += ["-init_hw_device", "qsv=q@arc" if adapter else "qsv=q@dx"]
+        codec = ["-c:v", "h264_qsv", "-preset", "veryfast", "-async_depth", "1", "-aud", "1"]
     return [
-        "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+        FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error",
         *devices,
         "-filter_hw_device", "dx", "-filter_complex", graph,
-        "-c:v", "h264_qsv", "-preset", "veryfast", "-async_depth", "1",
-        "-bf", "0", "-g", str(fps), "-aud", "1", "-b:v", "12M",
-        "-flush_packets", "1", "-f", "h264", "pipe:1",
+        *codec, "-bf", "0", "-g", str(fps), "-b:v", "12M",
+        "-flush_packets", "1", "-f", "avi", "pipe:1",
     ]
+
+
+def encoder_order(width, height, fps):
+    # The runtime is only a hint. Driver support depends on the GPU and mode.
+    amd = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32" / "amfrt64.dll"
+    if amd.is_file():
+        yield "h264_amf"
+    # Large, high-rate frames can bottleneck on Quick Sync uploads.
+    # Reserve software-first encoding for hosts with CPU headroom.
+    prefer_cpu = (width * height >= 1920 * 1080 and fps == 60
+                  and (os.cpu_count() or 1) >= 16)
+    yield from (("libx264", "h264_qsv") if prefer_cpu else ("h264_qsv", "libx264"))
 
 
 @contextlib.contextmanager
 def encoder(width, height, fps, display=None):
-    command = encoder_command(width, height, fps, display)
-    with subprocess.Popen(command, stdout=subprocess.PIPE) as proc:
-        try:
-            if display:
-                # Check again after FFmpeg opens the output, before sending pixels.
+    for backend in encoder_order(width, height, fps):
+        command = encoder_command(width, height, fps, display, backend)
+        with subprocess.Popen(command, stdout=subprocess.PIPE, creationflags=hidden) as proc:
+            try:
                 if not proc.stdout.peek(1):
-                    raise RuntimeError("Desktop Duplication could not capture the selected output.")
-                if select_extended(enumerate_displays(), display.key) != display:
+                    print(f"Encoder unavailable: {backend}", flush=True)
+                    continue
+                print(f"Encoder: {backend}", flush=True)
+                if display and select_extended(enumerate_displays(), display.key) != display:
                     raise RuntimeError("Windows display layout changed. Start the session again.")
-            yield access_units(proc.stdout)
-        finally:
-            proc.terminate()
+                yield access_units(proc.stdout)
+                return
+            finally:
+                proc.terminate()
+    raise RuntimeError("Cannot capture or encode the active Windows desktop.")
+
+
+def measurement(raw):
+    # High bits of the initial width/height advertise landscape/portrait AVC support.
+    w, h = struct.unpack(">HH", raw)
+    return (w & 0x7fff, h & 0x7fff), (bool(w & 0x8000), bool(h & 0x8000))
+
+
+def video_size(size, short, wide=(False, False)):
+    """Fit AVC to the preset while retaining the full desktop for input."""
+    width, height = size
+    limit = 2400 if wide[height > width] else 1920
+    scale = min(1, short / min(size), limit / max(size))
+    return tuple(max(2, round(side * scale / 2) * 2) for side in (width, height))
+
+
+def live_frames(display, fps, changes=None, short=720, wide=(False, False)):
+    """Keep the viewer socket and monitor alive when Windows invalidates capture."""
+    retries = 0
+    pending = None
+    while True:
+        check_cancel()
+        try:
+            current = refresh_extended(display)
+            if changes:
+                pending = changes.pop()
+            if pending:
+                current, _, _ = adaptive.configure(current, pending, short)
+                pending = None
+                display = current
+            w,h = current.size
+            if max(w,h)>4096:
+                raise RuntimeError("Unsupported display size")
+            with encoder(*video_size(current.size, short, wide), fps, current) as frames:
+                checked = monotonic()
+                for frame in frames:
+                    if changes:
+                        import win32api
+                        viewport = changes.pop()
+                        if adaptive.preferred(win32api, current.name, viewport, short) != current.size:
+                            # Close DXGI before changing the Windows mode.
+                            pending = viewport
+                            display = current
+                            break
+                    if monotonic() - checked >= .25:
+                        updated = refresh_extended(current)
+                        if (current.key,current.size,current.rotation) != (updated.key,updated.size,updated.rotation):
+                            break
+                        current = updated
+                        checked = monotonic()
+                    retries = 0
+                    yield current, frame
+                else:
+                    raise RuntimeError("Windows capture stopped")
+        except RuntimeError:
+            retries += 1
+            if retries >= 5:
+                raise
+            sleep(.2)
 
 
 class Feedback:
     """The viewer replies with each frame number after releaseOutputBuffer."""
-    def __init__(self, display=None):
+    def __init__(self, display=None, changes=None):
+        self.changes = changes
         self.display = display
         self.rotate = False
         self.failure = None
@@ -190,16 +304,25 @@ class Feedback:
         try:
             while True:
                 index, = struct.unpack(">I", read_exact(conn, 4))
+                if self.display and self.changes is not None and index == 0xfffffffd:
+                    size = struct.unpack(">HH", read_exact(conn, 4))
+                    print("VIEWPORT", *size, flush=True)
+                    self.changes.append(size)
+                    continue
                 if self.display and index == 0xfffffffe:
                     self.rotate = True
                     self.closed.set()
                     return
-                if self.display and index >= 0x80000000:
+                if self.display and touch_enabled and index >= 0x80000000:
                     if pointer is None:
                         pointer = adaptive.Pointer(self.display)
+                    pointer.display = self.display
                     pointer.handle(index)
                     continue
                 sent, size = self.pending.pop(index)
+                # No B-frames. A decoder reset may skip the tail of the previous mode.
+                while self.pending and next(iter(self.pending)) < index:
+                    self.pending.pop(next(iter(self.pending)), None)
                 now = monotonic()
                 if self.start is None:
                     self.start = now
@@ -227,44 +350,74 @@ class Feedback:
               f"median {statistics.median(self.delay):.1f} ms, p95 {p95:.1f} ms")
 
 
-def stream(conn, frames, width, height, fps, seconds, display=None):
+class StartupClosed(ConnectionError):
+    """An authenticated viewer closed before returning a decoder name."""
+
+
+def startup_reply(conn, length, stage):
+    try:
+        return read_exact(conn, length)
+    except (ConnectionError, TimeoutError) as exc:
+        raise StartupClosed(f"Viewer disconnected before {stage}") from exc
+
+
+def stream(conn, frames, width, height, fps, seconds, display=None, changes=None, short=1080, wide=(False, False)):
     first = next(frames, None)
+    if display and first:
+        display, first = first
+        width, height = video_size(display.size, short, wide)
     if not first:
-        raise RuntimeError("No QSV video. Check FFmpeg and the active Windows desktop.")
+        raise RuntimeError("No encoded video. Check FFmpeg and the active Windows desktop.")
     conn.sendall(struct.pack(">III", width, height, fps)
                  + b"".join(map(packet, parameters(first))))
-    length, = struct.unpack(">H", read_exact(conn, 2))
-    decoder = read_exact(conn, length).decode()
+    length, = struct.unpack(">H", startup_reply(conn, 2, "decoder setup"))
+    decoder = startup_reply(conn, length, "decoder identification").decode()
     print(f"{width}x{height} @ {fps} fps -> {decoder}. Press Ctrl+C to stop.", flush=True)
-    stats = Feedback(display)
+    stats = Feedback(display, changes)
     reader = threading.Thread(target=stats.receive, args=(conn,), daemon=True)
     reader.start()
     start = monotonic()
-    next_send = start
+    measured, previous_count, previous_size = start, 0, 0
+    previous_area = False
     frame = first
     index = 0
     try:
         while not stats.closed.is_set():
-            if display and index and index % fps == 0:
-                if select_extended(enumerate_displays(), display.key) != display:
-                    raise RuntimeError("Display layout changed. Restart the session.")
+            check_cancel()
+            if ui_mode and monotonic() - measured >= 1 and stats.delay:
+                now = monotonic()
+                elapsed = now - measured
+                count, size = stats.count, stats.size
+                rate = (count - previous_count) / elapsed
+                mbps = (size - previous_size) * 8 / elapsed / 1e6
+                delay = statistics.median(list(stats.delay)[-fps:])
+                print(f"STATS {width} {height} {rate:.1f} {mbps:.1f} {delay:.0f}", flush=True)
+                measured, previous_count, previous_size = now, count, size
             if seconds and monotonic() - start >= seconds:
                 break
             if len(stats.pending) > fps * 2:
                 raise RuntimeError("Android decoder stopped responding")
-            if display:
-                # Desktop Duplication can deliver bursts. Space submissions without
-                # letting a slow capture accumulate more than one frame of debt.
-                now = monotonic()
-                if next_send > now:
-                    sleep(next_send - now)
-                next_send = max(next_send + 1/fps, now)
+            # ddagrab already paces capture. Forward each completed frame immediately.
+            # Single-byte packets change the viewport without advancing the AVC sequence.
+            area = safe_area
+            if area != previous_area:
+                conn.sendall(packet(bytes([area])))
+                previous_area = area
             stats.pending[index] = (monotonic(), len(frame))
             conn.sendall(packet(frame))
             index += 1
             frame = next(frames, None)
             if not frame:
                 raise RuntimeError("Encoder exited early")
+            if display:
+                display, frame = frame
+                stats.display = display
+                if video_size(display.size, short, wide) != (width, height):
+                    width, height = video_size(display.size, short, wide)
+                    # Old frames may still be queued when the decoder switches formats.
+                    # A zero-length unit announces a new decoder configuration.
+                    conn.sendall(struct.pack(">IIII", 0,width,height,fps)
+                                 + b"".join(map(packet, parameters(frame))))
     except KeyboardInterrupt:
         return False
     except ConnectionError:
@@ -293,7 +446,8 @@ def wait_for_return(serial):
     """Only resume after a USB disconnect and return of this same handset."""
     print("Waiting for the same USB phone. Press Ctrl+C to stop.", flush=True)
     while True:
-        sleep(2)
+        stop_requested.wait(2)
+        check_cancel()
         try:
             if usb_adb("get-serialno") != serial:
                 continue
@@ -307,20 +461,24 @@ def wait_for_return(serial):
 def adaptive_session(args, display, serial):
     global target
     screen = monitor.Monitor(display)
+    startup_retried = False
     target = serial
     retries = 0
     deadline = monotonic() + args.seconds if args.seconds else None
     try:
         while not deadline or monotonic() < deadline:
             try:
-                with connect(True) as conn:
+                check_cancel()
+                with connect(True, args.fps if args.height == 1080 and not startup_retried else 0) as conn:
                     local_port = conn.getpeername()[1]
-                    viewport = struct.unpack(">HH", read_exact(conn, 4))
+                    viewport, wide = measurement(startup_reply(conn, 4, "screen measurement"))
+                    print("VIEWPORT", *viewport, flush=True)
                     display = screen.attach(viewport, args.height)
                     display, w, h = adaptive.configure(display, viewport, args.height)
                     remaining = max(.01, deadline-monotonic()) if deadline else 0
-                    with encoder(w, h, args.fps, display) as frames:
-                        rotate = stream(conn, frames, w, h, args.fps, remaining, display)
+                    changes = deque(maxlen=1)
+                    with contextlib.closing(live_frames(display, args.fps, changes, args.height, wide)) as frames:
+                        rotate = stream(conn, frames, w, h, args.fps, remaining, display, changes, args.height, wide)
                     if not rotate:
                         screen.detach()
                         # A deliberate exit leaves the ADB forward intact.
@@ -331,6 +489,14 @@ def adaptive_session(args, display, serial):
                 sleep(.15)
             except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
                 screen.detach()
+                if isinstance(exc, StartupClosed) and not startup_retried and online():
+                    startup_retried = True
+                    check_cancel()
+                    if usb_adb("get-serialno") != serial:
+                        raise RuntimeError("USB device changed during decoder startup") from exc
+                    print(f"RETRY {exc}", flush=True)
+                    sleep(1)
+                    continue
                 if args.watch and (not online() or isinstance(exc, TunnelLost)):
                     wait_for_return(serial)
                     continue
@@ -340,6 +506,7 @@ def adaptive_session(args, display, serial):
                 print("Waiting for the original phone...", flush=True)
                 for _ in range(30):
                     sleep(1)
+                    check_cancel()
                     if deadline and monotonic() >= deadline:
                         return
                     if online():
@@ -374,12 +541,18 @@ def main():
         import ctypes
         # Match Windows cursor coordinates to DXGI pixels on mixed-DPI desktops.
         ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+    if args.extended == "mtt":
+        adaptive.use_mtt = True
     if args.list_displays:
         for display in enumerate_displays():
             print(display)
         return
     display = None
-    if args.extended:
+    if args.adaptive and args.extended in ("amyuni", "mtt") and not args.check_capture:
+        import win32api
+        _, candidates = monitor.settled_layout(win32api)
+        display = candidates[0] if candidates else None
+    elif args.extended:
         outputs = enumerate_displays()
         auto_create = (args.adaptive and not args.check_capture and args.extended == "auto"
                        and len(outputs) == 1 and outputs[0].primary)
@@ -400,6 +573,7 @@ def main():
             list(parameters(frame))
             print(f"Local H.264 capture passed ({len(frame)} bytes). No phone connection.")
         return
+    check_cancel()
     serial = adb("get-serialno")
     if "package:" not in adb("shell", "pm", "path", PACKAGE):
         raise RuntimeError("Install the TabBridge USB viewer first")

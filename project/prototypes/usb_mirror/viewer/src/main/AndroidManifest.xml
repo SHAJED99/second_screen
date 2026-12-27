@@ -14,6 +14,6 @@
             android:permission="android.permission.DUMP"
             android:screenOrientation="fullSensor"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
-            android:excludeFromRecents="true" />
+            android:resizeableActivity="true" />
     </application>
 </manifest>

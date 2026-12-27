@@ -12,8 +12,21 @@ def choose(modes, viewport, short):
     usable = [(x, y) for x, y in modes if 0 < y <= x <= 2560 and y <= 1440]
     if not usable:
         raise RuntimeError("No usable virtual monitor modes")
-    x, y = min(usable, key=lambda m: (abs(m[0]/m[1]-ratio), abs(m[1]-short)))
+    # Prefer the requested quality when two modes fit within one percent.
+    def score(m):
+        error = abs(m[0] / m[1] / ratio - 1)
+        return (max(0, error - .01), abs(m[1] - short), error)
+    x, y = min(usable, key=score)
     return (x, y) if w >= h else (y, x)
+
+
+# Each sender is a separate process. Only touch its selected adapter.
+use_mtt = False
+
+
+def matches_driver(device_id):
+    ids = ('mttvdd', r'root\mttvdd') if use_mtt else ('usbmmidd',)
+    return device_id.lower() in ids
 
 
 def virtual_device(api, name):
@@ -24,7 +37,7 @@ def virtual_device(api, name):
         except api.error:
             break
         if device.DeviceName == name:
-            return device.DeviceID.lower() == "usbmmidd"
+            return matches_driver(device.DeviceID)
     return False
 
 
@@ -39,19 +52,54 @@ def modes_for(api, name):
     return modes
 
 
+def requested_size(viewport, short):
+    # Keep even AVC dimensions within the capture budget.
+    long = min(2560, round(short * max(viewport) / min(viewport) / 2) * 2)
+    narrow = round(long * min(viewport) / max(viewport) / 2) * 2
+    if narrow < 480:
+        return None
+    return (long, narrow) if viewport[0] >= viewport[1] else (narrow, long)
+
+
+def preferred(api, name, viewport, short):
+    fallback = choose(modes_for(api, name), viewport, short)
+    size = requested_size(viewport, short)
+    if size and size != fallback:
+        probe = api.EnumDisplaySettings(name, -1)
+        probe.Fields = 0x180080
+        probe.PelsWidth, probe.PelsHeight = size
+        probe.DisplayOrientation = int(size[1] > size[0])
+        if api.ChangeDisplaySettingsEx(name, probe, 2) == 0:
+            return size
+    return fallback
+
+
 def configure(display, viewport, short):
     import win32api as api
     name = display.name
     if display.primary or select_extended(enumerate_displays(), display.key) != display:
         raise RuntimeError("Display changed")
     if not virtual_device(api, name):
-        raise RuntimeError("Adaptive mode requires an Amyuni virtual display")
+        raise RuntimeError("The selected virtual display driver changed")
     mode = api.EnumDisplaySettings(name, -1)
-    modes = modes_for(api, name)
-    w, h = choose(modes, viewport, short)
+    w, h = preferred(api, name, viewport, short)
     rotation = int(h > w)
     if (mode.PelsWidth, mode.PelsHeight, mode.DisplayOrientation) != (w, h, rotation):
         mode.Fields = 0x180080  # DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYORIENTATION
+        # When the phone rotates on the left or above, keep the shared edge.
+        l,t,r,b = display.bounds
+        for other in enumerate_displays():
+            if other.name == name:
+                continue
+            x,y,u,v = other.bounds
+            if r == x and min(b,v)>max(t,y):
+                mode.Fields |= 0x20
+                mode.Position_x = r-w
+                break
+            if b == y and min(r,u)>max(l,x):
+                mode.Fields |= 0x20
+                mode.Position_y = b-h
+                break
         mode.DisplayOrientation = rotation
         mode.PelsWidth, mode.PelsHeight = w, h
         if api.ChangeDisplaySettingsEx(name, mode, 2) or api.ChangeDisplaySettingsEx(name, mode, 0):
@@ -60,6 +108,13 @@ def configure(display, viewport, short):
     x, y, r, b = updated.bounds
     if updated.name != name or (r-x, b-y) != (w, h):
         raise RuntimeError("Virtual monitor layout changed")
+    import scaling
+    primary = next((d for d in enumerate_displays() if d.primary), None)
+    try:
+        if not primary or not scaling.match(primary.name, name):
+            print("Requested Windows scaling unavailable", flush=True)
+    except (api.error, OSError, AttributeError) as error:
+        print("Requested Windows scaling unavailable", error, flush=True)
     return updated, w, h
 
 
@@ -86,6 +141,10 @@ class Pointer:
             self.held = False
 
     def handle(self, word):
+        current = select_extended(enumerate_displays(), self.display.key)
+        if self.display.primary or current.name != self.display.name:
+            raise RuntimeError("Display changed during input")
+        self.display = current
         if word >> 30 == 2:  # v0.3 tap
             op = self.TAP
             point = position(self.display, (word >> 15) & 32767, word & 32767, 32768)
@@ -96,8 +155,6 @@ class Pointer:
             raise RuntimeError("Unknown input command")
         if self.held != (op in (self.MOVE, self.UP)):
             raise RuntimeError("Unexpected drag sequence")
-        if self.display.primary or select_extended(enumerate_displays(), self.display.key) != self.display:
-            raise RuntimeError("Display changed during input")
         api = self.api
         # Windows has a much smaller double-click target than a fingertip.
         previous, self.last_tap = self.last_tap, None

@@ -5,11 +5,18 @@ plugins {
 android {
     namespace 'com.tabbridge.usbviewer'
     compileSdk 36
+    buildTypes {
+        release {
+            // Preserve update compatibility with the existing direct-install test channel.
+            signingConfig signingConfigs.debug
+            debuggable false
+        }
+    }
     defaultConfig {
         applicationId 'com.tabbridge.usbviewer'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '0.5'
+        versionCode 16
+        versionName '0.16'
     }
 }

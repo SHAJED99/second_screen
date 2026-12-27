@@ -15,8 +15,8 @@ import android.view.ViewConfiguration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import android.view.Surface;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
+import android.graphics.SurfaceTexture;
+import android.view.TextureView;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -32,7 +32,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
 /** A single foreground session. Closing the activity releases the USB stream. */
-public final class ViewerActivity extends Activity implements SurfaceHolder.Callback {
+public final class ViewerActivity extends Activity implements TextureView.SurfaceTextureListener {
     private volatile LocalSocket socket;
     private volatile LocalServerSocket listener;
     private TextView status;
@@ -51,7 +51,70 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         }
     };
     private FrameLayout root;
-    private SurfaceView video;
+    private TextureView video;
+    private boolean safeArea;
+    private int videoWidth, videoHeight;
+
+    private void fitVideo() {
+        if (root.getWidth() == 0 || root.getHeight() == 0) return;
+        int l=0, t=0, r=0, b=0;
+        android.view.WindowInsets insets = root.getRootWindowInsets();
+        if (safeArea && insets != null && Build.VERSION.SDK_INT >= 28) {
+            android.view.DisplayCutout cutout = insets.getDisplayCutout();
+            if (cutout != null) {
+                l = cutout.getSafeInsetLeft();
+                t = cutout.getSafeInsetTop();
+                r = cutout.getSafeInsetRight();
+                b = cutout.getSafeInsetBottom();
+            }
+        }
+        if (safeArea) {
+            float density = getResources().getDisplayMetrics().density;
+            if (insets != null && Build.VERSION.SDK_INT >= 31) {
+                int[] edges = {l, t, r, b};
+                for (int i = 0; i < 4; i++) {
+                    android.view.RoundedCorner corner = insets.getRoundedCorner(i);
+                    if (corner == null) continue;
+                    int radius = corner.getRadius();
+                    android.graphics.Point center = corner.getCenter();
+                    boolean left = i == android.view.RoundedCorner.POSITION_TOP_LEFT
+                            || i == android.view.RoundedCorner.POSITION_BOTTOM_LEFT;
+                    boolean top = i == android.view.RoundedCorner.POSITION_TOP_LEFT
+                            || i == android.view.RoundedCorner.POSITION_TOP_RIGHT;
+                    // The diagonal of the inset square must fit inside the corner arc.
+                    int reach = (int) Math.floor(Math.max(0, radius - 2 * density) / Math.sqrt(2));
+                    int horizontal = left ? 0 : 2;
+                    int vertical = top ? 1 : 3;
+                    edges[horizontal] = Math.max(edges[horizontal],
+                            (left ? center.x : root.getWidth() - center.x) - reach);
+                    edges[vertical] = Math.max(edges[vertical],
+                            (top ? center.y : root.getHeight() - center.y) - reach);
+                }
+                l = edges[0]; t = edges[1]; r = edges[2]; b = edges[3];
+            } else {
+                // Older Android releases have no API for rounded corner geometry.
+                int margin = Math.round(14 * density);
+                l = Math.max(l, margin); t = Math.max(t, margin);
+                r = Math.max(r, margin); b = Math.max(b, margin);
+            }
+        }
+        if (isInMultiWindowMode() && insets != null) {
+            // System bars can remain visible over either split pane.
+            l = Math.max(l, insets.getSystemWindowInsetLeft());
+            t = Math.max(t, insets.getSystemWindowInsetTop());
+            r = Math.max(r, insets.getSystemWindowInsetRight());
+            b = Math.max(b, insets.getSystemWindowInsetBottom());
+        }
+        root.setPadding(l,t,r,b);
+        int width = root.getWidth()-l-r, height = root.getHeight()-t-b;
+        if (width <= 0 || height <= 0) return;
+        int size = (width << 16) | height;
+        if (viewport != size) {
+            viewport = size;
+            scheduleResize();
+        }
+
+    }
     private Button stop;
     private Thread worker;
     private volatile DataOutputStream control;
@@ -92,7 +155,25 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
-        video = new SurfaceView(this) {
+        video = new TextureView(this) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                // FrameLayout supplies the current pane bounds minus padding.
+                int w = MeasureSpec.getSize(widthSpec), h = MeasureSpec.getSize(heightSpec);
+                if (videoWidth > 0 && videoHeight > 0 && w > 0 && h > 0) {
+                    VideoLayout fit = new VideoLayout(w, h, videoWidth, videoHeight);
+                    w = fit.width;
+                    h = fit.height;
+                }
+                super.onMeasure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+                                MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+            }
+
+            @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+                super.onSizeChanged(w, h, oldW, oldH);
+                if (gestures != null) gestures.cancel();
+                android.util.Log.i("TabBridgeViewer", "Video bounds " + w + "x" + h);
+            }
+
             @Override public boolean performClick() {
                 super.performClick();
                 showControls();
@@ -108,8 +189,8 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         };
         video.setClickable(true);
         video.setContentDescription(getString(R.string.controls));
-        video.getHolder().addCallback(this);
-        root.addView(video);
+        video.setSurfaceTextureListener(this);
+        root.addView(video, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         fpsLabel = new TextView(this);
         fpsLabel.setTextSize(12);
         fpsLabel.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
@@ -161,13 +242,12 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                 showControls();
             });
             root.addView(toggle, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
-            root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
-                int size = ((r-l)<<16) | (b-t);
-                int old = viewport;
-                viewport = size;
-                if (old != 0 && ((old>>>16) > (old&65535)) != (r-l > b-t)) sendControl(-2);
-            });
         }
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            root.post(this::fitVideo);
+            return insets;
+        });
+        root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> fitVideo());
         setContentView(root);
         showControls();
     }
@@ -203,7 +283,10 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
     }
 
     @Override protected void onDestroy() {
+        root.removeCallbacks(stoppedTimeout);
+        disconnect();
         fpsLabel.removeCallbacks(refreshFps);
+        root.removeCallbacks(resize);
         controls.shutdownNow();
         super.onDestroy();
     }
@@ -224,11 +307,14 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
-    @Override public void surfaceCreated(SurfaceHolder holder) {
+    @Override public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
         if (worker != null || stopping) return;
+        Surface surface = new Surface(texture);
         worker = new Thread(() -> {
             try {
-                receive(holder.getSurface());
+                receive(surface);
+            } catch (java.io.EOFException ended) {
+                // The Windows sender closed the session.
             } catch (IOException | RuntimeException error) {
                 if (!stopping) {
                     android.util.Log.w("TabBridgeViewer", "USB stream ended", error);
@@ -236,6 +322,7 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                             Toast.LENGTH_SHORT).show());
                 }
             } finally {
+                surface.release();
                 disconnect();
                 runOnUiThread(() -> { if (!isFinishing()) finish(); });
             }
@@ -243,19 +330,73 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         worker.start();
     }
 
-    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
-        super.onConfigurationChanged(config);
-        if (control != null && (config.orientation == 2) != ((viewport>>>16) > (viewport&65535))) {
-            android.util.Log.i("TabBridgeViewer", "Orientation changed");
+    private volatile int reportedViewport;
+    private final Runnable resize = () -> {
+        int size = viewport;
+        DataOutputStream out = control;
+        if (out == null || stopping || size == reportedViewport) return;
+        reportedViewport = size;
+        if (!getIntent().getBooleanExtra("resize", false)) {
             sendControl(-2);
+            return;
         }
+        if (gestures != null) gestures.cancel();
+        controls.execute(() -> {
+            try {
+                synchronized (out) {
+                    out.writeInt(-3);
+                    out.writeInt(size);
+                }
+            } catch (IOException failure) { disconnect(); }
+        });
+    };
+
+    private boolean started;
+
+    private void scheduleResize() {
+        root.removeCallbacks(resize);
+        if (started && control != null && !stopping) root.postDelayed(resize, 220);
     }
 
-    @Override public void surfaceChanged(SurfaceHolder h, int f, int w, int height) {}
-    @Override public void surfaceDestroyed(SurfaceHolder holder) { disconnect(); }
-    @Override protected void onStop() {
+    @Override public void onMultiWindowModeChanged(boolean split) {
+        super.onMultiWindowModeChanged(split);
+        root.post(() -> {
+            fitVideo();
+            if (split) showControls();
+        });
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        root.post(this::fitVideo);
+    }
+
+    // TextureView retains the decoder output across temporary window visibility changes.
+    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int w, int h) {}
+    @Override public void onSurfaceTextureUpdated(SurfaceTexture texture) {}
+    @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+        disconnect();
+        return true;
+    }
+
+    private final Runnable stoppedTimeout = () -> {
         disconnect();
         if (!isFinishing()) finish();
+    };
+
+    @Override protected void onStart() {
+        super.onStart();
+        started = true;
+        root.removeCallbacks(stoppedTimeout);
+        scheduleResize();
+    }
+
+    @Override protected void onStop() {
+        started = false;
+        root.removeCallbacks(resize);
+        // MIUI stops and restarts the same activity when entering multi-window.
+        if (isFinishing()) disconnect();
+        else root.postDelayed(stoppedTimeout, 1000);
         super.onStop();
     }
 
@@ -268,10 +409,34 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
 
     private static byte[] packet(DataInputStream in, int limit) throws IOException {
         int size = in.readInt();
+        if (size == 0 && limit == 4 * 1024 * 1024) return new byte[0];
         if (size <= 0 || size > limit) throw new IOException("Invalid packet length");
         byte[] bytes = new byte[size];
         in.readFully(bytes);
         return bytes;
+    }
+
+    // Only advertise wider frames to senders that explicitly requested the capability bits.
+    private int initialMeasurement(int size) {
+        int fps = getIntent().getIntExtra("wideFps", 0);
+        if (fps != 30 && fps != 60) return size;
+        try {
+            MediaFormat probe = MediaFormat.createVideoFormat("video/avc", 1280, 720);
+            android.media.MediaCodecList codecs = new android.media.MediaCodecList(
+                    android.media.MediaCodecList.REGULAR_CODECS);
+            String decoder = codecs.findDecoderForFormat(probe);
+            for (MediaCodecInfo info : codecs.getCodecInfos()) {
+                if (!info.getName().equals(decoder)) continue;
+                MediaCodecInfo.VideoCapabilities caps =
+                        info.getCapabilitiesForType("video/avc").getVideoCapabilities();
+                if (caps.areSizeAndRateSupported(2400, 1080, fps)) size |= 0x80000000;
+                if (caps.areSizeAndRateSupported(1080, 2400, fps)) size |= 0x00008000;
+                break;
+            }
+        } catch (RuntimeException unavailable) {
+            android.util.Log.i("TabBridgeViewer", "Using standard AVC dimensions");
+        }
+        return size;
     }
 
     private void receive(Surface surface) throws IOException {
@@ -286,25 +451,33 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         }
         int uid = socket.getPeerCredentials().getUid();
         if (stopping || (uid != 2000 && uid != 0)) return;
-        socket.setSoTimeout(8000);
+        // Windows may still be attaching the virtual monitor and starting FFmpeg.
+        socket.setSoTimeout(20000);
         DataOutputStream out = new DataOutputStream(socket.getOutputStream());
         out.write(token.getBytes(StandardCharsets.US_ASCII));
         DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
         boolean adaptive = getIntent().getBooleanExtra("adaptive", false);
         if (adaptive) android.os.SystemClock.sleep(650); // Let the sensor and immersive layout settle.
         int initial = viewport;
-        if (adaptive) out.writeInt(initial);
+        reportedViewport = initial;
+        if (adaptive) out.writeInt(initialMeasurement(initial));
+        long frame = 0;
+        while (!stopping) {
+            frame = receiveFormat(surface, in, out, adaptive, frame);
+        }
+    }
+
+    private long receiveFormat(Surface surface, DataInputStream in, DataOutputStream out,
+                               boolean adaptive, long frame) throws IOException {
         int width = in.readInt(), height = in.readInt(), fps = in.readInt();
         if (width < 1 || width > 4096 || height < 1 || height > 4096 || fps < 1 || fps > 60)
             throw new IOException("Invalid video format");
         runOnUiThread(() -> {
-            double scale = Math.min((double) root.getWidth()/width, (double) root.getHeight()/height);
-            video.setLayoutParams(new FrameLayout.LayoutParams((int) (width*scale),
-                    (int) (height*scale), Gravity.CENTER));
+            videoWidth = width;
+            videoHeight = height;
+            video.requestLayout();
+            fitVideo();
         });
-        if (Build.VERSION.SDK_INT >= 30) {
-            surface.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
-        }
         runOnUiThread(() -> {
             WindowManager.LayoutParams attrs = getWindow().getAttributes();
             attrs.preferredRefreshRate = fps;
@@ -321,8 +494,20 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                     .isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency)) {
                 format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1);
             }
-            if (Build.VERSION.SDK_INT >= 31) format.setInteger(MediaFormat.KEY_ALLOW_FRAME_DROP, 0);
-            codec.configure(format, surface, null, 0);
+            if (Build.VERSION.SDK_INT >= 31) format.setInteger(MediaFormat.KEY_ALLOW_FRAME_DROP, 1);
+            try {
+                codec.configure(format, surface, null, 0);
+                codec.start();
+            } catch (IllegalArgumentException | IllegalStateException setupError) {
+                if (Build.VERSION.SDK_INT < 30 || !format.containsKey(MediaFormat.KEY_LOW_LATENCY))
+                    throw setupError;
+                android.util.Log.w("TabBridgeViewer", "Retrying AVC without low latency", setupError);
+                codec.reset();
+                format.removeKey(MediaFormat.KEY_LOW_LATENCY);
+                codec.configure(format, surface, null, 0);
+                codec.start();
+            }
+            socket.setSoTimeout(8000);
             codec.setOnFrameRenderedListener((decoder, pts, time) -> {
                 if (status.getVisibility() == View.VISIBLE) {
                     status.setVisibility(View.GONE);
@@ -333,33 +518,29 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
                 }
                 rendered++;
             }, new android.os.Handler(getMainLooper()));
-            codec.start();
-            out.writeUTF(codec.getName());
+            if (frame == 0) out.writeUTF(codec.getName());
+            else android.util.Log.i("TabBridgeViewer", "New desktop size " + width + "x" + height);
             if (adaptive) {
                 control = out;
-                if (((initial>>>16) > (initial&65535)) != ((viewport>>>16) > (viewport&65535))) sendControl(-2);
+                root.post(this::scheduleResize);
             }
-            decode(codec, in, out, fps);
+            return decode(codec, in, out, fps, frame);
         } finally {
             codec.release();
         }
     }
 
-    private void decode(MediaCodec codec, DataInputStream in, DataOutputStream out, int fps)
+    private long decode(MediaCodec codec, DataInputStream in, DataOutputStream out, int fps, long frame)
             throws IOException {
+        java.util.concurrent.atomic.AtomicBoolean draining = new java.util.concurrent.atomic.AtomicBoolean(true);
         Thread drain = new Thread(() -> {
-            long present = 0;
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             try {
-                while (!stopping) {
+                while (!stopping && draining.get()) {
                     int index = codec.dequeueOutputBuffer(info, 10000);
                     if (index < 0) continue;
-                    // Smooth bursts without accumulating a playback backlog.
-                    long now = System.nanoTime();
-                    long interval = 1000000000L / fps;
-                    present += interval;
-                    if (present < now || present > now + 3 * interval) present = now + interval;
-                    codec.releaseOutputBuffer(index, present);
+                    // Submit immediately. A future presentation timestamp adds input lag.
+                    codec.releaseOutputBuffer(index, true);
                     // Acknowledge submission to the Surface, not physical scan-out.
                     synchronized (out) { out.writeInt((int) ((info.presentationTimeUs * fps + 500000) / 1000000)); }
                 }
@@ -369,15 +550,25 @@ public final class ViewerActivity extends Activity implements SurfaceHolder.Call
         }, "AVC output");
         drain.start();
         try {
-            for (long frame = 0; !stopping; frame++) {
+            while (!stopping) {
                 byte[] bytes = packet(in, 4 * 1024 * 1024);
+                if (bytes.length == 0) break;
+                if (bytes.length == 1 && (bytes[0] == 0 || bytes[0] == 1)) {
+                    runOnUiThread(() -> {
+                        safeArea = bytes[0] == 1;
+                        fitVideo();
+                    });
+                    continue;
+                }
                 int index = codec.dequeueInputBuffer(2000000);
                 if (index < 0) throw new IOException("Decoder stalled");
                 codec.getInputBuffer(index).put(bytes);
                 codec.queueInputBuffer(index, 0, bytes.length, frame * 1000000 / fps, 0);
+                frame++;
             }
+            return frame;
         } finally {
-            disconnect();
+            draining.set(false);
             try { drain.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         }
     }

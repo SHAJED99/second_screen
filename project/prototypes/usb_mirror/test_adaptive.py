@@ -24,6 +24,16 @@ class AdaptiveTests(unittest.TestCase):
         self.assertEqual(adaptive.choose(modes, (1080, 2400), 1080), (1080, 2400))
         self.assertEqual(adaptive.choose(modes, (2400, 1080), 720), (1600, 720))
 
+    def test_tablet_pane_modes_fit_both_orientations(self):
+        modes = self.modes + [(2256,720), (2352,720)]
+        for pane, desktop in [((572,1791), (720,2256)), ((588,1920), (720,2352))]:
+            for short in (720,1080):
+                for v, d in ((pane,desktop), (pane[::-1],desktop[::-1])):
+                    self.assertEqual(adaptive.choose(modes, v, short), d)
+                    video = h264.video_size(d, short)
+                    scale = min(a/b for a,b in zip(v,video))
+                    self.assertTrue(all(abs(a-round(scale*b)) <= 2 for a,b in zip(v,video)))
+
     def test_bad_viewport(self):
         with self.assertRaises(RuntimeError):
             adaptive.choose(self.modes, (0, 0), 720)
@@ -31,6 +41,19 @@ class AdaptiveTests(unittest.TestCase):
     def test_portrait_capture(self):
         self.assertIn("transpose=clock", " ".join(h264.encoder_command(720, 1600, 60)))
         self.assertNotIn("transpose", " ".join(h264.encoder_command(1600, 720, 60)))
+
+    def test_split_resize_without_touch(self):
+        changes = h264.deque(maxlen=1)
+        a, b = socket.socketpair()
+        with a, b, patch.object(h264, 'touch_enabled', False):
+            for w in (1200, 1720):
+                a.sendall(struct.pack(">IHH", 0xfffffffd, w, 1080))
+            a.shutdown(socket.SHUT_WR)
+            reader = h264.Feedback("display", changes)
+            reader.receive(b)
+            self.assertEqual(list(changes), [(1720, 1080)])
+            self.assertFalse(reader.rotate)
+            self.assertIsNone(reader.failure)
 
     def test_control_words(self):
         a, b = socket.socketpair()
@@ -105,3 +128,43 @@ class PointerTests(unittest.TestCase):
               patch("h264.adb", side_effect=["  showing=true", "  showing=false"]) as adb):
             h264.wait_for_return("same")
             self.assertEqual(adb.call_count, 2)
+
+class ScalingTests(unittest.TestCase):
+    def test_relative_steps(self):
+        from scaling import offset
+        self.assertEqual(offset((-1, 0, 3), (-2, 0, 2)), -1)
+        self.assertEqual(offset((0, 0, 3), (-1, 0, 3)), -1)
+        self.assertIsNone(offset((0, 3, 3), (0, 0, 2)))
+        self.assertIsNone(offset(None, (0, 0, 2)))
+
+    def test_exact_or_closest(self):
+        api = MagicMock()
+        with patch("adaptive.modes_for", return_value=[(1600, 720)]):
+            for status, expected in [(0, (720, 2410)), (-2, (720, 1600))]:
+                api.ChangeDisplaySettingsEx.return_value = status
+                self.assertEqual(adaptive.preferred(api, "virtual", (284, 951), 720), expected)
+                self.assertEqual(api.ChangeDisplaySettingsEx.call_args.args[-1], 2)
+        self.assertIsNone(adaptive.requested_size((1, 100), 720))
+
+    def test_scaling_preferences(self):
+        from scaling import desired
+        target = (-2, 0, 1)
+        self.assertEqual(desired(None, target, "100"), -2)
+        self.assertEqual(desired(None, target, "125"), -1)
+        self.assertEqual(desired(None, target, "windows"), 0)
+        self.assertIsNone(desired(None, target, "200"))
+        self.assertIsNone(desired(None, None, "windows"))
+        self.assertEqual(desired((-1, 0, 2), target, "match"), -1)
+
+    def test_driver_isolation(self):
+        for mtt in (True, False):
+            with patch.object(adaptive, "use_mtt", mtt):
+                self.assertEqual(adaptive.matches_driver("usbmmidd"), not mtt)
+                self.assertEqual(adaptive.matches_driver(r"Root\MttVDD"), mtt)
+                self.assertEqual(adaptive.matches_driver("MttVDD"), mtt)
+                self.assertFalse(adaptive.matches_driver("OtherMttVDD"))
+
+    def test_quality_and_pane(self):
+        modes = [(2410, 720), (1600, 720), (2400, 1080), (2260, 720)]
+        self.assertEqual(adaptive.choose(modes, (284, 951), 720), (720, 2410))
+        self.assertEqual(adaptive.choose(modes, (2249, 1012), 1080), (2400, 1080))

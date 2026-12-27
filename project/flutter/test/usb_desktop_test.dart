@@ -1,0 +1,149 @@
+import 'package:tabbridge/platform/usb_session.dart';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tabbridge/usb_desktop.dart';
+
+class TestSession extends Session {
+  TestSession({super.setup});
+  @override
+  void change(VoidCallback update) {
+    update();
+    notifyListeners();
+  }
+}
+
+void main() {
+  test(
+    'Pane suggestions match the two tablet layouts and follow the device',
+    () {
+      final s = TestSession()..device = '23073RPBFG';
+      expect(s.paneWidths, [2256, 2352]);
+      s.line('VIEWPORT 588 1920');
+      s.line('VIEWPORT 572 1791');
+      s.line('VIEWPORT 1184 1904');
+      expect(s.paneWidths, [2256, 2352]);
+      s.device = 'phone';
+      s.line('VIEWPORT 1012 944');
+      s.line('VIEWPORT 1012 1421');
+      expect(s.paneWidths, [1008, 768]);
+      s.line('VIEWPORT 0 1000');
+      expect(s.paneWidths, [1008, 768]);
+    },
+  );
+
+  test('Legacy MttVDD preference cannot opt an upgrade into driver setup', () {
+    final s = TestSession(setup: true);
+    s.restorePreferences({'useMtt': true, 'safeArea': true, 'height': 720});
+    expect(s.safeArea, isTrue);
+    expect(s.height, 720);
+    expect(s.useMtt, isFalse);
+    s.dashboard();
+    expect(s.requestMtt, isFalse);
+    s.useMtt = true;
+    expect(s.requestMtt, isTrue);
+    s.line('FALLBACK Amyuni');
+    expect(s.useMtt, isFalse);
+    s.useMtt = true;
+    s.extend = false;
+    expect(s.requestMtt, isFalse);
+    s.extend = true;
+    s.setup = true;
+    expect(s.requestMtt, isFalse);
+  });
+
+  if (const bool.fromEnvironment('PREVIEW')) {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    setUpAll(() async {
+      for (final entry in {
+        'Segoe UI': 'C:/Windows/Fonts/segoeui.ttf',
+        'MaterialIcons':
+            '.fvm/flutter_sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      }.entries) {
+        final font = FontLoader(entry.key)
+          ..addFont(
+            File(
+              entry.value,
+            ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+          );
+        await font.load();
+      }
+    });
+  }
+  testWidgets('Dashboard modes, touch, settings and metrics', (tester) async {
+    tester.view.physicalSize = const Size(980, 650);
+    tester.view.devicePixelRatio = 1;
+    final s = TestSession()..device = 'Pixel 8 Pro';
+    await tester.pumpWidget(Desktop(s));
+    await tester.pumpAndSettle();
+    if (const bool.fromEnvironment('PREVIEW')) {
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('../build/dashboard.png'),
+      );
+    }
+    await tester.tap(find.text('Mirror'));
+    await tester.pumpAndSettle();
+    expect(s.extend, false);
+    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    await tester.tap(find.text('30 FPS'));
+    await tester.tap(find.text('720p'));
+    await tester.pumpAndSettle();
+    expect([s.fps, s.height], [30, 720]);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start with Windows'), findsOneWidget);
+    expect(s.safeArea, isFalse);
+    await tester.tap(find.text('Safe area'));
+    await tester.pumpAndSettle();
+    expect(s.safeArea, isTrue);
+    await tester.tap(find.text('Safe area'));
+    await tester.pumpAndSettle();
+    expect(s.safeArea, isFalse);
+    expect(s.scale, 'match');
+    await tester.tap(find.text('Match main display').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('125%').last);
+    await tester.pumpAndSettle();
+    expect(s.scale, '125');
+    final beta = find.text('More split-screen ratios (beta)');
+    await tester.ensureVisible(beta);
+    await tester.tap(beta);
+    await tester.pumpAndSettle();
+    expect(s.useMtt, isTrue);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    s.busy = true;
+    s.line('STATS 1600 720 29.9 8.0 14');
+    await tester.pumpAndSettle();
+    expect(find.text('29.9'), findsOneWidget);
+    expect(find.text('Disconnect'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Setup with no phone and after verification', (tester) async {
+    tester.view.physicalSize = const Size(820, 590);
+    tester.view.devicePixelRatio = 1;
+    final s = TestSession(setup: true)
+      ..hint = 'Connect with a data cable and enable USB debugging.';
+    await tester.pumpWidget(Desktop(s));
+    await tester.pumpAndSettle();
+    if (const bool.fromEnvironment('PREVIEW')) {
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('../build/setup.png'),
+      );
+    }
+    expect(find.text('Connect later'), findsOneWidget);
+    s.line('DRIVER');
+    expect(s.stage, 3);
+    s.done = true;
+    s.stage = 4;
+    s.refresh();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Waiting for a phone'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

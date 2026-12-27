@@ -1,25 +1,93 @@
 # TabBridge
 
-Use an Android phone or tablet as a Windows second display, and drive Android with the Windows mouse and keyboard by crossing the screen edge.
+Use an Android phone or tablet as a second Windows display over USB, or mirror your main monitor.
+
+**[Download TabBridge for Windows x64](https://github.com/SHAJED99/second_screen/releases/latest/download/TabBridge-Setup-Windows-x64.exe)** · [All releases and checksums](https://github.com/SHAJED99/second_screen/releases)
+
+## One-file Windows setup
+
+The Windows installer includes the Android viewer. First-time setup needs internet
+access to download and verify FFmpeg from GitHub (about 197 MiB).
+Connect one unlocked Android 7+ phone with a data cable. Enable USB debugging
+and authorize the PC. Run the setup file once and approve any system prompts.
+Setup adds **TabBridge USB** to the desktop and Start menu, then opens the
+device setup screen. The app installs the Android viewer automatically and
+checks the display driver. Choose **Connect later** to finish without a phone.
+Exit any running dashboard from its tray menu before upgrading.
+
+Open the Windows dashboard and choose **Extend** for another desktop or
+**Mirror** to share the primary screen, including notifications. Set resolution
+and frame rate, then press **Connect**. Extend automatically follows rotation.
+**Allow phone touch** permits the phone's **Enable touch** control. Touch
+still requires activation on the phone. The dashboard reports decoded frames
+per second, video throughput and median decoder acknowledgement time.
+In **Settings**, turn **Safe area** on to keep the desktop clear of the
+camera cutout and rounded corners, or off for full screen. This changes the live picture without
+reconnecting and is saved for future sessions.
+Use **Disconnect** to end a session. Closing the window hides it in the tray.
+Use the gear to opt into starting the dashboard at Windows sign-in.
+
+This is an unsigned personal test build. The free Amyuni driver can display
+ads. On first installation the driver helper adds 2400 x 1080 and 1600 x 720
+to the virtual display modes in place of its 4K slot and one empty slot.
+Existing driver configurations are preserved. A PC may need the phone
+manufacturer's USB driver before Windows can see the phone through ADB.
+See [Windows build notes](project/packaging/windows/README.md).
 
 ## Stream an extended monitor
 
-Connect one authorised, unlocked phone with viewer **0.5** installed.
+Connect one authorised, unlocked phone with viewer **0.16** installed.
 The **TabBridge USB** icon opens connection instructions. Start streaming
 from Windows. The top-right FPS badge counts Android MediaCodec render
 callbacks each second. The display compositor may show fewer frames.
+
+The viewer reports the usable area after insets in full screen and split screen.
+Moving the divider can briefly pause the stream while Windows changes modes.
+If the driver rejects the exact pane dimensions, TabBridge fits the closest
+available aspect ratio inside the pane. Black margins preserve the whole desktop.
+On phones that report compatible AVC decoding, the 1080p preset allows up
+to 2400 pixels on the long edge. Other phones retain the 1920-pixel limit.
+The sender tries AMD AMF when available and falls back to Intel Quick Sync
+or software encoding. The log identifies the encoder used for each mode.
+On Amyuni, Settings > Fit split screen proposes two modes based on recent
+phone window sizes. Disconnect, choose Apply modes, approve the Windows prompt
+and wait for verification before reconnecting. This reloads the virtual output.
+The driver has ten slots. Only the stock 1360 x 768 and 1600 x 900 entries
+or modes previously written by this feature can be replaced. Restore defaults
+returns both slots to their original values. Changes apply across this PC.
+If the divider moves beyond the available shapes, some margins can remain.
+Settings > Extend display scaling selects Match main display, Windows recommended,
+or 100 to 200% in 25% steps on the next connection. Unsupported steps leave scaling unchanged.
+Setup always uses Amyuni, including upgrades from versions with a saved beta preference.
+Settings > More split-screen ratios opts into MttVDD 26.12.3 for Extend until
+you exit TabBridge. Closing the window keeps the session active in the tray.
+Extend can reuse an inactive MttVDD output with a TabBridge profile. It never
+installs MttVDD or changes third-party profiles. If unavailable, TabBridge
+uses the existing Amyuni output. Turn off the switch to select Amyuni. To uninstall it, remove the MikeTheTech Virtual Display
+Driver in Device Manager after disconnecting and remove only the TabBridge profile.
+VIEWPORT lines show the usable Android dimensions and STATS
+shows encoded width, height, FPS, Mbps and decoder acknowledgement time in ms.
+
+Mode availability depends on Windows. Portrait uses the rotated landscape modes.
+Windows tests the requested ratio and falls back to the nearest driver mode.
+Fit preserves proportions and can leave bars.
+Use three fingers to reveal controls when touch input is enabled.
 
 Double-click **Extend USB.cmd**. If only the main display is active, the
 sender attaches an available Amyuni virtual monitor to its right once the
 viewer connects. Closing the viewer, losing USB or stopping the sender with
 Ctrl+C detaches the selected Amyuni monitor. Reconnecting restores it.
+While connected, drag the virtual monitor in Windows Display settings and
+click Apply. TabBridge remembers its edge and offset for the next connection.
+A change to Windows display orientation refreshes video on the same USB
+session. On a new connection the phone determines orientation again.
 The driver stays installed. Physical secondary monitors stream video only
 and remain active. The local capture check requires an already active output.
 
 For an Amyuni USB Mobile Monitor, install pywin32 in the sender's Python
 environment. The sender changes only the active virtual monitor mode to fit
 the phone. Rotation briefly restarts the stream. For a 20:9 phone, the driver
-needs 2400 ? 1080 and 1600 ? 720 available for both quality choices.
+needs 2400 x 1080 and 1600 x 720 available for both quality choices.
 Use `& '.\Extend USB.cmd' --height 720` for the lighter stream.
 
 Touch starts disabled. Tap the video and choose **Enable touch** to move
@@ -55,7 +123,7 @@ Ctrl+C also stops the session. The viewer shows the primary monitor,
 including notifications. It carries video only. Android screen recordings
 and remote viewing tools can also see the mirrored desktop.
 
-Use viewer **0.5** with this launcher. Windows opens a temporary ADB forward
+Use viewer **0.16** with this launcher. Windows opens a temporary ADB forward
 to an Android local socket. The viewer needs no Internet permission. The
 connecting message clears when MediaCodec reports the first rendered frame.
 If upgrading the original 0.1 prototype, rebuild and use `install -r` with
@@ -67,7 +135,7 @@ wait for ADB to reconnect and launch again.
 
 This prototype uses the same Python, Pillow and bundled ADB as the Chrome
 version below. It invokes a separately installed FFmpeg with Desktop
-Duplication and Intel Quick Sync H.264 on adapter 0. FFmpeg is not bundled.
+Duplication and Intel Quick Sync H.264 on adapter 0, with libx264 CPU fallback. FFmpeg is not bundled.
 The Android viewer uses MediaCodec and runs only when launched over ADB.
 It has its own package, `com.tabbridge.usbviewer`.
 

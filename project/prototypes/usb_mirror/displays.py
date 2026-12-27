@@ -13,6 +13,12 @@ class Display:
     name: str
     primary: bool
     bounds: tuple
+    rotation: int = 0
+
+    @property
+    def size(self):
+        x, y, r, b = self.bounds
+        return r-x, b-y
 
     @property
     def key(self):
@@ -95,7 +101,15 @@ def enumerate_displays():
                     raise RuntimeError("Display disconnected during enumeration.")
                 r = desc.rect
                 displays.append(Display(ai, oi, desc.name, bool(info.flags & 1),
-                                        (r.left, r.top, r.right, r.bottom)))
+                                        (r.left, r.top, r.right, r.bottom), max(0, desc.rotation-1)))
     finally:
         _call(factory, 2)
     return displays
+
+
+def refresh_extended(previous):
+    outputs = enumerate_displays()
+    for current in outputs:
+        if current.name == previous.name:
+            return select_extended(outputs, current.key)
+    raise RuntimeError("The extended display is no longer active.")

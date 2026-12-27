@@ -10,6 +10,35 @@ VIRTUAL = Display(0, 1, "virtual", False, (1920, 0, 4320, 1080))
 
 
 class MonitorTests(unittest.TestCase):
+    def test_waits_through_virtual_primary_after_detach(self):
+        wrong = Display(0, 0, "virtual", True, (0, 0, 1024, 768))
+        api = MagicMock(error=OSError)
+        with (patch("monitor.sleep"), patch("monitor.monotonic", side_effect=range(12)),
+              patch("monitor.adaptive.virtual_device", side_effect=lambda api,n: n=="virtual"),
+              patch("monitor.enumerate_displays", side_effect=[
+                  [MAIN], [wrong], RuntimeError("changing"), [MAIN], [MAIN], [MAIN]]) as read):
+            self.assertEqual(monitor.settled_layout(api, original="main", target="virtual",
+                                                   attached=False), ([MAIN], []))
+            self.assertEqual(read.call_count, 6)
+            api.ChangeDisplaySettingsEx.assert_not_called()
+
+    def test_never_accept_virtual_primary_or_wrong_original(self):
+        api = MagicMock(error=OSError)
+        for virtual, original in ((True, None), (False, "missing")):
+            with (patch("monitor.adaptive.virtual_device", return_value=virtual),
+                  patch("monitor.enumerate_displays", return_value=[MAIN])):
+                with self.assertRaisesRegex(RuntimeError, "primary"):
+                    monitor.settled_layout(api, original=original, timeout=0)
+        api.ChangeDisplaySettingsEx.assert_not_called()
+
+    def test_waits_for_requested_output(self):
+        api = MagicMock(error=OSError)
+        with (patch("monitor.sleep"), patch("monitor.monotonic", side_effect=range(8)),
+              patch("monitor.adaptive.virtual_device", side_effect=lambda api,n: n=="virtual"),
+              patch("monitor.enumerate_displays", side_effect=[[MAIN], [MAIN,VIRTUAL], [MAIN,VIRTUAL]])):
+            self.assertEqual(monitor.settled_layout(api, target="virtual", attached=True)[1],
+                             [VIRTUAL])
+
     def test_reconnect_and_repeated_close(self):
         with (patch("monitor.virtual_name", return_value="virtual"),
               patch("monitor.change") as change,
@@ -41,3 +70,35 @@ class MonitorTests(unittest.TestCase):
                 screen.attach((2400, 1080), 1080)
             screen.detach()
             change.assert_called_with("virtual")
+
+class PlacementTests(unittest.TestCase):
+    def test_restore_positions_after_resize(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder, patch.object(monitor, "LAYOUT", Path(folder)/"pos.json"):
+            for bounds, expected in [
+                ((-2400, 20, 0, 1100), (-1080, 20)),
+                ((30, -1080, 2430, 0), (30, -2400)),
+                ((42, 1080, 2442, 2160), (42, 1080)),
+                ((1920, -40, 4320, 1040), (1920, -40)),
+            ]:
+                phone = Display(0, 1, "phone", False, bounds)
+                monitor.remember(phone, [MAIN, phone])
+                self.assertEqual(monitor.placement([MAIN], 1080, 2400), expected)
+
+    def test_reject_new_primary(self):
+        import displays
+        with patch.object(displays, "enumerate_displays", return_value=[MAIN]):
+            with self.assertRaises(RuntimeError):
+                displays.refresh_extended(VIRTUAL)
+
+    def test_recover_invalidated_capture(self):
+        import contextlib
+        import h264
+        moved = Display(0, 1, "virtual", False, (-2400, 0, 0, 1080))
+        with patch.object(h264, "refresh_extended", side_effect=[VIRTUAL,moved]), \
+             patch.object(h264, "encoder", side_effect=[
+                 contextlib.nullcontext(iter([b"before"])),contextlib.nullcontext(iter([b"after"]))]):
+            with contextlib.closing(h264.live_frames(VIRTUAL,60)) as live:
+                self.assertEqual(next(live), (VIRTUAL,b"before"))
+                self.assertEqual(next(live), (moved,b"after"))
