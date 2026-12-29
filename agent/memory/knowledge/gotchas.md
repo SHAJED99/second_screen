@@ -16,3 +16,5 @@ in `harness/stacks/<stack>/gotchas.md` instead.
 | adb.exe holds the ADB WinUSB interface exclusively | CreateFile on the interface returns win32=5 ACCESS_DENIED | stop every adb.exe first; scrcpy_tray can respawn it |
 | AOA accessory session is single-owner | all AOA control requests return success yet the accessory stays with whoever holds it (spacedesk here) | check `adb shell dumpsys usb` -> current_accessory before assuming a takeover worked |
 | PowerShell 5.1 has no [ushort] accelerator, and 0xC0000000 parses as a negative int | Add-Type/P-Invoke calls fail with confusing cast errors | use [uint16] and [uint32]3221225472 |
+| toybox `dd` on Android 13 has no `iflag=fullblock` | UHID needs one whole event per write, and USB splits the stream | use different sizes, `dd ibs=4096 obs=512`, which regroups output |
+| Android accelerates relative mouse input up to 3x | the pointer position cannot be summed from sent moves | read the `Sprite` layer `pos` from `dumpsys SurfaceFlinger` (about 80 ms) |

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-13
+updated: 2026-12-29
 ---
 
 # Progress
@@ -9,6 +9,8 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-12-29 | INT-04 | tested | Input Only mode (v0.18): UHID over adb, edge crossing, dashboard. Live on selene (Android 13) from both sides, moves and Shift only. Clicks, typing in apps, unplug and other phones still need a hands-on check. User-process hooks; D-10 stays open. No AOA fallback. |
+| 2026-12-27 | v0.16 - v0.17 | released | From git and session records: adaptive display, Fit split screen, public GitHub release v0.17.0. Fit split screen not confirmed on SRPPC4. |
 | 2026-12-13 | USB viewer 0.2 | tested | Replaced HD reverse forwarding after ADB fatal rejection. Compared Android display pixels with Windows in memory. Four more 1080p launches kept the same ADB server. |
 | 2026-12-13 | Native USB prototype | tested | Arc A770 QSV to D3 MediaCodec over USB. 3,607 decoder outputs in 60 s at 1080p, median send-to-ack 16 ms, p95 32 ms. Some launches lost ADB forwarding, so startup retries once on the same serial. No D-09 or codec decision. |
 | 2026-12-13 | USB mirror prototype | tested | Chrome on D3 over USB. 720p at 11.4 fps and 1080p at 9.9 fps. Median capture to next request 79 and 94 ms. Primary screen only, outside the D-09 comparison. |

@@ -49,7 +49,7 @@ class Desktop extends StatelessWidget {
                       const SizedBox(width: 10),
                       label('TabBridge', 22, UsbTheme.white, true),
                       const SizedBox(width: 8),
-                      label('v0.17', 12, UsbTheme.muted, false),
+                      label('v0.18', 12, UsbTheme.muted, false),
                       const Spacer(),
                       Icon(
                         s.device.isEmpty
@@ -107,12 +107,16 @@ class Desktop extends StatelessWidget {
                         child: label(
                           s.setup && !s.busy
                               ? 'Windows setup is complete. You can finish phone setup later.'
+                              : s.busy && s.input
+                              ? 'Press Ctrl + Alt + Space to return to Windows at any time.'
                               : s.busy
                               ? 'Closing this window keeps TabBridge in the system tray.'
                               : s.device.isEmpty
                               ? s.hint
                               : s.occupied && !s.busy
                               ? 'Another USB session is active. Close the phone viewer to switch.'
+                              : s.input
+                              ? 'Your phone keeps its own screen. Nothing is shared.'
                               : 'Close the phone viewer to end the session.',
                           13,
                           UsbTheme.muted,
@@ -464,6 +468,29 @@ class Desktop extends StatelessWidget {
       ),
     ],
   );
+  Widget inputHelp() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final (icon, text) in [
+        (
+          Icons.mouse_outlined,
+          'Push the pointer past the ${s.side} edge of your desktop to use the phone.',
+        ),
+        (Icons.keyboard_return, 'Move back across the same edge to return.'),
+        (Icons.keyboard_outlined, 'Ctrl + Alt + Space always returns.'),
+      ])
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              Icon(icon, color: UsbTheme.mint, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: label(text, 13, UsbTheme.muted)),
+            ],
+          ),
+        ),
+    ],
+  );
   Widget dashboard() => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -492,7 +519,9 @@ class Desktop extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   label(
-                    s.resolution.isNotEmpty
+                    s.input
+                        ? 'Input only  ·  Phone on the ${s.side}'
+                        : s.resolution.isNotEmpty
                         ? s.resolution
                         : s.extend
                         ? 'Extended desktop  ·  ${s.requestMtt ? 'MttVDD' : 'Amyuni'}'
@@ -504,31 +533,34 @@ class Desktop extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            card(
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.monitor_heart_outlined,
-                        color: UsbTheme.mint,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      label('Live performance', 15, UsbTheme.white, true),
-                    ],
-                  ),
-                  const SizedBox(height: 17),
-                  Row(
-                    children: [
-                      metric('Decoded FPS', s.rate),
-                      metric('Mbps', s.speed),
-                      metric('ACK · ms', s.latency),
-                    ],
-                  ),
-                ],
+            if (s.input)
+              card(inputHelp())
+            else
+              card(
+                Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.monitor_heart_outlined,
+                          color: UsbTheme.mint,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        label('Live performance', 15, UsbTheme.white, true),
+                      ],
+                    ),
+                    const SizedBox(height: 17),
+                    Row(
+                      children: [
+                        metric('Decoded FPS', s.rate),
+                        metric('Mbps', s.speed),
+                        metric('ACK · ms', s.latency),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -539,49 +571,77 @@ class Desktop extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              label('Display settings', 20, UsbTheme.white, true),
+              label(
+                s.input ? 'Input settings' : 'Display settings',
+                20,
+                UsbTheme.white,
+                true,
+              ),
               const SizedBox(height: 18),
               choice(
                 'Mode',
-                ['Extend', 'Mirror'],
-                s.extend ? 0 : 1,
-                (i) => s.extend = i == 0,
+                ['Extend', 'Mirror', 'Input only'],
+                s.input
+                    ? 2
+                    : s.extend
+                    ? 0
+                    : 1,
+                (i) {
+                  s.extend = i == 0;
+                  s.input = i == 2;
+                },
               ),
-              const SizedBox(height: 14),
-              choice(
-                'Resolution',
-                ['720p', '1080p'],
-                s.height == 720 ? 0 : 1,
-                (i) => s.height = i == 0 ? 720 : 1080,
-              ),
-              const SizedBox(height: 14),
-              choice(
-                'Frame rate',
-                ['30 FPS', '60 FPS'],
-                s.fps == 30 ? 0 : 1,
-                (i) => s.fps = i == 0 ? 30 : 60,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: label('Allow phone touch', 15)),
-                  Switch(
-                    value: s.extend && s.touch,
-                    onChanged: s.busy || !s.extend
-                        ? null
-                        : (v) => s.change(() => s.touch = v),
-                  ),
-                ],
-              ),
-              label(
-                !s.extend
-                    ? 'Mirror shares your primary screen, including notifications.'
-                    : s.touch
-                    ? 'Tap Enable touch on your phone to use gestures.'
-                    : 'Phone input is blocked on this PC.',
-                12,
-                UsbTheme.muted,
-              ),
+              if (s.input) ...[
+                const SizedBox(height: 14),
+                choice(
+                  'Phone position',
+                  ['Left of PC', 'Right of PC'],
+                  s.side == 'left' ? 0 : 1,
+                  (i) => s.side = i == 0 ? 'left' : 'right',
+                ),
+                const SizedBox(height: 14),
+                label(
+                  'Uses Android\'s own pointer. The phone\'s on-screen keyboard may stay hidden while connected.',
+                  12,
+                  UsbTheme.muted,
+                ),
+              ] else ...[
+                const SizedBox(height: 14),
+                choice(
+                  'Resolution',
+                  ['720p', '1080p'],
+                  s.height == 720 ? 0 : 1,
+                  (i) => s.height = i == 0 ? 720 : 1080,
+                ),
+                const SizedBox(height: 14),
+                choice(
+                  'Frame rate',
+                  ['30 FPS', '60 FPS'],
+                  s.fps == 30 ? 0 : 1,
+                  (i) => s.fps = i == 0 ? 30 : 60,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: label('Allow phone touch', 15)),
+                    Switch(
+                      value: s.extend && s.touch,
+                      onChanged: s.busy || !s.extend
+                          ? null
+                          : (v) => s.change(() => s.touch = v),
+                    ),
+                  ],
+                ),
+                label(
+                  !s.extend
+                      ? 'Mirror shares your primary screen, including notifications.'
+                      : s.touch
+                      ? 'Tap Enable touch on your phone to use gestures.'
+                      : 'Phone input is blocked on this PC.',
+                  12,
+                  UsbTheme.muted,
+                ),
+              ],
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: s.busy

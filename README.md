@@ -34,6 +34,25 @@ Existing driver configurations are preserved. A PC may need the phone
 manufacturer's USB driver before Windows can see the phone through ADB.
 See [Windows build notes](project/packaging/windows/README.md).
 
+## Input Only
+
+Use the PC mouse and keyboard in Android's own apps, with no video, viewer app
+or display driver. Choose **Input only**, set **Phone position**, then **Connect**.
+Push the pointer past that outer edge of the Windows desktop to control the phone.
+Move back across the same edge, or press **Ctrl + Alt + Space**, to return.
+Disconnecting USB also returns control.
+
+- The top and bottom 48 pixels of the edge stay on Windows.
+- The pointer does not cross while a mouse button is held.
+- The phone must allow `/dev/uhid` over USB debugging. Some vendors block it.
+- Windows does not pass input to TabBridge while an administrator window is
+  active, or for Ctrl + Alt + Delete.
+- Android may hide its on-screen keyboard while connected.
+- Media keys stay on Windows.
+
+TabBridge reads the pointer position from Android to return at the edge. If a
+version does not report it, returning can need extra movement.
+
 ## Stream an extended monitor
 
 Connect one authorised, unlocked phone with viewer **0.16** installed.

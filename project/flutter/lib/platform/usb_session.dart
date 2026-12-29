@@ -33,6 +33,9 @@ class Session extends ChangeNotifier {
   bool get requestMtt => !setup && extend && useMtt;
   bool safeArea = false;
   bool occupied = false;
+  // Input Only: share the mouse and keyboard without any video.
+  bool input = false, onPhone = false;
+  String side = 'right';
   bool setup,
       done = false,
       extend = true,
@@ -66,7 +69,9 @@ class Session extends ChangeNotifier {
     if (scales.containsKey(saved['scale'])) scale = saved['scale'] as String;
     useMtt = false;
     safeArea = saved['safeArea'] == true;
-    extend = saved['extend'] != false;
+    input = saved['input'] == true;
+    extend = !input && saved['extend'] != false;
+    side = saved['side'] == 'left' ? 'left' : 'right';
     touch = saved['touch'] != false;
     fps = saved['fps'] == 30 ? 30 : 60;
     height = saved['height'] == 720 ? 720 : 1080;
@@ -81,6 +86,8 @@ class Session extends ChangeNotifier {
           'scale': scale,
           'safeArea': safeArea,
           'extend': extend,
+          'input': input,
+          'side': side,
           'touch': touch,
           'fps': fps,
           'height': height,
@@ -131,7 +138,7 @@ class Session extends ChangeNotifier {
     notifyListeners();
     tray?.updateStatus(
       deviceCount: device.isEmpty ? 0 : 1,
-      activeModes: resolution.isEmpty ? 0 : 1,
+      activeModes: resolution.isEmpty && !(input && state.isNotEmpty) ? 0 : 1,
     );
   }
 
@@ -240,7 +247,10 @@ class Session extends ChangeNotifier {
     if (text == 'READY') {
       stage = 4;
     }
-    if (text == 'FALLBACK Amyuni') {
+    if (text.startsWith('INPUT ')) {
+      onPhone = text == 'INPUT PHONE';
+      state = onPhone ? 'Controlling your phone' : 'Controlling Windows';
+    } else if (text == 'FALLBACK Amyuni') {
       useMtt = false;
       state = 'Using Amyuni';
     } else if (text.startsWith('STATS ')) {
@@ -261,6 +271,7 @@ class Session extends ChangeNotifier {
       state = 'Approve the Windows driver prompt.';
     } else if (text.startsWith('Waiting')) {
       state = 'Waiting for the same phone to reconnect…';
+      onPhone = false;
       clearStats();
     } else if (text.startsWith('Quick Sync')) {
       state = 'Starting CPU encoder…';
@@ -300,7 +311,8 @@ class Session extends ChangeNotifier {
           if (setup) '--setup',
           if (extend || setup) '--scale=$scale',
           if (requestMtt) '--mtt',
-          if (!extend && !setup) '--mirror',
+          if (input && !setup) '--input=$side',
+          if (!extend && !input && !setup) '--mirror',
           if (touch && extend) '--touch',
           '--fps',
           '$fps',
@@ -345,6 +357,7 @@ class Session extends ChangeNotifier {
       worker = null;
       busy = false;
       state = '';
+      onPhone = false;
       stopping = false;
       clearStats();
       refresh();

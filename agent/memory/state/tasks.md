@@ -100,6 +100,7 @@ Contracts reach `agent/memory/map/contracts.md` via `/sync-map`, never by hand.
 | ~~INT-01~~ **done** `9d4ad42` | — | Flutter ↔ native wired | no | integration | with a real device: list, probe, cache, state and reasons all surface in the UI | R-01…R-07 | EPIC-02, EPIC-03, EPIC-04 |
 | ~~INT-02~~ **done** `2d158f6` | — | guard test | no | integration | fails if Dart references a driver/USB/HID API directly | R-17, ADR D-08 | — |
 | ~~INT-03~~ **done** | platform, device state | tray and dashboard, Android status screen | no | `flutter/`, `native/windows/` | USB and polling recover, Android skips desktop plugins, routine tests run without hardware | R-07…R-09, F-20 | INT-01, OPS-04 |
+| ~~INT-04~~ **done** | UHID, USB adb | Input Only session and dashboard mode | no | `prototypes/usb_mirror/`, `flutter/`, `packaging/windows/` | pointer crosses to the phone and returns at the shared edge; keys do not reach Windows meanwhile | F-12…F-16, R-10, R-11 | D-10 and AOA fallback excluded |
 
 ## Explicitly NOT decomposed — gated
 

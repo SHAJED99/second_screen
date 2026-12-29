@@ -121,6 +121,50 @@ void main() {
     expect(find.text('Disconnect'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Input only replaces video settings and reports control', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(980, 650);
+    tester.view.devicePixelRatio = 1;
+    final s = TestSession()..device = 'Pixel 8 Pro';
+    await tester.pumpWidget(Desktop(s));
+    await tester.tap(find.text('Input only'));
+    await tester.pumpAndSettle();
+    expect([s.input, s.extend, s.side], [true, false, 'right']);
+    expect(find.text('Resolution'), findsNothing);
+    expect(find.text('Live performance'), findsNothing);
+    await tester.tap(find.text('Left of PC'));
+    await tester.pumpAndSettle();
+    expect(s.side, 'left');
+    if (const bool.fromEnvironment('PREVIEW')) {
+      await expectLater(
+        find.byType(Scaffold).first,
+        matchesGoldenFile('../build/input.png'),
+      );
+    }
+    s.busy = true;
+    s.line('INPUT PHONE');
+    await tester.pumpAndSettle();
+    expect(find.text('Controlling your phone'), findsOneWidget);
+    s.line('INPUT WINDOWS');
+    expect(s.onPhone, isFalse);
+    s.busy = false;
+    s.refresh();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Extend'));
+    await tester.pumpAndSettle();
+    expect([s.input, s.extend], [false, true]);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('Input only preference survives a restart', () {
+    final s = TestSession();
+    s.restorePreferences({'input': true, 'extend': true, 'side': 'left'});
+    expect([s.input, s.extend, s.side], [true, false, 'left']);
+    s.restorePreferences({'extend': false, 'side': 'top'});
+    expect([s.input, s.extend, s.side], [false, false, 'right']);
+  });
+
   testWidgets('Setup with no phone and after verification', (tester) async {
     tester.view.physicalSize = const Size(820, 590);
     tester.view.devicePixelRatio = 1;

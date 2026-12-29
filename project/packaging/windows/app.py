@@ -189,6 +189,12 @@ def gui():
     h264.touch_enabled = "--touch" in sys.argv and not mirror
     if not setup and "localabstract:tabbridge_" in h264.adb("forward", "--list"):
         raise RuntimeError("Close the other TabBridge session first.")
+    side = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--input=")), None)
+    if side and not setup:
+        if side not in ("left", "right"):
+            raise RuntimeError("Invalid phone position")
+        import input_only
+        return input_only.run(side)
     if not current_viewer():
         if "localabstract:tabbridge_" in h264.adb("forward", "--list"):
             raise RuntimeError("Close the active USB viewer before updating it.")
