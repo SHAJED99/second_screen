@@ -49,7 +49,7 @@ class Desktop extends StatelessWidget {
                       const SizedBox(width: 10),
                       label('TabBridge', 22, UsbTheme.white, true),
                       const SizedBox(width: 8),
-                      label('v0.18', 12, UsbTheme.muted, false),
+                      label('v0.18.1', 12, UsbTheme.muted, false),
                       const Spacer(),
                       Icon(
                         s.device.isEmpty

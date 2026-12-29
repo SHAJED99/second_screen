@@ -42,7 +42,8 @@ Push the pointer past that outer edge of the Windows desktop to control the phon
 Move back across the same edge, or press **Ctrl + Alt + Space**, to return.
 Disconnecting USB also returns control.
 
-- The top and bottom 48 pixels of the edge stay on Windows.
+- The pointer appears at the height where it left Windows.
+- The top and bottom 32 pixels of the edge need a firmer push.
 - The pointer does not cross while a mouse button is held.
 - The phone must allow `/dev/uhid` over USB debugging. Some vendors block it.
 - Windows does not pass input to TabBridge while an administrator window is

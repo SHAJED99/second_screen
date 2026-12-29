@@ -1,6 +1,6 @@
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import input_only
 from input_only import Control
@@ -18,20 +18,46 @@ class ControlTests(unittest.TestCase):
     def cross(self):
         self.assertTrue(self.control.move((1960, 500), (1919, 500), DESKTOP))
         self.assertTrue(self.control.phone)
+        self.control.far = 0
         self.sent.clear()
 
     def shift(self, dx, dy=0):
         return self.control.move((1919 + dx, 500 + dy), (1919, 500), DESKTOP)
 
-    def test_crossing_needs_a_push_and_skips_corners(self):
+    def test_crossing_needs_a_small_push(self):
         self.assertFalse(self.control.move((1919, 500), (1900, 500), DESKTOP))
         self.assertFalse(self.control.move((1925, 500), (1919, 500), DESKTOP))
         self.assertFalse(self.control.move((1900, 500), (1919, 500), DESKTOP))
         self.assertEqual(self.control.push, 0)
-        self.assertFalse(self.control.move((2000, 10), (1919, 10), DESKTOP))
-        self.assertFalse(self.control.move((2000, 1070), (1919, 1070), DESKTOP))
         self.cross()
         self.assertEqual(self.states, [True])
+
+    def test_slow_push_survives_pauses_and_vertical_steps(self):
+        for step in range(9):
+            self.assertFalse(self.control.move((1920, 500), (1919, 500), DESKTOP))
+            self.assertFalse(self.control.move((1919, 500 + step), (1919, 500), DESKTOP))
+        self.assertTrue(self.control.move((1920, 500), (1919, 500), DESKTOP))
+
+    def test_corners_need_a_firmer_push(self):
+        self.assertFalse(self.control.move((2000, 10), (1919, 10), DESKTOP))
+        self.assertFalse(self.control.move((2000, 1070), (1919, 1070), DESKTOP))
+        self.assertTrue(self.control.move((2000, 10), (1919, 10), DESKTOP))
+
+    def test_pointer_arrives_inside_the_edge_at_the_same_height(self):
+        self.control.size = (1080, 2400)
+        self.control.move((1960, 270), (1919, 270), DESKTOP)
+        slam = input_only.SLAM
+        self.assertEqual(self.sent, [(0, -slam, -slam, 0, 0), (0, 20, 200, 0, 0)])
+        self.shift(-50)
+        self.assertTrue(self.control.phone)
+
+    def test_calibration_ignores_the_placeholder_position(self):
+        link = Mock()
+        with patch("input_only.sleep"), patch("input_only.pointer_distance",
+                                              side_effect=[None, 0.0, -11.25, -11.25]):
+            self.assertEqual(input_only.calibrate(link, "right"), -11.25)
+        with patch("input_only.sleep"), patch("input_only.pointer_distance", return_value=None):
+            self.assertIsNone(input_only.calibrate(link, "right"))
 
     def test_left_side_with_a_monitor_at_negative_coordinates(self):
         control = Control(self.sent.append, side="left", span=1080)
@@ -39,6 +65,8 @@ class ControlTests(unittest.TestCase):
         self.assertFalse(control.move((-50, 500), (0, 500), desktop))
         self.assertTrue(control.move((-1320, 500), (-1280, 500), desktop))
         self.assertGreater(self.sent[0][1], 0)
+        self.assertLess(self.sent[1][1], 0)
+        control.far = 0
         control.move((-1320, 500), (-1280, 500), desktop)
         self.assertEqual(control.far, 120)
         control.move((-1160, 500), (-1280, 500), desktop)
@@ -125,6 +153,14 @@ class WireTests(unittest.TestCase):
     def test_every_event_is_one_block(self):
         for data in (input_only.create_event(), input_only.report(b"\x02" + bytes(8))):
             self.assertEqual(len(data), input_only.BLOCK)
+
+    def test_resume_only_needs_the_phone_online(self):
+        with (patch("h264.stop_requested") as stop, patch("h264.online", side_effect=[False, True]),
+              patch("h264.usb_adb") as other):
+            stop.is_set.return_value = False
+            input_only.wait_for_phone()
+            self.assertEqual(stop.wait.call_count, 2)
+            other.assert_not_called()
 
     def test_key_table(self):
         for scan, extended, code in ((0x10, False, 0x14), (0x32, False, 0x10), (0x0b, False, 0x27),

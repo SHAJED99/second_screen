@@ -16,8 +16,11 @@ from time import monotonic, sleep
 import h264
 
 BLOCK = 512      # Each write must hold one whole UHID event.
-CROSS = 25       # Pixels pushed past the edge before control moves.
-CORNER = 48      # Keeps the close button and taskbar corners on Windows.
+CROSS = 10       # Pixels pushed past the Windows edge before control moves.
+CORNER = 32      # Near the close button and taskbar corners, ask for a firmer push.
+CORNER_CROSS = 200
+RETURN = 25      # Movement against the phone's edge before control returns.
+INSET = 60       # Phone pixels inside the edge, so the pointer is visible on arrival.
 SLAM = 32767
 
 DESCRIPTOR = bytes.fromhex(
@@ -87,6 +90,7 @@ class Control:
         self.push = 0
         self.far = self.away = 0.0
         self.seeking = False
+        self.size = None  # Phone width and height in its current rotation.
 
     def outward(self, dx):
         """Movement from Windows towards the phone."""
@@ -102,21 +106,28 @@ class Control:
                     self.track(self.outward(dx))
                 return True
             past = point[0] - right + 1 if self.side == "right" else left - point[0]
-            corner = not top + CORNER <= point[1] < bottom - CORNER
-            if past <= 0 or corner or any(k[0] == "button" for k in self.windows_down):
+            if past < 0 or any(k[0] == "button" for k in self.windows_down):
                 self.push = 0
                 return False
+            # A pause or vertical step while resting on the edge keeps the push.
             self.push += past
-            if self.push < CROSS:
+            corner = not top + CORNER <= point[1] < bottom - CORNER
+            if self.push < (CORNER_CROSS if corner else CROSS):
                 return False
-            self.enter()
+            self.enter((point[1] - top) / (bottom - top))
             return True
 
-    def enter(self):
+    def enter(self, height=.5):
+        """Appear just inside the shared edge, at the height the pointer left Windows."""
         self.phone, self.push = True, 0
-        self.far = self.away = 0.0
+        # After the jump to a corner, Android applies its full gain to the next report.
+        gain = self.scale * self.gain
+        inward = 1 if self.side == "right" else -1
+        self.mouse(-SLAM * inward, -SLAM if self.size else 0)
+        down = clamp(height, 1) * self.size[1] / gain if self.size else 0
+        self.mouse(round(INSET / gain) * inward, round(max(0, down)))
+        self.far, self.away = INSET + gain, 0.0
         self.seeking = False
-        self.mouse(-SLAM if self.side == "right" else SLAM, 0)
         self.notify(True)
 
     def leave(self):
@@ -144,7 +155,7 @@ class Control:
                 self.seeking = True
             else:
                 self.push -= outward
-                if self.push >= CROSS and not self.buttons:
+                if self.push >= RETURN and not self.buttons:
                     self.leave()
 
     def measured(self, distance, away):
@@ -321,11 +332,25 @@ def pointer_settings():
 
 def calibrate(link, side):
     """Rest the phone pointer on the shared edge once to learn its drawn offset."""
-    wake()
-    slam = -SLAM if side == "right" else SLAM
-    link.send((0, slam, 0, 0, 0))
-    sleep(.3)
-    return pointer_distance(side)
+    previous = None
+    for _ in range(6):
+        link.send((0, -SLAM if side == "right" else SLAM, 0, 0, 0))
+        sleep(.15)
+        # Android first reports a new pointer at a placeholder position.
+        distance = pointer_distance(side)
+        if distance is not None and distance == previous:
+            return distance
+        previous = distance
+    return None
+
+
+def screen_size():
+    try:
+        text = h264.adb("shell", "dumpsys window displays | grep -m1 -oE 'cur=[0-9]+x[0-9]+'")
+    except (RuntimeError, subprocess.TimeoutExpired):
+        return None
+    match = re.search(r"cur=(\d+)x(\d+)", text)
+    return tuple(map(int, match.groups())) if match else None
 
 
 def wake():
@@ -333,13 +358,23 @@ def wake():
         h264.adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
 
 
-def locate(control, origin, entered, finished):
+def locate(control, link, entered, finished):
     """Read the real pointer position only while it heads for the shared edge."""
+    origin = None
+    checked = -10
     while not finished.wait(.03):
         if entered.is_set():
             entered.clear()
             wake()
-        if origin is not None and control.phone and control.seeking:
+        if not control.phone:
+            if monotonic() - checked >= 3:
+                control.size = screen_size() or control.size
+                if origin is None:
+                    origin = calibrate(link, control.side)
+                    if control.phone:  # The user crossed during the reading.
+                        origin = None
+                checked = monotonic()
+        elif origin is not None and control.seeking:
             away = control.away
             distance = pointer_distance(control.side)
             if distance is not None:
@@ -430,8 +465,8 @@ def session(side):
                 entered.set()
             print("INPUT PHONE" if phone else "INPUT WINDOWS", flush=True)
         control = Control(link.send, side, span, gain, scale, notify)
-        origin = calibrate(link, side)
-        threading.Thread(target=locate, args=(control, origin, entered, finished), daemon=True).start()
+        wake()
+        threading.Thread(target=locate, args=(control, link, entered, finished), daemon=True).start()
         print("INPUT WINDOWS", flush=True)
         try:
             capture(control, link.closed)
@@ -440,6 +475,16 @@ def session(side):
     finally:
         finished.set()
         link.close()
+
+
+def wait_for_phone():
+    """Resume with the same phone, even while it is locked."""
+    print("Waiting for the same USB phone.", flush=True)
+    while True:
+        h264.stop_requested.wait(1)
+        h264.check_cancel()
+        if h264.online():
+            return
 
 
 def run(side):
@@ -456,7 +501,6 @@ def run(side):
             except (ConnectionError, RuntimeError, subprocess.TimeoutExpired):
                 if h264.online():
                     raise
-            h264.check_cancel()
-            h264.wait_for_return(h264.target)
+            wait_for_phone()
     finally:
         mutex.Close()
