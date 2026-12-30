@@ -1,6 +1,8 @@
 import socket
 import struct
+import threading
 import unittest
+from time import sleep
 from unittest.mock import MagicMock, patch
 from displays import Display
 
@@ -65,6 +67,16 @@ class AdaptiveTests(unittest.TestCase):
             pointer.return_value.handle.assert_called_once_with(0x80000000)
             self.assertTrue(reader.rotate)
             self.assertTrue(reader.closed.is_set())
+
+    def test_playback_failure_is_reported_in_mirror_too(self):
+        for display in (None, "display"):
+            a, b = socket.socketpair()
+            with a, b:
+                a.sendall(struct.pack(">I", 0xfffffffc))
+                a.shutdown(socket.SHUT_WR)
+                reader = h264.Feedback(display)
+                reader.receive(b)
+                self.assertIn("could not play", str(reader.failure))
 
 class PointerTests(unittest.TestCase):
     def setUp(self):
@@ -137,6 +149,29 @@ class PointerTests(unittest.TestCase):
               patch("h264.adb", side_effect=["  showing=true", "  showing=false"]) as adb):
             h264.wait_for_return("same")
             self.assertEqual(adb.call_count, 2)
+
+    def test_a_pause_releases_a_held_drag_once_windows_is_back(self):
+        locked = threading.Event()
+        locked.set()
+        a, b = socket.socketpair()
+        with a, b, patch("adaptive.Pointer", return_value=self.pointer), \
+                patch.object(h264, "desktop_available", side_effect=lambda: not locked.is_set()):
+            reader = h264.Feedback(self.screen)
+            thread = threading.Thread(target=reader.receive, args=(b,), daemon=True)
+            thread.start()
+            a.sendall(struct.pack(">I", 0xc2000000))
+            sleep(.2)
+            reader.sending(None)
+            a.sendall(struct.pack(">I", 0xc4000000))  # The finger lifts while Windows is locked.
+            sleep(.8)
+            self.assertEqual(self.buttons(), [2])   # Windows would ignore a release now.
+            locked.clear()
+            reader.sending(b"frame")
+            sleep(.8)
+            self.assertEqual(self.buttons(), [2, 4])
+            a.shutdown(socket.SHUT_WR)
+            thread.join(2)
+            self.assertIsNone(reader.failure)
 
 class ScalingTests(unittest.TestCase):
     def test_relative_steps(self):

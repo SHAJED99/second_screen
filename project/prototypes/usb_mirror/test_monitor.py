@@ -1,5 +1,6 @@
 import sys
 import unittest
+from time import monotonic
 from unittest.mock import MagicMock, patch
 
 from displays import Display
@@ -128,6 +129,31 @@ class PlacementTests(unittest.TestCase):
         live = self.outage(False, range(100000))
         for _ in range(100):
             self.assertEqual(next(live), (VIRTUAL, None))
+
+    def test_slow_startup_gives_up_before_the_phone_does(self):
+        import h264
+        clock = iter(range(0, 10000, 9))
+        with (patch.object(h264, "refresh_extended", return_value=VIRTUAL),
+              patch.object(h264, "monotonic", side_effect=lambda: next(clock)),
+              patch.object(h264, "encoder", side_effect=RuntimeError("stalled")) as encoder,
+              self.assertRaisesRegex(RuntimeError, "stalled")):
+            next(h264.live_frames(VIRTUAL, 60))
+        self.assertLess(encoder.call_count, 5)
+
+    def test_a_pause_does_not_wait_for_frames_the_phone_still_holds(self):
+        import socket
+        import threading
+        import h264
+        key = b"\0\0\0\1\x67a\0\0\0\1\x68b"
+        frames = iter([(VIRTUAL, key)] * h264.BACKLOG + [(VIRTUAL, None)] * 3 + [(VIRTUAL, key)] * 3)
+        a, b = socket.socketpair()
+        with a, b:
+            b.sendall(b"\0\x04test")            # A decoder that never acknowledges a frame.
+            threading.Thread(target=lambda: [None for _ in iter(lambda: b.recv(65536), b"")], daemon=True).start()
+            began = monotonic()
+            with self.assertRaisesRegex(RuntimeError, "Encoder exited early"):
+                h264.stream(a, frames, 1920, 1080, 60, 0, VIRTUAL)
+            self.assertLess(monotonic() - began, 4)
 
     def test_a_display_that_never_returns_ends_the_session(self):
         live = self.outage(True, range(100000))

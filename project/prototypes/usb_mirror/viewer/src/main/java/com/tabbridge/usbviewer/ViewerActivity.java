@@ -117,7 +117,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
     }
     private Button stop;
     private Thread worker;
-    private volatile DataOutputStream control;
+    private volatile DataOutputStream control, replies;
     private volatile int viewport;
     private boolean touch;
     private Gestures gestures;
@@ -404,7 +404,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
     }
 
     private void reportFailure() {
-        DataOutputStream out = control;
+        DataOutputStream out = replies;
         if (out == null || stopping) return;
         try { synchronized (out) { out.writeInt(-4); } } catch (IOException ignored) {}
     }
@@ -529,6 +529,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
             }, new android.os.Handler(getMainLooper()));
             if (frame == 0) out.writeUTF(codec.getName());
             else android.util.Log.i("TabBridgeViewer", "New desktop size " + width + "x" + height);
+            replies = out;
             if (adaptive) {
                 control = out;
                 root.post(this::scheduleResize);

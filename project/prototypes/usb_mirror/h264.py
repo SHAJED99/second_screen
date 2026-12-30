@@ -59,6 +59,7 @@ LIMIT = 4 * 1024 * 1024
 FIRST_FRAME = 8     # Seconds an encoder may take to start,
 NEXT_FRAME = 4      # and to deliver each later frame or restart.
 OUTAGE = 15         # Seconds to wait for a lost display while Windows is unlocked.
+STARTUP = 20        # The phone waits 30 s for the first picture.
 BACKLOG = 15        # Frames the phone may owe before capture waits for it.
 working = None      # The encoder that last delivered a frame.
 
@@ -215,10 +216,10 @@ def encoder_order(width, height, fps):
     yield from (("libx264", "h264_qsv") if prefer_cpu else ("h264_qsv", "libx264"))
 
 
-def watched(proc, frames):
+def watched(proc, frames, until):
     """Pass frames on, but end a stalled encoder and let Disconnect interrupt a read."""
     # After a pause, every encoder must be tried before the viewer gives up at 15 s.
-    deadline = [monotonic() + (NEXT_FRAME if working else FIRST_FRAME)]
+    deadline = [min(until, monotonic() + (NEXT_FRAME if working else FIRST_FRAME))]
 
     def watch():
         while proc.poll() is None:
@@ -253,7 +254,7 @@ def desktop_available():
 
 
 @contextlib.contextmanager
-def encoder(width, height, fps, display=None):
+def encoder(width, height, fps, display=None, until=float("inf")):
     global working
     order = list(encoder_order(width, height, fps))
     # A resize or rotation should not test unsuitable encoders again.
@@ -262,7 +263,7 @@ def encoder(width, height, fps, display=None):
         command = encoder_command(width, height, fps, display, backend)
         with subprocess.Popen(command, stdout=subprocess.PIPE, creationflags=hidden) as proc:
             try:
-                frames = watched(proc, access_units(proc.stdout))
+                frames = watched(proc, access_units(proc.stdout), until)
                 try:
                     first = next(frames)
                     list(parameters(first))
@@ -301,6 +302,7 @@ def live_frames(display, fps, changes=None, short=720, wide=(False, False)):
     Yields no frame while Windows is locked or its displays are changing.
     """
     retries = 0
+    begun = monotonic()
     lost = None         # When a running picture stopped.
     started = paused = False
     pending = None
@@ -330,7 +332,8 @@ def live_frames(display, fps, changes=None, short=720, wide=(False, False)):
                 raise RuntimeError("Unsupported display size")
             if started:
                 yield current, None
-            with encoder(*video_size(current.size, short, wide), fps, current) as frames:
+            with encoder(*video_size(current.size, short, wide), fps, current,
+                         float("inf") if started else begun + STARTUP) as frames:
                 checked = monotonic()
                 for frame in frames:
                     if changes:
@@ -363,7 +366,7 @@ def live_frames(display, fps, changes=None, short=720, wide=(False, False)):
                 if monotonic() - lost > OUTAGE:
                     raise
                 yield display, None
-            elif retries >= 5:
+            elif retries >= 5 or monotonic() - begun > STARTUP:
                 raise
             stop_requested.wait(.2)
 
@@ -377,6 +380,7 @@ class Feedback:
         self.failure = None
         self.paused = False     # No frames are being sent, so expect no replies.
         self.active = monotonic()
+        self.drop = False       # A pause must not leave the mouse button held.
         self.pending = {}
         self.delay = deque(maxlen=3600)
         self.start = self.end = None
@@ -387,27 +391,39 @@ class Feedback:
         if frame and self.paused:
             self.active = monotonic()
         self.paused = not frame
+        self.drop = self.drop or not frame
 
     def receive(self, conn):
         pointer = None
+        heard = monotonic()
         try:
             while True:
-                while not select.select([conn], [], [], 5)[0]:
-                    if not self.paused and monotonic() - self.active >= 5:
+                ready = select.select([conn], [], [], .5)[0]
+                if self.drop and not (pointer and pointer.held):
+                    self.drop = False
+                elif self.drop and desktop_available():
+                    with contextlib.suppress(Exception):
+                        pointer.release()
+                if not ready:
+                    if not self.paused and monotonic() - max(heard, self.active) >= 5:
                         raise RuntimeError("The phone stopped responding.")
+                    continue
+                heard = monotonic()
                 index, = struct.unpack(">I", read_exact(conn, 4))
                 if self.display and self.changes is not None and index == 0xfffffffd:
                     size = struct.unpack(">HH", read_exact(conn, 4))
                     print("VIEWPORT", *size, flush=True)
                     self.changes.append(size)
                     continue
-                if self.display and index == 0xfffffffc:
+                if index == 0xfffffffc:
                     raise RuntimeError("The phone could not play the video. Try 720p or 30 FPS.")
                 if self.display and index == 0xfffffffe:
                     self.rotate = True
                     self.closed.set()
                     return
                 if self.display and touch_enabled and index >= 0x80000000:
+                    if self.paused or self.drop:
+                        continue    # Windows would ignore it, even a release.
                     if pointer is None:
                         pointer = adaptive.Pointer(self.display)
                     pointer.display = self.display
@@ -501,7 +517,7 @@ def stream(conn, frames, width, height, fps, seconds, display=None, changes=None
             # Let a slow phone catch up. Capture then skips to the newest picture
             # instead of queueing old ones.
             behind = monotonic()
-            while len(stats.pending) > BACKLOG and not stats.closed.wait(.002):
+            while frame and len(stats.pending) >= BACKLOG and not stats.closed.wait(.002):
                 check_cancel()
                 if monotonic() - behind > 8:
                     raise RuntimeError("Android decoder stopped responding")
@@ -528,6 +544,7 @@ def stream(conn, frames, width, height, fps, seconds, display=None, changes=None
                 stats.display = display
                 if not frame:
                     # Nothing to show for now. This keeps the viewer connected.
+                    stats.pending.clear()   # Its decoder may hold these until video returns.
                     conn.sendall(packet(bytes([safe_area])))
                     continue
                 if video_size(display.size, short, wide) != (width, height):
