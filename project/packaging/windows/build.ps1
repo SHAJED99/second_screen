@@ -71,7 +71,7 @@ if ($TabletTest) {
     $common += '/define:TABLET_TEST'
     $setupName = 'PC4-Repair-Test.exe'
 }
-& $csc @common /target:winexe /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:Microsoft.CSharp.dll "/out:$root\build\$setupName" "/resource:$payload,payload" "$PSScriptRoot\Setup.cs" "$out\Payload.cs"
+& $csc @common /target:winexe "/win32icon:$flutter\windows\runner\resources\app_icon.ico" /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:Microsoft.CSharp.dll "/out:$root\build\$setupName" "/resource:$payload,payload" "$PSScriptRoot\Setup.cs" "$out\Payload.cs"
 if ($LASTEXITCODE) {throw 'Failed to compile setup'}
 Get-Item "$root\build\$setupName" | Select-Object FullName,Length
 

@@ -35,7 +35,7 @@ class Setup {
         try {
             System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
             using (var client = new System.Net.WebClient()) {
-                client.Headers["User-Agent"] = "TabBridge-Setup/0.19.0";
+                client.Headers["User-Agent"] = "TabBridge-Setup/0.19.1";
                 client.DownloadFile(url, archive);
             }
             using (var hash = SHA256.Create())

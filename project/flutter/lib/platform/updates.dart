@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 /// Must match the GitHub release tag, without the leading v.
-const appVersion = '0.19.0';
+const appVersion = '0.19.1';
 
 const projectUrl = 'https://github.com/SHAJED99/second_screen';
 const setupName = 'TabBridge-Setup-Windows-x64.exe';
