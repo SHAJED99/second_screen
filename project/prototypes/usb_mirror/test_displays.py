@@ -43,9 +43,10 @@ class DisplayTest(unittest.TestCase):
 
     def test_recheck_output_before_first_frame(self):
         with (patch.object(h264, "enumerate_displays", return_value=[primary]),
+              patch.object(h264, "access_units", return_value=iter([b"\0\0\0\1\x67a\0\0\0\1\x68b"])),
               patch.object(h264.subprocess, "Popen") as spawn):
             proc = spawn.return_value.__enter__.return_value
             proc.stdout = io.BufferedReader(io.BytesIO(b"video"))
-            with self.assertRaises(RuntimeError), h264.encoder(1920, 1080, 60, right):
+            with self.assertRaisesRegex(RuntimeError, "Primary screen left private"), h264.encoder(1920, 1080, 60, right):
                 self.fail("Unexpected video after disconnect")
             proc.terminate.assert_called_once()

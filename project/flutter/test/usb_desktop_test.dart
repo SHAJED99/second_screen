@@ -33,6 +33,16 @@ void main() {
     },
   );
 
+  test('A locked desktop shows as paused until video returns', () {
+    final s = TestSession();
+    s.line('STATS 1920 1080 60.0 4.0 8');
+    s.line('PAUSED');
+    expect(s.state, contains('Paused'));
+    expect(s.resolution, isEmpty);
+    s.line('STATS 1920 1080 60.0 4.0 8');
+    expect(s.state, 'Streaming');
+  });
+
   test('Legacy MttVDD preference cannot opt an upgrade into driver setup', () {
     final s = TestSession(setup: true);
     s.restorePreferences({'useMtt': true, 'safeArea': true, 'height': 720});

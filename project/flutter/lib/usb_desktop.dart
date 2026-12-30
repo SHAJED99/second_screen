@@ -49,7 +49,7 @@ class Desktop extends StatelessWidget {
                       const SizedBox(width: 10),
                       label('TabBridge', 22, UsbTheme.white, true),
                       const SizedBox(width: 8),
-                      label('v0.18.2', 12, UsbTheme.muted, false),
+                      label('v0.18.3', 12, UsbTheme.muted, false),
                       const Spacer(),
                       Icon(
                         s.device.isEmpty
@@ -105,7 +105,7 @@ class Desktop extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: label(
-                          s.setup && !s.busy
+                          s.setup && !s.busy && s.error.isEmpty
                               ? 'Windows setup is complete. You can finish phone setup later.'
                               : s.busy && s.input
                               ? 'Press Ctrl + Alt + Space to return to Windows at any time.'
@@ -412,7 +412,7 @@ class Desktop extends StatelessWidget {
         const SizedBox(height: 4),
         Tooltip(
           message: switch (name) {
-            'ACK ? ms' =>
+            'ACK · ms' =>
               'Median time from sending a frame to decoder acknowledgement',
             'Decoded FPS' =>
               'Frames decoded per second, before display refresh',

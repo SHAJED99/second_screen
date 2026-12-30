@@ -56,7 +56,7 @@ acceleration. On return, the Windows pointer appears at the phone pointer's heig
 
 ## Stream an extended monitor
 
-Connect one authorised, unlocked phone with viewer **0.16** installed.
+Connect one authorised, unlocked phone with viewer **0.17** installed.
 The **TabBridge USB** icon opens connection instructions. Start streaming
 from Windows. The top-right FPS badge counts Android MediaCodec render
 callbacks each second. The display compositor may show fewer frames.
@@ -85,6 +85,8 @@ Extend can reuse an inactive MttVDD output with a TabBridge profile. It never
 installs MttVDD or changes third-party profiles. If unavailable, TabBridge
 uses the existing Amyuni output. Turn off the switch to select Amyuni. To uninstall it, remove the MikeTheTech Virtual Display
 Driver in Device Manager after disconnecting and remove only the TabBridge profile.
+Locking Windows or an administrator prompt pauses the picture. It returns by
+itself afterwards. A display lost for 15 seconds while unlocked ends the session.
 VIEWPORT lines show the usable Android dimensions and STATS
 shows encoded width, height, FPS, Mbps and decoder acknowledgement time in ms.
 

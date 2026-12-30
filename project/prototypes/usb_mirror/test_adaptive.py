@@ -115,6 +115,15 @@ class PointerTests(unittest.TestCase):
             self.pointer.handle(0xc0000000)
         self.api.mouse_event.assert_not_called()
 
+    def test_a_nudge_from_the_pc_mouse_is_harmless(self):
+        def nudged():
+            x, y = self.api.SetCursorPos.call_args.args[0]
+            return x + 3, y
+        self.api.GetCursorPos.side_effect = nudged
+        for word in (0xc2100100, 0xc3200200, 0xc4200200):
+            self.pointer.handle(word)
+        self.assertEqual(self.buttons(), [2, 4])
+
     def test_double_tap_snaps_only_nearby_clicks(self):
         self.pointer.handle(0xc0800800)
         self.pointer.handle(0xc0810802)

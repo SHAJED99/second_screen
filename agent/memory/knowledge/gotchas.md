@@ -21,3 +21,4 @@ in `harness/stacks/<stack>/gotchas.md` instead.
 | `h264.adb` raises when the last `grep` in a shell command finds nothing | an optional setting stops the session | end the command with `; true` |
 | Mirroring tools such as scrcpy can add a display listed before display 0 | the first `cur=` in `dumpsys window displays` is the wrong screen | select the `mDisplayId=0` block |
 | The selene test phone reboots with `2sec_reboot`, even under light use | looks like a USB drop in TabBridge | check `getprop persist.sys.boot.reason.history`; battery reads 4.59 V at 58% |
+| Amyuni loses its enabled monitor when Windows restarts | `EnumDisplaySettings` fails and the first Extend needs an admin prompt | `ensure_driver` runs `enableidd 1` elevated; expected |

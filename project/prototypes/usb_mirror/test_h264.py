@@ -4,6 +4,8 @@ import contextlib
 import io
 import socket
 import struct
+import sys
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -25,14 +27,50 @@ class EncoderTest(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("-async_depth")+1], "1")
         self.assertNotIn("qsv=q@dx", cmd)
 
-    def test_unavailable_devices_fall_back_to_cpu(self):
-        with patch.object(h264.Path, "is_file", return_value=True), patch.object(
-                h264.subprocess, "Popen") as launch:
-            proc = launch.return_value.__enter__.return_value
-            proc.stdout.peek.side_effect = [b"", b"", b"video"]
-            with h264.encoder(720, 1152, 60):
-                self.assertIn("libx264", launch.call_args.args[0])
-            self.assertEqual(proc.terminate.call_count, 3)
+    def run_encoders(self, scripts):
+        """Replace FFmpeg with small programs, one for each backend."""
+        prelude = ("import sys,time,struct\n"
+                   "o=sys.stdout.buffer\n"
+                   "head=b'RIFF'+b'\\xff'*4+b'AVI '+b'LIST'+b'\\xff'*4+b'movi'\n"
+                   "frame=b'\\0\\0\\0\\1\\x67a\\0\\0\\0\\1\\x68b\\0\\0\\0\\1\\x65c'\n"
+                   "def put(d): o.write(b'00dc'+struct.pack('<I',len(d))+d+b'\\0'*(len(d)&1)); o.flush()\n")
+        self.tried = []
+
+        def command(width, height, fps, display, backend):
+            self.tried.append(backend)
+            return [sys.executable, "-c", prelude + scripts[backend]]
+        for item in (patch.object(h264, "working", None),
+                     patch.object(h264, "encoder_order", return_value=list(scripts)),
+                     patch.object(h264, "encoder_command", side_effect=command)):
+            item.start()
+            self.addCleanup(item.stop)
+
+    def test_only_an_encoder_with_a_valid_frame_is_used(self):
+        self.run_encoders({"missing": "", "header only": "o.write(head)",
+                           "stalled": "o.write(head);o.flush();time.sleep(20)",
+                           "invalid": "o.write(head);put(b'junk');time.sleep(20)",
+                           "good": "o.write(head);put(frame);put(b'next');time.sleep(20)"})
+        with patch.object(h264, "FIRST_FRAME", 1.5):
+            with h264.encoder(720, 1152, 60) as frames:
+                self.assertIn(b"\x67a", next(frames))
+                self.assertEqual(next(frames), b"next")
+            self.assertEqual(self.tried[-1], "good")
+            self.tried.clear()
+            with h264.encoder(1152, 720, 60) as frames:
+                next(frames)
+            self.assertEqual(self.tried, ["good"])
+
+    def test_disconnect_interrupts_a_stalled_encoder(self):
+        self.run_encoders({"good": "o.write(head);put(frame);time.sleep(20)"})
+        stop = threading.Event()
+        with patch.object(h264, "stop_requested", stop):
+            began = h264.monotonic()
+            with h264.encoder(720, 1152, 60) as frames:
+                next(frames)
+                threading.Timer(.2, stop.set).start()
+                with self.assertRaises(KeyboardInterrupt):
+                    next(frames)
+            self.assertLess(h264.monotonic() - began, 3)
 
 
 class FramingTest(unittest.TestCase):

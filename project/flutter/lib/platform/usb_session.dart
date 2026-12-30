@@ -273,8 +273,9 @@ class Session extends ChangeNotifier {
       state = 'Waiting for the same phone to reconnect…';
       onPhone = false;
       clearStats();
-    } else if (text.startsWith('Quick Sync')) {
-      state = 'Starting CPU encoder…';
+    } else if (text == 'PAUSED') {
+      state = 'Paused. Unlock Windows or close the admin prompt.';
+      clearStats();
     } else if (text.startsWith('TabBridge:')) {
       error = text.substring(10).trim();
     } else if (text.contains(' fps -> ')) {

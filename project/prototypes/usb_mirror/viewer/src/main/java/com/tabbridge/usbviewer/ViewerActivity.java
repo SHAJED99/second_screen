@@ -217,7 +217,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
                 disconnect();
                 finish();
             }
-        }, 12000);
+        }, 30000); // Attaching a monitor and finding an encoder can be slow.
         stop = new Button(this);
         stop.setText(R.string.stop);
         stop.setOnClickListener(v -> finish());
@@ -317,6 +317,9 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
                 // The Windows sender closed the session.
             } catch (IOException | RuntimeException error) {
                 if (!stopping) {
+                    // Tell Windows this was a playback failure, not the user closing the app.
+                    if (error instanceof RuntimeException || "Decoder stalled".equals(error.getMessage()))
+                        reportFailure();
                     android.util.Log.w("TabBridgeViewer", "USB stream ended", error);
                     runOnUiThread(() -> Toast.makeText(this, R.string.ended,
                             Toast.LENGTH_SHORT).show());
@@ -400,6 +403,12 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
         super.onStop();
     }
 
+    private void reportFailure() {
+        DataOutputStream out = control;
+        if (out == null || stopping) return;
+        try { synchronized (out) { out.writeInt(-4); } } catch (IOException ignored) {}
+    }
+
     private void disconnect() {
         stopping = true;
         control = null;
@@ -452,7 +461,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
         int uid = socket.getPeerCredentials().getUid();
         if (stopping || (uid != 2000 && uid != 0)) return;
         // Windows may still be attaching the virtual monitor and starting FFmpeg.
-        socket.setSoTimeout(20000);
+        socket.setSoTimeout(30000);
         DataOutputStream out = new DataOutputStream(socket.getOutputStream());
         out.write(token.getBytes(StandardCharsets.US_ASCII));
         DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
@@ -507,7 +516,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
                 codec.configure(format, surface, null, 0);
                 codec.start();
             }
-            socket.setSoTimeout(8000);
+            socket.setSoTimeout(15000);
             codec.setOnFrameRenderedListener((decoder, pts, time) -> {
                 if (status.getVisibility() == View.VISIBLE) {
                     status.setVisibility(View.GONE);
@@ -545,6 +554,7 @@ public final class ViewerActivity extends Activity implements TextureView.Surfac
                     synchronized (out) { out.writeInt((int) ((info.presentationTimeUs * fps + 500000) / 1000000)); }
                 }
             } catch (IOException | RuntimeException failure) {
+                if (failure instanceof RuntimeException && draining.get()) reportFailure();
                 disconnect();
             }
         }, "AVC output");

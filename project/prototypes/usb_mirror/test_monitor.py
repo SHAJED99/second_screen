@@ -101,4 +101,36 @@ class PlacementTests(unittest.TestCase):
                  contextlib.nullcontext(iter([b"before"])),contextlib.nullcontext(iter([b"after"]))]):
             with contextlib.closing(h264.live_frames(VIRTUAL,60)) as live:
                 self.assertEqual(next(live), (VIRTUAL,b"before"))
+                self.assertEqual(next(live), (VIRTUAL,None))
+                self.assertEqual(next(live), (moved,None))
                 self.assertEqual(next(live), (moved,b"after"))
+
+    def outage(self, available, now):
+        """One frame, then a capture that never returns."""
+        import contextlib
+        import h264
+        clock = iter(now)
+        stop = MagicMock(**{"is_set.return_value": False})
+        for item in (patch.object(h264, "refresh_extended", return_value=VIRTUAL),
+                     patch.object(h264, "stop_requested", stop),
+                     patch.object(h264, "desktop_available", return_value=available),
+                     patch.object(h264, "monotonic", side_effect=lambda: next(clock)),
+                     patch.object(h264, "encoder", side_effect=[
+                         contextlib.nullcontext(iter([b"before"])), *[RuntimeError("lost")]*500])):
+            item.start()
+            self.addCleanup(item.stop)
+        live = h264.live_frames(VIRTUAL, 60)
+        self.addCleanup(live.close)
+        self.assertEqual(next(live), (VIRTUAL, b"before"))
+        return live
+
+    def test_a_locked_desktop_keeps_the_session(self):
+        live = self.outage(False, range(100000))
+        for _ in range(100):
+            self.assertEqual(next(live), (VIRTUAL, None))
+
+    def test_a_display_that_never_returns_ends_the_session(self):
+        live = self.outage(True, range(100000))
+        with self.assertRaisesRegex(RuntimeError, "lost"):
+            for _ in range(100):
+                self.assertEqual(next(live), (VIRTUAL, None))

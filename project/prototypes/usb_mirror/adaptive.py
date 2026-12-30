@@ -166,7 +166,10 @@ class Pointer:
             else:
                 self.last_tap = now, point
         api.SetCursorPos(point)
-        if api.GetCursorPos() != point:
+        x, y = api.GetCursorPos()
+        left, top, right, bottom = self.display.bounds
+        # The PC mouse may nudge it, but a click must stay on the virtual display.
+        if op != self.UP and not (left <= x < right and top <= y < bottom):
             raise RuntimeError("Pointer left the virtual display")
         if op in (self.DOWN, self.TAP):
             api.mouse_event(2, 0, 0)
