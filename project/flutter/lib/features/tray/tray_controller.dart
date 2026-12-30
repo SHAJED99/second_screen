@@ -137,6 +137,9 @@ class TrayController with TrayListener, WindowListener {
     await windowManager.focus();
   }
 
+  /// Lets an update close the app the same way as the tray menu.
+  Future<void> exit() => _exit();
+
   Future<void> _exit() async {
     await onExitRequested?.call();
     await dispose();

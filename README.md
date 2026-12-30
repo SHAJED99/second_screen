@@ -1,5 +1,7 @@
 # TabBridge
 
+![TabBridge on a monitor and a phone](project/flutter/assets/thumbnail.png)
+
 Use an Android phone or tablet as a second Windows display over USB, or mirror your main monitor.
 
 **[Download TabBridge for Windows x64](https://github.com/SHAJED99/second_screen/releases/latest/download/TabBridge-Setup-Windows-x64.exe)** · [All releases and checksums](https://github.com/SHAJED99/second_screen/releases)
@@ -34,6 +36,16 @@ Existing driver configurations are preserved. A PC may need the phone
 manufacturer's USB driver before Windows can see the phone through ADB.
 See [Windows build notes](project/packaging/windows/README.md).
 
+## Share and update
+
+**Share** in the dashboard copies a message with the download link, or opens
+WhatsApp, Telegram or email. The link always downloads the latest version.
+
+TabBridge asks GitHub for a newer release when it starts and every 12 hours.
+**Update** shows the result. **Update now** downloads the installer, checks its
+SHA-256 against GitHub, ends any phone session and opens the installer.
+Updates reuse the FFmpeg copy that is already installed.
+
 ## Input Only
 
 Use the PC mouse and keyboard in Android's own apps, with no video, viewer app
@@ -56,7 +68,7 @@ acceleration. On return, the Windows pointer appears at the phone pointer's heig
 
 ## Stream an extended monitor
 
-Connect one authorised, unlocked phone with viewer **0.17** installed.
+Connect one authorised, unlocked phone with viewer **0.18** installed.
 The **TabBridge USB** icon opens connection instructions. Start streaming
 from Windows. The top-right FPS badge counts Android MediaCodec render
 callbacks each second. The display compositor may show fewer frames.

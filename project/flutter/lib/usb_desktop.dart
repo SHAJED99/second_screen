@@ -1,10 +1,13 @@
+import 'dart:io' show exit;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 import 'features/tray/tray_controller.dart';
 
 import 'app/theme.dart';
+import 'platform/updates.dart';
 import 'platform/usb_session.dart';
+import 'usb_share.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,18 +21,29 @@ Future<void> main(List<String> args) async {
   await tray.install();
   s.tray = tray;
   s.init();
-  runApp(Desktop(s));
+  final updates = Updates()
+    ..exitApp = () async {
+      try {
+        await tray.exit().timeout(const Duration(seconds: 15));
+      } catch (_) {}
+      // The installer is waiting, so never stay half closed.
+      exit(0);
+    };
+  updates.init();
+  runApp(Desktop(s, updates: updates));
 }
 
 class Desktop extends StatelessWidget {
-  const Desktop(this.s, {super.key});
+  Desktop(this.s, {super.key, Updates? updates})
+    : updates = updates ?? Updates();
   final Session s;
+  final Updates updates;
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: UsbTheme.dark(),
     home: ListenableBuilder(
-      listenable: s,
+      listenable: Listenable.merge([s, updates]),
       builder: (context, _) => Scaffold(
         body: Center(
           child: SingleChildScrollView(
@@ -49,28 +63,57 @@ class Desktop extends StatelessWidget {
                       const SizedBox(width: 10),
                       label('TabBridge', 22, UsbTheme.white, true),
                       const SizedBox(width: 8),
-                      label('v0.18.3', 12, UsbTheme.muted, false),
-                      const Spacer(),
-                      Icon(
-                        s.device.isEmpty
-                            ? Icons.usb_off_rounded
-                            : Icons.usb_rounded,
-                        size: 19,
-                        color: s.device.isEmpty
-                            ? UsbTheme.muted
-                            : UsbTheme.mint,
-                      ),
-                      const SizedBox(width: 7),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 290),
-                        child: Text(
-                          s.device.isEmpty ? 'USB disconnected' : s.device,
-                          overflow: TextOverflow.ellipsis,
-                          style: UsbTheme.text.copyWith(
-                            color: s.device.isEmpty
-                                ? UsbTheme.muted
-                                : UsbTheme.mint,
+                      label('v$appVersion', 12, UsbTheme.muted, false),
+                      const SizedBox(width: 12),
+                      if (updates.available)
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 36),
                           ),
+                          onPressed: () => showUpdate(context, updates),
+                          icon: const Icon(Icons.download_rounded, size: 18),
+                          label: Text('Update to v${updates.latest}'),
+                        )
+                      else
+                        TextButton.icon(
+                          onPressed: () => showUpdate(context, updates),
+                          icon: const Icon(Icons.update_rounded, size: 18),
+                          label: const Text('Update'),
+                        ),
+                      TextButton.icon(
+                        onPressed: () => showShare(context),
+                        icon: const Icon(Icons.share_outlined, size: 18),
+                        label: const Text('Share'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Icon(
+                              s.device.isEmpty
+                                  ? Icons.usb_off_rounded
+                                  : Icons.usb_rounded,
+                              size: 19,
+                              color: s.device.isEmpty
+                                  ? UsbTheme.muted
+                                  : UsbTheme.mint,
+                            ),
+                            const SizedBox(width: 7),
+                            Flexible(
+                              child: Text(
+                                s.device.isEmpty
+                                    ? 'USB disconnected'
+                                    : s.device,
+                                overflow: TextOverflow.ellipsis,
+                                style: UsbTheme.text.copyWith(
+                                  color: s.device.isEmpty
+                                      ? UsbTheme.muted
+                                      : UsbTheme.mint,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 12),

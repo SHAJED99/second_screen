@@ -61,6 +61,7 @@ flutter:
 
   assets:
     - windows/runner/resources/app_icon.ico
+    - assets/thumbnail.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

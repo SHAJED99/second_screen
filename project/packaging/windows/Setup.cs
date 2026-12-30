@@ -17,10 +17,25 @@ class Setup {
         const string expectedExe = "1D35E1B0D9E7374662035D71997F4EB2BFD8157AA3271CF5D5554B4889DFC2BE";
         string archive = Path.Combine(folder, "encoder.zip");
         string exe = Path.Combine(folder, "engine", "ffmpeg.exe");
+        // An update can reuse the verified copy from an installed version.
+        foreach (string installed in Directory.GetDirectories(Path.GetDirectoryName(folder))) {
+            string copy = Path.Combine(installed, "engine", "ffmpeg.exe");
+            if (!File.Exists(copy)) continue;
+            try {
+                File.Copy(copy, exe, true);
+                File.SetAttributes(exe, FileAttributes.Normal);
+                using (var hash = SHA256.Create())
+                using (var file = File.OpenRead(exe))
+                    if (BitConverter.ToString(hash.ComputeHash(file)).Replace("-", "") == expectedExe) return;
+            } catch (IOException) {
+            } catch (UnauthorizedAccessException) {
+            }
+            if (File.Exists(exe)) File.Delete(exe);
+        }
         try {
             System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
             using (var client = new System.Net.WebClient()) {
-                client.Headers["User-Agent"] = "TabBridge-Setup/0.18.3";
+                client.Headers["User-Agent"] = "TabBridge-Setup/0.19.0";
                 client.DownloadFile(url, archive);
             }
             using (var hash = SHA256.Create())
@@ -57,6 +72,10 @@ class Setup {
         bool owner;
         using (var mutex = new Mutex(true, @"Local\TabBridgeSetup", out owner)) {
             if (!owner) return 1;
+            // The app starts this installer for an update, then closes itself.
+            if (Array.IndexOf(args, "--update") >= 0)
+                for (int i = 0; i < 120 && FindWindow("FLUTTER_RUNNER_WIN32_WINDOW", "TabBridge USB") != IntPtr.Zero; i++)
+                    Thread.Sleep(250);
             while (FindWindow("FLUTTER_RUNNER_WIN32_WINDOW", "TabBridge USB") != IntPtr.Zero) {
                 if (MessageBox.Show("Disconnect TabBridge, right-click its system tray icon and choose Exit. Then click Retry to install the update.",
                         "Exit TabBridge before updating", MessageBoxButtons.RetryCancel,
@@ -70,7 +89,7 @@ class Setup {
             };
             var title = new Label { Text = "TabBridge USB", ForeColor = Color.FromArgb(104,230,203),
                 Font = new Font("Segoe UI", 19, FontStyle.Bold), AutoSize = true, Left = 26, Top = 24 };
-            var status = new Label { Text = "Installing the Windows app?", ForeColor = Color.White,
+            var status = new Label { Text = "Installing the Windows app...", ForeColor = Color.White,
                 Font = new Font("Segoe UI", 11), AutoSize = true, Left = 28, Top = 79 };
             var progress = new ProgressBar { Left = 30, Top = 124, Width = 400, Height = 9,
                 Style = ProgressBarStyle.Marquee };
@@ -79,11 +98,11 @@ class Setup {
             ui.Shown += async delegate {
                 try {
 #if PUBLIC_RELEASE
-                    status.Text = "Downloading and verifying FFmpeg from GitHub (197 MB)...";
+                    status.Text = "Installing. First-time setup downloads FFmpeg (197 MB)...";
 #endif
                     string folder = await Task.Run(() => Extract());
                     string exe = Path.Combine(folder, "tabbridge.exe");
-                    status.Text = "Opening device setup?";
+                    status.Text = "Opening device setup...";
                     Link(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "TabBridge USB.lnk"), exe);
                     Link(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "TabBridge USB.lnk"), exe);
                     string startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "TabBridge USB.lnk");

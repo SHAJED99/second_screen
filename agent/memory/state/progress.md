@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Progress
@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-12-30 | FE-08 v0.19.0 | tested | Share dialog, in-app Update from GitHub releases (SHA-256 checked, FFmpeg reused), thumbnail. Full update on an installed PC not tried yet. v0.18.3 was published on GitHub. |
 | 2026-12-30 | Extend review v0.18.3 | tested | A locked Windows, admin prompt, stalled encoder, frozen phone or PC mouse nudge no longer ends the session. Encoder accepted only after a valid frame. Viewer 0.17. Live on an Android 15 emulator with the main screen as source; the Amyuni monitor, a real lock and a real phone are untested |
 | 2026-12-30 | INT-04 v0.18.2 | tested | Smoother pointer: Android's acceleration is cancelled, no SurfaceFlinger polling, parked corner for one-jump arrival, height kept on return. Five Codex review rounds, last one clean. Live on an Android 15 emulator, both sides, with click, drag, scroll, typing, rotation. Selene kept rebooting (`2sec_reboot`), so the final build is untested on a real phone |
 | 2026-12-29 | INT-04 v0.18.1 | tested | Light and slow pushes failed to cross because a pause at the edge reset the push. Fixed; the pointer now arrives at the same height, and a dropped link resumes while locked. USB dropped several times on selene at 1% battery, cause not confirmed. Retest when charged. |

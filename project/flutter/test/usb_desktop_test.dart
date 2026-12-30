@@ -1,3 +1,4 @@
+import 'package:tabbridge/platform/updates.dart';
 import 'package:tabbridge/platform/usb_session.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
@@ -63,24 +64,23 @@ void main() {
     expect(s.requestMtt, isFalse);
   });
 
-  if (const bool.fromEnvironment('PREVIEW')) {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    setUpAll(() async {
-      for (final entry in {
-        'Segoe UI': 'C:/Windows/Fonts/segoeui.ttf',
-        'MaterialIcons':
-            '.fvm/flutter_sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-      }.entries) {
-        final font = FontLoader(entry.key)
-          ..addFont(
-            File(
-              entry.value,
-            ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
-          );
-        await font.load();
-      }
-    });
-  }
+  // The test font draws wide squares, so layouts need the real fonts.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    for (final entry in {
+      'Segoe UI': 'C:/Windows/Fonts/segoeui.ttf',
+      'MaterialIcons':
+          '.fvm/flutter_sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    }.entries) {
+      final font = FontLoader(entry.key)
+        ..addFont(
+          File(
+            entry.value,
+          ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+        );
+      await font.load();
+    }
+  });
   testWidgets('Dashboard modes, touch, settings and metrics', (tester) async {
     tester.view.physicalSize = const Size(980, 650);
     tester.view.devicePixelRatio = 1;
@@ -198,6 +198,74 @@ void main() {
     await tester.tap(find.text('Open dashboard'));
     await tester.pumpAndSettle();
     expect(find.text('Waiting for a phone'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Share and Update fit the smallest window', (tester) async {
+    tester.view.physicalSize = const Size(820, 610);
+    tester.view.devicePixelRatio = 1;
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    final s = TestSession()..device = 'A phone with a very long model name 5G';
+    final u = Updates();
+    await tester.pumpWidget(Desktop(s, updates: u));
+    await tester.pumpAndSettle();
+    expect(find.text('Update'), findsOneWidget);
+    u.latest = '99.10.10';
+    u.phase = UpdatePhase.available;
+    s.refresh();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Share'));
+    if (const bool.fromEnvironment('PREVIEW')) {
+      await tester.pump();
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/thumbnail.png'),
+          tester.element(find.text('Share TabBridge')),
+        ),
+      );
+    }
+    await tester.pumpAndSettle();
+    if (const bool.fromEnvironment('PREVIEW')) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../build/share.png'),
+      );
+    }
+    await tester.tap(find.text('Copy message'));
+    await tester.tap(find.text('Copy download link'));
+    await tester.pumpAndSettle();
+    expect(copied, [shareMessage, downloadUrl]);
+    expect(shareMessage, contains(downloadUrl));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Update to v99.10.10'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update now'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    u.error = 'The download failed. Try again.';
+    await tester.tap(find.text('Update to v99.10.10'));
+    await tester.pumpAndSettle();
+    expect(find.text('The download failed. Try again.'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
+    if (const bool.fromEnvironment('PREVIEW')) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../build/update.png'),
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 }
