@@ -51,8 +51,8 @@ Disconnecting USB also returns control.
 - Android may hide its on-screen keyboard while connected.
 - Media keys stay on Windows.
 
-TabBridge reads the pointer position from Android to return at the edge. If a
-version does not report it, returning can need extra movement.
+The phone pointer follows the mouse in proportion: TabBridge cancels Android's own
+acceleration. On return, the Windows pointer appears at the phone pointer's height.
 
 ## Stream an extended monitor
 

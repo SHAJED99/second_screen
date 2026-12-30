@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-12-30 | INT-04 v0.18.2 | tested | Smoother pointer: Android's acceleration is cancelled, no SurfaceFlinger polling, parked corner for one-jump arrival, height kept on return. Five Codex review rounds, last one clean. Live on an Android 15 emulator, both sides, with click, drag, scroll, typing, rotation. Selene kept rebooting (`2sec_reboot`), so the final build is untested on a real phone |
 | 2026-12-29 | INT-04 v0.18.1 | tested | Light and slow pushes failed to cross because a pause at the edge reset the push. Fixed; the pointer now arrives at the same height, and a dropped link resumes while locked. USB dropped several times on selene at 1% battery, cause not confirmed. Retest when charged. |
 | 2026-12-29 | INT-04 | tested | Input Only mode (v0.18): UHID over adb, edge crossing, dashboard. Live on selene (Android 13) from both sides, moves and Shift only. Clicks, typing in apps, unplug and other phones still need a hands-on check. User-process hooks; D-10 stays open. No AOA fallback. |
 | 2026-12-27 | v0.16 - v0.17 | released | From git and session records: adaptive display, Fit split screen, public GitHub release v0.17.0. Fit split screen not confirmed on SRPPC4. |

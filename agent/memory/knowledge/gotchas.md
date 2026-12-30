@@ -17,4 +17,7 @@ in `harness/stacks/<stack>/gotchas.md` instead.
 | AOA accessory session is single-owner | all AOA control requests return success yet the accessory stays with whoever holds it (spacedesk here) | check `adb shell dumpsys usb` -> current_accessory before assuming a takeover worked |
 | PowerShell 5.1 has no [ushort] accelerator, and 0xC0000000 parses as a negative int | Add-Type/P-Invoke calls fail with confusing cast errors | use [uint16] and [uint32]3221225472 |
 | toybox `dd` on Android 13 has no `iflag=fullblock` | UHID needs one whole event per write, and USB splits the stream | use different sizes, `dd ibs=4096 obs=512`, which regroups output |
-| Android accelerates relative mouse input up to 3x | the pointer position cannot be summed from sent moves | read the `Sprite` layer `pos` from `dumpsys SurfaceFlinger` (about 80 ms) |
+| Android accelerates relative mouse input: up to 3x to Android 14, up to 9.6x from 15 | movement surges, and sent moves do not sum to a position | `input_only.Curve` mirrors AOSP `VelocityControl` and cancels it; history clears after 40 ms without movement |
+| `h264.adb` raises when the last `grep` in a shell command finds nothing | an optional setting stops the session | end the command with `; true` |
+| Mirroring tools such as scrcpy can add a display listed before display 0 | the first `cur=` in `dumpsys window displays` is the wrong screen | select the `mDisplayId=0` block |
+| The selene test phone reboots with `2sec_reboot`, even under light use | looks like a USB drop in TabBridge | check `getprop persist.sys.boot.reason.history`; battery reads 4.59 V at 58% |

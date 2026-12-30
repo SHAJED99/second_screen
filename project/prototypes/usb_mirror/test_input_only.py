@@ -1,4 +1,4 @@
-import subprocess
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -13,12 +13,12 @@ class ControlTests(unittest.TestCase):
     def setUp(self):
         self.sent = []
         self.states = []
-        self.control = Control(self.sent.append, span=1080, notify=self.states.append)
+        self.control = Control(self.sent.append, notify=self.states.append)
 
     def cross(self):
         self.assertTrue(self.control.move((1960, 500), (1919, 500), DESKTOP))
         self.assertTrue(self.control.phone)
-        self.control.far = 0
+        self.control.x = 0
         self.sent.clear()
 
     def shift(self, dx, dy=0):
@@ -44,33 +44,21 @@ class ControlTests(unittest.TestCase):
         self.assertTrue(self.control.move((2000, 10), (1919, 10), DESKTOP))
 
     def test_pointer_arrives_inside_the_edge_at_the_same_height(self):
-        self.control.size = (1080, 2400)
         self.control.move((1960, 270), (1919, 270), DESKTOP)
-        slam = input_only.SLAM
-        self.assertEqual(self.sent, [(0, -slam, -slam, 0, 0), (0, 20, 200, 0, 0)])
+        self.assertEqual(self.sent, [("place", 60.0, .25 * 2399)])
         self.shift(-50)
         self.assertTrue(self.control.phone)
 
-    def test_calibration_ignores_the_placeholder_position(self):
-        link = Mock()
-        with patch("input_only.sleep"), patch("input_only.pointer_distance",
-                                              side_effect=[None, 0.0, -11.25, -11.25]):
-            self.assertEqual(input_only.calibrate(link, "right"), -11.25)
-        with patch("input_only.sleep"), patch("input_only.pointer_distance", return_value=None):
-            self.assertIsNone(input_only.calibrate(link, "right"))
-
     def test_left_side_with_a_monitor_at_negative_coordinates(self):
-        control = Control(self.sent.append, side="left", span=1080)
+        control = Control(self.sent.append, side="left")
         desktop = (-1280, 0, 1920, 1080)
         self.assertFalse(control.move((-50, 500), (0, 500), desktop))
         self.assertTrue(control.move((-1320, 500), (-1280, 500), desktop))
-        self.assertGreater(self.sent[0][1], 0)
-        self.assertLess(self.sent[1][1], 0)
-        control.far = 0
+        self.assertEqual(self.sent[0][1], -60)
         control.move((-1320, 500), (-1280, 500), desktop)
-        self.assertEqual(control.far, 120)
+        self.assertEqual(control.x, 100)
         control.move((-1160, 500), (-1280, 500), desktop)
-        control.move((-1250, 500), (-1280, 500), desktop)
+        control.move((-1270, 500), (-1280, 500), desktop)
         self.assertFalse(control.phone)
 
     def test_drag_on_windows_does_not_cross(self):
@@ -79,28 +67,68 @@ class ControlTests(unittest.TestCase):
         self.assertFalse(self.control.button(0, False))
         self.cross()
 
-    def test_return_waits_until_the_pointer_must_be_at_the_edge(self):
+    def test_return_needs_a_push_past_the_edge(self):
         self.cross()
         self.shift(100)
-        self.assertEqual(self.control.far, 300)
-        self.shift(-299)
-        self.shift(-30)
+        self.shift(-100)
+        self.shift(-24)
+        self.shift(0, 3)
         self.assertTrue(self.control.phone)
-        self.shift(-30)
+        self.shift(-1)
         self.assertFalse(self.control.phone)
+        self.assertEqual(self.sent[-1], ("park", 1))
         self.assertEqual(self.states, [True, False])
 
-    def test_reading_shortens_the_return_but_keeps_later_movement(self):
+    def test_return_height_follows_the_phone_pointer(self):
         self.cross()
-        self.shift(300)
-        self.shift(-10)
-        before = self.control.away
-        self.shift(10)
-        self.control.measured(5, before)
-        self.assertEqual(self.control.far, 35)
-        self.shift(-40)
-        self.shift(-30)
-        self.assertFalse(self.control.phone)
+        self.control.y = 0
+        self.shift(100, 5000)
+        self.shift(-125)
+        self.assertEqual(self.control.back, (1918, 1079))
+        self.cross()
+        self.assertIsNone(self.control.back)
+        self.control.leave()
+        self.assertIsNone(self.control.back)
+
+    def test_rotation_puts_the_pointer_back(self):
+        self.control.resize((2400, 1080))
+        self.assertEqual(self.sent, [("park", 1)])
+        self.cross()
+        self.control.x, self.control.y = 240, 540
+        self.control.button(0, True)
+        self.control.resize((1080, 2400))
+        self.assertEqual(self.control.size, (2400, 1080))
+        self.sent.clear()
+        self.control.button(0, False)
+        self.assertEqual(self.sent, [(0, 0, 0, 0, 0), ("park", 1), ("place", 108, 1200)])
+        self.control.resize((1080, 2400))
+        self.control.resize(None)
+        self.assertEqual(len(self.sent), 3)
+
+    def test_coming_back_from_an_edge_is_not_joined_with_the_push(self):
+        self.cross()
+        self.control.x = 1070
+        for dx in (100, 100, -100):
+            self.shift(dx)
+        self.assertEqual(self.control.x, 979)
+        self.assertEqual(self.sent, [(0, 100, 0, 0, 0), (0, 100, 0, 0, 0), ("split",),
+                                     (0, -100, 0, 0, 0)])
+        self.control.x, self.control.y = 1070, 5
+        self.sent.clear()
+        self.shift(100, -100)
+        self.shift(-100, -100)
+        self.assertEqual(self.sent[1], ("split",))
+
+    def test_sliding_out_of_a_corner_does_not_cross(self):
+        self.assertFalse(self.control.move((1999, 10), (1919, 10), DESKTOP))
+        self.assertFalse(self.control.move((1919, 60), (1919, 10), DESKTOP))
+        self.assertFalse(self.control.move((1920, 60), (1919, 60), DESKTOP))
+
+    def test_speed_scales_movement(self):
+        self.cross()
+        self.control.speed = 2.5
+        self.shift(10, 4)
+        self.assertEqual(self.sent, [(0, 25.0, 10.0, 0, 0)])
 
     def test_drag_on_phone_does_not_return(self):
         self.cross()
@@ -108,6 +136,9 @@ class ControlTests(unittest.TestCase):
         self.shift(-500)
         self.assertTrue(self.control.phone)
         self.control.button(0, False)
+        # Pressing against the edge during the drag must not count afterwards.
+        self.shift(-24)
+        self.assertTrue(self.control.phone)
         self.shift(-1)
         self.assertFalse(self.control.phone)
 
@@ -116,7 +147,7 @@ class ControlTests(unittest.TestCase):
         for key in (CTRL, ALT, SPACE):
             self.assertTrue(self.control.key(*key, True))
         self.assertFalse(self.control.phone)
-        self.assertEqual(self.sent[-1], b"\x02" + bytes(8))
+        self.assertEqual(self.sent[-2:], [b"\x02" + bytes(8), ("park", 1)])
         for key in (SPACE, ALT, CTRL):
             self.assertTrue(self.control.key(*key, False))
         self.assertFalse(self.control.key(*CTRL, True))
@@ -168,25 +199,132 @@ class WireTests(unittest.TestCase):
                                      (0x45, True, 0x53), (0x53, False, 0x63), (0x44, False, 0x43)):
             self.assertEqual(input_only.usage(scan, extended), code)
 
-    def test_distance_from_each_edge(self):
-        text = "+ BufferStateLayer (Sprite#119) uid=1000\n z=1, pos=(1068.75,50), size\ncur=1080x"
-        with patch("h264.adb", return_value=text):
-            self.assertEqual(input_only.pointer_distance("right"), 1068.75)
-            self.assertEqual(input_only.pointer_distance("left"), 11.25)
-        for reply in ("", text + text):
-            with patch("h264.adb", return_value=reply):
-                self.assertIsNone(input_only.pointer_distance("right"))
-        with patch("h264.adb", side_effect=subprocess.TimeoutExpired("adb", 10)):
-            self.assertIsNone(input_only.pointer_distance("right"))
-
     def test_queued_moves_join_but_clicks_keep_their_order(self):
         link = input_only.Link.__new__(input_only.Link)
         link.queue, link.ready = input_only.deque(), input_only.threading.Condition()
-        for item in ((0, 1, 2, 0, 0), (0, 3, 4, 0, 0), (1, 0, 0, 0, 0), (0, 0, 0, 0, 0),
-                     (0, -input_only.SLAM, 0, 0, 0), (0, 5, 0, 0, 0)):
+        for item in ((0, 1, 2, 0, 0), (0, 3, 4, 0, 0), (1, 0, 0, 0, 0), (1, 5, 0, 0, 0),
+                     (1, -7, 0, 0, 0), (0, 0, 0, 0, 0), ("park", 1), ("place", 60.0, 1.0),
+                     (0, 5, 0, 0, 0), (0, 0, 0, 1, 0), (0, 5, 0, 0, 0)):
             link.send(item)
-        self.assertEqual(list(link.queue), [(0, 4, 6, 0, 0), (1, 0, 0, 0, 0), (0, 0, 0, 0, 0),
-                                            (0, -input_only.SLAM, 0, 0, 0), (0, 5, 0, 0, 0)])
+        self.assertEqual(list(link.queue), [
+            (0, 4, 6, 0, 0), (1, 0, 0, 0, 0), (1, -2, 0, 0, 0), (0, 0, 0, 0, 0),
+            ("park", 1), ("place", 60.0, 1.0), (0, 5, 0, 0, 0), (0, 0, 0, 1, 0), (0, 5, 0, 0, 0)])
+
+
+class CurveTests(unittest.TestCase):
+    def test_gain_at_known_speeds(self):
+        ratio = input_only.classic()
+        self.assertEqual([ratio(v) for v in (100, 500, 1750, 3000, 9000)], [1, 1, 2, 3, 3])
+        ratio = input_only.ballistic()
+        self.assertAlmostEqual(ratio(0), .64 * 3.19)
+        self.assertAlmostEqual(ratio(1e9), .64 * 15.04, 3)
+        self.assertAlmostEqual(ratio(32.003 * 800 / 25.4), .64 * (4.79 - 51.254 / 32.003), 3)
+
+    def test_steady_speed_is_measured_exactly(self):
+        curve = input_only.Curve(input_only.classic())
+        for step in range(30):
+            moved = curve.send(step * input_only.TICK, 7, 0)
+        self.assertAlmostEqual(moved[0], 14)
+
+    def test_pointer_follows_the_hand_without_acceleration(self):
+        for ratio in (input_only.classic(), input_only.ballistic(), input_only.ballistic(-7)):
+            for step in (2, 9, 40):
+                curve, owed, total = input_only.Curve(ratio), 0.0, 0.0
+                for tick in range(60):
+                    owed += step
+                    counts = curve.counts(tick * input_only.TICK, owed, 0)
+                    moved = curve.send(tick * input_only.TICK, *counts)[0]
+                    owed, total = owed - moved, total + moved
+                    self.assertLess(abs(owed), 10)
+                self.assertAlmostEqual(total, step * 60, delta=10)
+
+    def test_turning_upside_down_is_a_rotation(self):
+        sizes = []
+        for turn in ("90", "270"):
+            with patch("h264.adb", return_value=f"cur=2400x1080\nmCurrentRotation=ROTATION_{turn}"):
+                sizes.append(input_only.screen_size())
+        sent = []
+        control = Control(sent.append, size=sizes[0])
+        control.resize(sizes[0])
+        self.assertEqual(sent, [])
+        control.resize(sizes[1])
+        self.assertEqual(sent, [("park", 1)])
+
+    def test_settings_choose_the_curve(self):
+        line = ("PointerVelocityControlParameters: scale=2.000, lowThreshold=500.000, "
+                "highThreshold=3000.000, acceleration=3.000")
+        for text, slow, fast in ((f"33\n0\nnull\n{line}", 2, 6), ("34\nnull\nnull", 1, 3),
+                                 (f"35\n0\nnull\n{line}", .64 * 3.19, .64 * 15.04),
+                                 ("36\n-7\n1", .064 * 3.19, .064 * 15.04), ("36\n7\n0", 3.5, 3.5)):
+            with patch("h264.adb", return_value=text) as adb:
+                ratio = input_only.pointer_curve()
+                # Without this, adb reports failure when the last grep finds nothing.
+                self.assertTrue(adb.call_args.args[1].endswith("; true"))
+                self.assertAlmostEqual(ratio(0), slow)
+                self.assertAlmostEqual(ratio(1e9), fast, 3)
+
+
+class WriterTests(unittest.TestCase):
+    """Runs the real writer thread against a recorded pipe."""
+    def run_link(self, *items, ratio=input_only.classic()):
+        link = input_only.Link.__new__(input_only.Link)
+        link.curve = input_only.Curve(ratio)
+        link.queue, link.ready = input_only.deque(), threading.Condition()
+        link.closed, link.process = threading.Event(), Mock()
+        writes = []
+        link.process.stdin.write.side_effect = lambda data: writes.append(
+            (input_only.perf_counter(), data))
+        thread = threading.Thread(target=link.write, daemon=True)
+        thread.start()
+        for item in items:
+            if isinstance(item, float):
+                threading.Event().wait(item)
+            else:
+                link.send(item)
+        threading.Event().wait(.15)
+        link.send(None)
+        thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertFalse(link.closed.is_set())
+        return writes
+
+    @staticmethod
+    def decode(data):
+        return input_only.struct.unpack("<BBhhbb", data[6:14])
+
+    def test_arrival_is_one_jump_and_movement_follows_at_once(self):
+        writes = self.run_link(("park", 1), .06, ("place", 60.0, 600.0), (0, 10, 0, 0, 0))
+        moves = [self.decode(data)[2:4] for _, data in writes]
+        self.assertEqual(moves[:2], [(-input_only.SLAM, -input_only.SLAM), (60, 600)])
+        self.assertLess(writes[2][0] - writes[1][0], .03)
+
+    def test_arrival_waits_until_android_forgets_the_parking_jump(self):
+        writes = self.run_link(("park", -1), ("place", -60.0, 600.0))
+        self.assertGreaterEqual(writes[1][0] - writes[0][0], .04)
+        self.assertEqual(self.decode(writes[1][1])[2:4], (-60, 600))
+
+    def test_movement_is_delivered_in_full_before_a_click(self):
+        writes = self.run_link((0, 3, 0, 0, 0), .02, (0, 4, 0, 0, 0), (1, 0, 0, 0, 0),
+                               (0, 0, 0, 0, 0), bytes(9))
+        reports = [self.decode(data) for _, data in writes if data[6] == 1]
+        self.assertEqual([r[1] for r in reports][-2:], [1, 0])
+        self.assertEqual(sum(r[2] for r in reports), 7)
+        self.assertEqual(writes[-1][1][4:6], b"\x09\0")
+
+    def test_a_remainder_smaller_than_one_count_does_not_spin(self):
+        writes = self.run_link((0, 5.8, 0, 0, 0), ratio=lambda speed: 4.0)
+        self.assertEqual([self.decode(data)[2] for _, data in writes], [1])
+
+    def test_a_release_is_sent_while_a_remainder_is_owed(self):
+        writes = self.run_link((1, 5.8, 0, 0, 0), (0, 0, 0, 0, 0), ratio=lambda speed: 4.0)
+        self.assertEqual([self.decode(data)[1:3] for _, data in writes], [(1, 1), (0, 0)])
+
+    def test_a_click_never_moves_the_pointer_or_waits_for_the_beat(self):
+        writes = self.run_link((0, 7.4, 0, 0, 0), (0, 3, 0, 0, 0), (1, 0, 0, 0, 0),
+                               (1, 0, 0, 1, 0), ratio=lambda speed: 1.0)
+        clicks = [self.decode(data) for _, data in writes if self.decode(data)[1]]
+        self.assertEqual([r[2:5] for r in clicks], [(0, 0, 0), (0, 0, 1)])
+        self.assertLess(writes[-1][0] - writes[0][0], input_only.TICK)
 
 
 if __name__ == "__main__":
