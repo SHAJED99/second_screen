@@ -38,8 +38,9 @@ See [Windows build notes](project/packaging/windows/README.md).
 
 ## Share and update
 
-**Share** in the dashboard copies a message with the download link, or opens
-WhatsApp, Telegram or email. The link always downloads the latest version.
+**Share** in the dashboard copies the [download page](https://shajed99.github.io/second_screen/)
+link, or opens WhatsApp, Telegram or email. The page always offers the latest
+version. Its source is `project/site`, published from the `gh-pages` branch.
 
 TabBridge asks GitHub for a newer release when it starts and every 12 hours.
 **Update** shows the result. **Update now** downloads the installer, checks its

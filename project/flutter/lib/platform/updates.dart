@@ -8,13 +8,12 @@ const appVersion = '0.19.0';
 
 const projectUrl = 'https://github.com/SHAJED99/second_screen';
 const setupName = 'TabBridge-Setup-Windows-x64.exe';
-const downloadUrl = '$projectUrl/releases/latest/download/$setupName';
 
-/// GitHub shows the project picture only for the project link, so it is first.
+/// The download page. Its source is project/site, published from gh-pages.
+const shareUrl = 'https://shajed99.github.io/second_screen/';
+
 const shareMessage =
-    'TabBridge: use an Android phone as a second Windows screen over USB.\n'
-    '$projectUrl\n\n'
-    'Download the latest version for Windows:\n$downloadUrl';
+    'TabBridge: use your Android phone as a second Windows screen.\n$shareUrl';
 
 /// Opens a web or mail link in the default Windows app.
 Future<bool> openLink(String url) async {

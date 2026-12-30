@@ -14,7 +14,7 @@ class ShareDialog extends StatefulWidget {
 }
 
 class _ShareDialogState extends State<ShareDialog> {
-  String status = 'The link always downloads the latest version.';
+  String status = '$shareUrl\nAlways offers the latest version.';
 
   Future<void> copy(String text, String done) async {
     try {
@@ -28,7 +28,7 @@ class _ShareDialogState extends State<ShareDialog> {
   Future<void> open(String url) async {
     final opened = await openLink(url);
     if (mounted && !opened) {
-      setState(() => status = 'Could not open it. Copy the message instead.');
+      setState(() => status = 'Could not open it. Copy the link instead.');
     }
   }
 
@@ -60,14 +60,9 @@ class _ShareDialogState extends State<ShareDialog> {
               runSpacing: 8,
               children: [
                 FilledButton.icon(
-                  onPressed: () => copy(shareMessage, 'Message copied.'),
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('Copy message'),
-                ),
-                TextButton.icon(
-                  onPressed: () => copy(downloadUrl, 'Download link copied.'),
+                  onPressed: () => copy(shareUrl, 'Link copied.'),
                   icon: const Icon(Icons.link_rounded, size: 18),
-                  label: const Text('Copy download link'),
+                  label: const Text('Copy link'),
                 ),
                 TextButton(
                   onPressed: () => open('https://wa.me/?text=$text'),
@@ -75,8 +70,8 @@ class _ShareDialogState extends State<ShareDialog> {
                 ),
                 TextButton(
                   onPressed: () => open(
-                    'https://t.me/share/url?url=${Uri.encodeComponent(projectUrl)}'
-                    '&text=${Uri.encodeComponent('Download for Windows: $downloadUrl')}',
+                    'https://t.me/share/url?url=${Uri.encodeComponent(shareUrl)}'
+                    '&text=${Uri.encodeComponent('Use your Android phone as a second Windows screen.')}',
                   ),
                   child: const Text('Telegram'),
                 ),

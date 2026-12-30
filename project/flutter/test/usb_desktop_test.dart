@@ -242,11 +242,10 @@ void main() {
         matchesGoldenFile('../build/share.png'),
       );
     }
-    await tester.tap(find.text('Copy message'));
-    await tester.tap(find.text('Copy download link'));
+    await tester.tap(find.text('Copy link'));
     await tester.pumpAndSettle();
-    expect(copied, [shareMessage, downloadUrl]);
-    expect(shareMessage, contains(downloadUrl));
+    expect(copied, [shareUrl]);
+    expect(shareMessage, endsWith(shareUrl));
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
