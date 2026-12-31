@@ -1,0 +1,6 @@
+TabBridge USB personal test build for Windows x64.
+The optional split-screen driver is VirtualDrivers MttVDD 26.12.3. See MttVDD-License.txt.
+The default virtual monitor driver is USB Mobile Monitor by Amyuni Technologies Inc.
+The free edition may display advertisements. See Amyuni-License.txt.
+FFmpeg N-121583-g4348bde2d2 is a separate executable from yt-dlp/FFmpeg-Builds.
+See FFmpeg-License.txt, Python-License.txt and NOTICE-android-platform-tools.txt.

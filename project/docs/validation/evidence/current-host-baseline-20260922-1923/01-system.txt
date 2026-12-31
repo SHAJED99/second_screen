@@ -1,0 +1,19 @@
+﻿captured        : 2026-09-22T19:26:10.3186320+06:00
+elevated        : False
+hostname        : SRPPC3
+edition         : Microsoft Windows 10 Pro 22H2 (Professional)
+build           : 19045.6466
+architecture    : 64-bit / AMD64
+installed       : 11/26/2024 02:32:59
+last boot       : 09/22/2026 14:08:37
+uptime          : 05:17:32.8256375
+boot mode       : UEFI
+secure boot reg : 1 (1 = on)
+Confirm-SecureBootUEFI : Unable to set proper privileges. Access was denied.
+start options   :  NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO  NOVGA
+VBS status      : 2 (0 off, 1 enabled not running, 2 running)
+security services running : 0 (1 = Credential Guard, 2 = Memory Integrity)
+HVCI reg Enabled: 
+hypervisor      : True
+locale/timezone : en-GB / Bangladesh Standard Time
+

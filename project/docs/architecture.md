@@ -1,11 +1,12 @@
 ---
-updated: 2026-09-21
+updated: 2026-09-22
 status: accepted — follows ADR.md; D-09 and D-10 remain
 ---
 
 # Architecture — TabBridge
 
-Decisions and evidence: `ADR.md`. This file is the shape.
+Decisions and evidence: `ADR.md`. This file is the planned shape. The released app
+still uses the Python engine described in `development.md`.
 
 ## Shape
 
@@ -40,7 +41,7 @@ Mode 1 and Mode 2 are exclusive on video: Mode 2 has no frame path at all.
 | stack | path | responsibility |
 |---|---|---|
 | flutter | `project/flutter/` | Windows dashboard, tray, settings; Android APK UI — **UI only** (D-08) |
-| native (Windows) | to be created | IddCx driver integration, frame path, encoder, input hooks, UHID/AOA, WinUSB/libusb |
+| native (Windows) | `project/native/windows/` | IddCx driver integration, frame path, encoder, input hooks, UHID/AOA, WinUSB/libusb |
 | native (Android) | to be created | decode and fullscreen present inside the APK |
 
 **Binding (D-08): no platform-driver logic in Dart.** Flutter consumes the
@@ -80,6 +81,14 @@ No hardcoded OEM list. No universal-compatibility claim.
 The seam is the **connection/capability contract** — `ADR.md` §5. Five
 orthogonal axes; mode availability derived, never stored, so the UI can always
 say *why* a mode is unavailable.
+
+Across the C ABI (**D-11**): scalars are packed ints; structured payloads are
+UTF-8 JSON strings that native allocates and Dart frees. `NULL` means failure,
+never an empty result. The JSON carries SH-04's field names unchanged.
+
+A transport attempt ends in `usb_connected` or `transport_failed` (**D-12**).
+Until Q-03 is measured, an authorised live adb USB link is the provisional
+`USB` session — a placeholder for the channel, not the Mode 2 transport.
 
 ## Signing (D-01)
 

@@ -1,0 +1,105 @@
+﻿--- adapters
+
+Name                         InterfaceDescription                       Status       LinkSpeed MacAddress       
+----                         --------------------                       ------       --------- ----------       
+Bluetooth Network Connection Bluetooth Device (Personal Area Network)   Disconnected 3 Mbps    AC-19-8E-6A-55-9E
+Ethernet                     Intel(R) Ethernet Controller (3) I225-V    Disconnected 2.5 Gbps  04-7C-16-D0-94-D2
+Ethernet 3                   VirtualBox Host-Only Ethernet Adapter      Up           1 Gbps    0A-00-27-00-00-09
+Local Area Connection        TAP-Windows Adapter V9 for OpenVPN Connect Disconnected 1 Gbps    00-FF-0D-85-3D-52
+OpenVPN Connect DCO Adapter  OpenVPN Data Channel Offload               Disconnected 1 Gbps                     
+Tailscale                    Tailscale Tunnel                           Up           100 Gbps                   
+vEthernet (Default Switch)   Hyper-V Virtual Ethernet Adapter           Up           10 Gbps   00-15-5D-BD-21-9A
+WiFi                         Intel(R) Wi-Fi 6E AX211 160MHz             Up           520 Mbps  AC-19-8E-6A-55-9A
+
+
+--- IP configuration
+
+InterfaceAlias               IPAddress       PrefixLength PrefixOrigin
+--------------               ---------       ------------ ------------
+Bluetooth Network Connection 169.254.9.237             16    WellKnown
+Ethernet                     169.254.246.136           16    WellKnown
+Ethernet 3                   192.168.56.1              24       Manual
+Local Area Connection        169.254.64.150            16    WellKnown
+Local Area Connection* 10    169.254.33.131            16    WellKnown
+Local Area Connection* 9     169.254.213.208           16    WellKnown
+Loopback Pseudo-Interface 1  127.0.0.1                  8    WellKnown
+OpenVPN Connect DCO Adapter  169.254.11.225            16    WellKnown
+Tailscale                    100.86.126.2              32       Manual
+vEthernet (Default Switch)   172.17.176.1              20       Manual
+WiFi                         192.168.0.103             24         Dhcp
+
+
+--- listening ports
+
+LocalAddress              LocalPort process           
+------------              --------- -------           
+::                               21 FileZillaServer   
+0.0.0.0                          21 FileZillaServer   
+::                               22 sshd              
+0.0.0.0                          22 sshd              
+::                              135 svchost           
+0.0.0.0                         135 svchost           
+192.168.0.103                   139 System            
+172.17.176.1                    139 System            
+192.168.56.1                    139 System            
+::                              445 System            
+::                             2179 vmms              
+0.0.0.0                        2179 vmms              
+::                             3389 svchost           
+0.0.0.0                        3389 svchost           
+127.0.0.1                      5037 adb               
+0.0.0.0                        5040 svchost           
+::                             5357 System            
+127.0.0.1                      5939 TeamViewer_Service
+::1                            9100 dart              
+127.0.0.1                      9100 dart              
+::1                            9101 dart              
+127.0.0.1                      9101 dart              
+::1                           14147 FileZillaServer   
+127.0.0.1                     14147 FileZillaServer   
+0.0.0.0                       18789 svchost           
+0.0.0.0                       23443 Ditto             
+127.0.0.1                     26822 MSI.TerminalServer
+0.0.0.0                       28252 spacedeskService  
+127.0.0.1                     28385 System            
+127.0.0.1                     28390 System            
+127.0.0.1                     32683 MSI.CentralServer 
+127.0.0.1                     33683 MSI.CentralServer 
+fd7a:115c:a1e0::9537:7e02     40787 tailscaled        
+127.0.0.1                     41145 Code              
+100.86.126.2                  48708 tailscaled        
+127.0.0.1                     49350 esrv_svc          
+127.0.0.1                     49351 esrv              
+::                            49664 lsass             
+0.0.0.0                       49664 lsass             
+::                            49665 wininit           
+0.0.0.0                       49665 wininit           
+::                            49666 svchost           
+0.0.0.0                       49666 svchost           
+::                            49667 svchost           
+0.0.0.0                       49667 svchost           
+::                            49668 svchost           
+0.0.0.0                       49668 svchost           
+::                            49670 spoolsv           
+0.0.0.0                       49670 spoolsv           
+::1                           49671 jhi_service       
+0.0.0.0                       53894 tixati            
+::                            53894 tixati            
+127.0.0.1                     54171 Code              
+127.0.0.1                     56562 Code              
+127.0.0.1                     61263 dart              
+127.0.0.1                     61283 dart              
+::                            63709 services          
+0.0.0.0                       63709 services          
+
+
+--- firewall profiles (state only)
+
+Name    Enabled DefaultInboundAction DefaultOutboundAction
+----    ------- -------------------- ---------------------
+Domain     True        NotConfigured         NotConfigured
+Private    True        NotConfigured         NotConfigured
+Public     True        NotConfigured         NotConfigured
+
+
+

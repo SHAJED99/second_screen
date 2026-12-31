@@ -1,0 +1,357 @@
+﻿--- installed programs (all, sorted)
+
+DisplayName                                                                    DisplayVersion                Publisher                                   
+-----------                                                                    --------------                ---------                                   
+7-Zip 24.08 (x64)                                                              24.08                         Igor Pavlov                                 
+ACE Studio version 2.1.5                                                       2.1.5                         Timedomain Inc.                             
+Adobe Animate 2022                                                             22.0.5                        Adobe Inc.                                  
+Adobe Creative Cloud                                                           4.3.0.256                     Adobe Systems Incorporated                  
+Adobe Genuine Service                                                          9.1.0.52                      Adobe Inc.                                  
+Adobe Illustrator 2022                                                         26.5                          Adobe Inc.                                  
+Adobe Photoshop 2022                                                           23.4.2.603                    Adobe Inc.                                  
+Adobe Premiere Pro 2022                                                        22.0                          Adobe Inc.                                  
+AIDA64 Extreme v6.75                                                           6.75                          FinalWire Ltd.                              
+Alcor Micro Smart Card Reader Driver                                           1.7.26.0                      Alcor Micro Corp.                           
+Android Developer Verifier                                                     1.0.977374101                 android.google.com                          
+Android Studio                                                                 2026.1                        Google LLC                                  
+Android System Key Verifier                                                    1.423.966222932               android.google.com                          
+Android System WebView                                                         151.0.7922.199                android.google.com                          
+Application Verifier x64 External Package                                      10.1.19041.5609               Microsoft                                   
+Application Verifier x64 External Package (DesktopEditions)                    10.1.26100.3916               Microsoft                                   
+Application Verifier x64 External Package (OnecoreUAP)                         10.1.26100.3916               Microsoft                                   
+Arduino IDE 2.3.10                                                             2.3.10                        Arduino SA                                  
+ASIO4ALL                                                                       2.15                          tippach engineering                         
+Authenticator                                                                  7.1                           apps.android.google.com                     
+Bionic 1.1.1+5                                                                 1.1.1+5                       LM Studio                                   
+Blender                                                                        4.2.3                         Blender Foundation                          
+BlueStacks                                                                     5.21.610.1003                 now.gg, Inc.                                
+BlueStacks Services                                                            3.0.9                         now.gg, Inc.                                
+Brave                                                                          153.1.95.104                  Brave Software Inc                          
+Bruno 2.2.0                                                                    2.2.0                         Anoop M D                                   
+CapCut                                                                         8.9.1.3802                    Bytedance Pte. Ltd.                         
+Cheat Engine 7.6                                                                                             Cheat Engine                                
+Chrome                                                                         150.0.7871.126                android.com                                 
+Chrome Remote Desktop                                                          1.0                           Google\Chrome                               
+Chrome Remote Desktop Host                                                     154.0.8037.40                 Google LLC                                  
+Cloudflare WARP                                                                25.1.861.0                    Cloudflare, Inc.                            
+cloudflared                                                                    2025.8.1                      cloudflare                                  
+CMake                                                                          4.3.2                         Kitware                                     
+CPUID CPU-Z MSI 2.11                                                           2.11                          CPUID, Inc.                                 
+DFTPRO version 5.0.8                                                           5.0.8                         By DFT PRO inc                              
+DiagnosticsHub_CollectionService                                               17.12.35318                   Microsoft Corporation                       
+Ditto 3.24.246.0                                                               3.24.246.0                    Scott Brogden                               
+Docker Desktop                                                                 4.58.0                        Docker Inc.                                 
+Documentation Manager                                                          24.40.0.4                     Intel Corporation                           
+Door Kickers 2 Task Force North MULTi11 - ElAmigos version 1.12                1.12                          KillHouse Games                             
+DroidCam Client (New)                                                          7.1.0                         Dev47Apps                                   
+DropIt (v8.5.1)                                                                8.5.1                         Lupo PenSuite Team                          
+eSpeak NG Text-to-Speech 64-bit                                                1.51.0                        eSpeak Community                            
+FFmpeg for yt-dlp                                                              N-121583-g4348bde2d2-20251031 yt-dlp                                      
+File Converter                                                                 2.2.0                         Adrien Allard                               
+File Manager +                                                                 3.0.7                         alphainventor.com                           
+File Pilot                                                                     0.8.4                         Voidstar                                    
+GameLoop                                                                       1.0.0.1                       Tencent Technology Company                  
+Git                                                                            2.47.1                        The Git Development Community               
+GitHub                                                                         1.267.0                       github.com                                  
+GitHub CLI                                                                     2.65.0                        GitHub, Inc.                                
+GitHub Desktop                                                                 3.6.5                         GitHub, Inc.                                
+Go Programming Language amd64 go1.26.2                                         1.26.2                        https://go.dev                              
+Google                                                                         17.56.15.ve.x86_64            android.google.com                          
+Google Chrome                                                                  153.0.8010.53                 Google LLC                                  
+Google Cloud SDK                                                                                             Google LLC                                  
+Google Partner Setup                                                           100.966231907                 android.google.com                          
+Google Play services                                                           26.32.34 (190800-968093310)   android.google.com                          
+Google Play Services for AR                                                    1.56.262080393                ar.google.com                               
+Hollama 0.27.0                                                                 0.27.0                        Fernando Maclen                             
+icecap_collection_neutral                                                      17.14.36015                   Microsoft Corporation                       
+icecap_collection_x64                                                          17.14.36015                   Microsoft Corporation                       
+icecap_collectionresources                                                     17.14.36015                   Microsoft Corporation                       
+icecap_collectionresourcesx64                                                  17.14.36015                   Microsoft Corporation                       
+Imou                                                                           5.18.1                        Hangzhou Huacheng Network Technology Company
+Imou Life                                                                      10.1.6                        android.mm.com                              
+Intel Driver && Support Assistant                                              26.2.0.7                      Intel                                       
+Intel(R) Computing Improvement Program                                         2.4.11225                     Intel Corporation                           
+Intel(R) Graphics Software & Drivers                                           1.0.1198.0                    Intel(R) Corporation                        
+Intel(R) Wireless Bluetooth(R)                                                 24.40.0.3                     Intel Corporation                           
+Intel® Driver & Support Assistant                                              26.2.0.7                      Intel                                       
+Intel® Graphics Software                                                       26.8.2209.3                   Intel Corporation                           
+Intel® Hardware Accelerated Execution Manager                                  7.6.5                         Intel Corporation                           
+Intel® Software Installer                                                      24.10.0.4                     Intel Corporation                           
+Java(TM) SE Development Kit 17.0.12 (64-bit)                                   17.0.12.0                     Oracle Corporation                          
+KernelSU                                                                       v1.0.0                        weishu.me                                   
+Kits Configuration Installer                                                   10.1.22621.5040               Microsoft                                   
+LibUSB-Win32-1.2.6.0                                                           1.2.6.0                       LibUSB-Win32                                
+Lightshot-5.5.0.7                                                              5.5.0.7                       Skillbrains                                 
+LM Studio 0.4.21+2                                                             0.4.21+2                      LM Studio                                   
+LMMS 1.2.2                                                                     1.2.2                         LMMS Developers                             
+LSPosed                                                                        1.9.2                         lsposed.org                                 
+LTX Desktop 1.1.0                                                              1.1.0                         Lightricks                                  
+Magisk                                                                         30.7                          topjohnwu.com                               
+MediaTek SP Driver version 5.16.32.04                                          5.16.32.04                    MediaTek.Inc.                               
+MergeModule_x64                                                                11.0.00                       Sony Corporation                            
+MergeModule_x86                                                                11.0.00                       Sony Corporation                            
+Messenger                                                                      570.0.0.34.87                 facebook.com                                
+Microsoft .NET Framework 4 Multi-Targeting Pack                                4.0.30319                     Microsoft Corporation                       
+Microsoft .NET Host - 10.0.3 (x64)                                             80.12.47319                   Microsoft Corporation                       
+Microsoft .NET Host - 8.0.14 (x86)                                             64.56.29490                   Microsoft Corporation                       
+Microsoft .NET Host - 8.0.17 (x64)                                             64.68.34370                   Microsoft Corporation                       
+Microsoft .NET Host - 9.0.7 (x64)                                              72.28.35968                   Microsoft Corporation                       
+Microsoft .NET Host FX Resolver - 10.0.3 (x64)                                 80.12.47319                   Microsoft Corporation                       
+Microsoft .NET Host FX Resolver - 8.0.14 (x86)                                 64.56.29490                   Microsoft Corporation                       
+Microsoft .NET Host FX Resolver - 8.0.17 (x64)                                 64.68.34370                   Microsoft Corporation                       
+Microsoft .NET Host FX Resolver - 9.0.7 (x64)                                  72.28.35968                   Microsoft Corporation                       
+Microsoft .NET Runtime - 10.0.3 (x64)                                          80.12.47319                   Microsoft Corporation                       
+Microsoft .NET Runtime - 8.0.14 (x86)                                          64.56.29490                   Microsoft Corporation                       
+Microsoft .NET Runtime - 8.0.17 (x64)                                          64.68.34370                   Microsoft Corporation                       
+Microsoft .NET Runtime - 9.0.7 (x64)                                           72.28.35968                   Microsoft Corporation                       
+Microsoft ASP.NET Core 8.0.14 - Shared Framework (x86)                         8.0.14.25112                  Microsoft Corporation                       
+Microsoft ASP.NET Core 8.0.14 Shared Framework (x86)                           8.0.14.25112                  Microsoft Corporation                       
+Microsoft Edge                                                                 153.0.4234.48                 Microsoft Corporation                       
+Microsoft Edge WebView2 Runtime                                                153.0.4234.48                 Microsoft Corporation                       
+Microsoft OneDrive                                                             26.163.0823.0004              Microsoft Corporation                       
+Microsoft System CLR Types for SQL Server 2019                                 15.0.2000.5                   Microsoft Corporation                       
+Microsoft Update Health Tools                                                  3.74.0.0                      Microsoft Corporation                       
+Microsoft Visual C++ 2005 Redistributable                                      8.0.61001                     Microsoft Corporation                       
+Microsoft Visual C++ 2005 Redistributable (x64)                                8.0.61000                     Microsoft Corporation                       
+Microsoft Visual C++ 2008 Redistributable - x64 9.0.30729.6161                 9.0.30729.6161                Microsoft Corporation                       
+Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.6161                 9.0.30729.6161                Microsoft Corporation                       
+Microsoft Visual C++ 2010  x64 Redistributable - 10.0.40219                    10.0.40219                    Microsoft Corporation                       
+Microsoft Visual C++ 2010  x86 Redistributable - 10.0.40219                    10.0.40219                    Microsoft Corporation                       
+Microsoft Visual C++ 2012 Redistributable (x64) - 11.0.61030                   11.0.61030.0                  Microsoft Corporation                       
+Microsoft Visual C++ 2012 Redistributable (x86) - 11.0.61030                   11.0.61030.0                  Microsoft Corporation                       
+Microsoft Visual C++ 2012 x64 Additional Runtime - 11.0.61030                  11.0.61030                    Microsoft Corporation                       
+Microsoft Visual C++ 2012 x64 Minimum Runtime - 11.0.61030                     11.0.61030                    Microsoft Corporation                       
+Microsoft Visual C++ 2012 x86 Additional Runtime - 11.0.61030                  11.0.61030                    Microsoft Corporation                       
+Microsoft Visual C++ 2012 x86 Minimum Runtime - 11.0.61030                     11.0.61030                    Microsoft Corporation                       
+Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.40664                   12.0.40664.0                  Microsoft Corporation                       
+Microsoft Visual C++ 2013 Redistributable (x86) - 12.0.40664                   12.0.40664.0                  Microsoft Corporation                       
+Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40664                  12.0.40664                    Microsoft Corporation                       
+Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40664                     12.0.40664                    Microsoft Corporation                       
+Microsoft Visual C++ 2013 x86 Additional Runtime - 12.0.40664                  12.0.40664                    Microsoft Corporation                       
+Microsoft Visual C++ 2013 x86 Minimum Runtime - 12.0.40664                     12.0.40664                    Microsoft Corporation                       
+Microsoft Visual C++ 2015-2022 Redistributable (x86) - 14.44.35211             14.44.35211.0                 Microsoft Corporation                       
+Microsoft Visual C++ 2022 X64 Additional Runtime - 14.50.35710                 14.50.35710                   Microsoft Corporation                       
+Microsoft Visual C++ 2022 X64 Debug Runtime - 14.44.35211                      14.44.35211                   Microsoft Corporation                       
+Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.50.35710                    14.50.35710                   Microsoft Corporation                       
+Microsoft Visual C++ 2022 X86 Additional Runtime - 14.44.35211                 14.44.35211                   Microsoft Corporation                       
+Microsoft Visual C++ 2022 X86 Debug Runtime - 14.44.35211                      14.44.35211                   Microsoft Corporation                       
+Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.44.35211                    14.44.35211                   Microsoft Corporation                       
+Microsoft Visual C++ v14 Redistributable (x64) - 14.50.35710                   14.50.35710.0                 Microsoft Corporation                       
+Microsoft Visual Studio Code (User)                                            1.138.0                       Microsoft Corporation                       
+Microsoft Visual Studio Installer                                              4.5.35.35368                  Microsoft Corporation                       
+Microsoft Visual Studio Setup Configuration                                    3.12.2140.44225               Microsoft Corporation                       
+Microsoft Visual Studio Setup WMI Provider                                     3.12.2140.44225               Microsoft Corporation                       
+Microsoft Windows Desktop Runtime - 10.0.3 (x64)                               80.12.47319                   Microsoft Corporation                       
+Microsoft Windows Desktop Runtime - 8.0.14 (x86)                               8.0.14.34613                  Microsoft Corporation                       
+Microsoft Windows Desktop Runtime - 8.0.17 (x64)                               64.68.34385                   Microsoft Corporation                       
+Microsoft Windows Desktop Runtime - 9.0.7 (x64)                                9.0.7.35017                   Microsoft Corporation                       
+Microsoft Windows Desktop Runtime 10.0.3 (x64)                                 10.0.3.50000                  Microsoft Corporation                       
+MiFlashPro version 7.3.706.21                                                  7.3.706.21                    Xiaomi, Inc.                                
+Modem META 10.2044.0.02                                                        10.2044.0.02                  MediaTek, Inc.                              
+MSI Center SDK                                                                 3.2026.0410.01                MSI                                         
+MSI Development Tools                                                          10.1.26100.3916               Microsoft Corporation                       
+My Calendar                                                                    1.77.365.GP                   popularapp.com                              
+NetSpeedMonitor 2.5.4.0 x64                                                    2.5.4.0                       Florian Gilles                              
+nexora                                                                         1.0.0                         nexora.com                                  
+Node.js                                                                        24.15.0                       Node.js Foundation                          
+Notepad++ (64-bit x64)                                                         8.9.7                         Notepad++ Team                              
+OBS Studio                                                                     31.0.1                        OBS Project                                 
+Obsidian                                                                       1.12.7                        Obsidian                                    
+oneAPI Level Zero                                                              1.24.0                        Intel                                       
+OneClickFirewall                                                               1.0.0.2                       http://winaero.com                          
+OpenCode                                                                       1.14.31                       opencode                                    
+OpenCode 1.18.29                                                               1.18.29                       OpenCode                                    
+OpenHuman                                                                      0.61.2                        openhuman                                   
+OpenVPN Connect                                                                3.8.0                         OpenVPN Inc.                                
+OPLUS Tool Driver 3.1.9                                                        3.1.9.1                       OPLUS                                       
+Oracle VirtualBox 7.1.4                                                        7.1.4                         Oracle and/or its affiliates                
+Photos                                                                         7.91.0.973540846              apps.android.google.com                     
+PhotoStamp Camera                                                              2.3.3                         map.com                                     
+Picasa 3                                                                       3.9.141.259                   Google, Inc.                                
+Pixelify GPhotos                                                               4.1                           xposed.balti                                
+Play Store                                                                     53.2.23-31 [0] [PR] 980945147 android.com                                 
+PlayMemories Home                                                              6.0.00.12211                  Sony Corporation                            
+PMB_ModeEditor                                                                 11.0.00                       Sony Corporation                            
+PMB_ServiceUploader                                                            11.0.00                       Sony Corporation                            
+Postman x64 11.99.0                                                            11.99.0                       Postman                                     
+PowerToys (Preview)                                                            0.100.2                       Microsoft Corporation                       
+PowerToys (Preview) x64                                                        0.100.2                       Microsoft Corporation                       
+PyCharm Community Edition 2024.3.4                                             243.25659.43                  JetBrains s.r.o.                            
+Python 3.10.11 (64-bit)                                                        3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Add to Path (64-bit)                                            3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Core Interpreter (64-bit)                                       3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Development Libraries (64-bit)                                  3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Documentation (64-bit)                                          3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Executables (64-bit)                                            3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 pip Bootstrap (64-bit)                                          3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Standard Library (64-bit)                                       3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Tcl/Tk Support (64-bit)                                         3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Test Suite (64-bit)                                             3.10.11150.0                  Python Software Foundation                  
+Python 3.10.11 Utility Scripts (64-bit)                                        3.10.11150.0                  Python Software Foundation                  
+Python 3.13.14 (64-bit)                                                        3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Add to Path (64-bit)                                            3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Core Interpreter (64-bit)                                       3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Development Libraries (64-bit)                                  3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Documentation (64-bit)                                          3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Executables (64-bit)                                            3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 pip Bootstrap (64-bit)                                          3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Standard Library (64-bit)                                       3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Tcl/Tk Support (64-bit)                                         3.13.14150.0                  Python Software Foundation                  
+Python 3.13.14 Test Suite (64-bit)                                             3.13.14150.0                  Python Software Foundation                  
+Python Launcher                                                                3.13.14150.0                  Python Software Foundation                  
+Qualcomm USB Drivers For Windows                                               1.00.65                       QUALCOMM Incorporated                       
+Realtek USB Audio                                                              6.4.0.2400                    Realtek Semiconductor Corp.                 
+Revo Uninstaller Pro 4.4.2                                                     4.4.2                         VS Revo Group, Ltd.                         
+RipGrep MSVC                                                                   15.1.0                        BurntSushi                                  
+SageThumbs 2.0.0.23                                                            2.0.0.23                      Cherubic Software                           
+scrcpy                                                                         3.3.4                         Genymobile                                  
+ScrcpyGUI                                                                      4.1.0                         KB-kil0bit                                  
+SDK ARM64 Additions                                                            10.1.26100.3916               Microsoft Corporation                       
+SDK ARM64 Redistributables                                                     10.1.26100.3916               Microsoft Corporation                       
+spacedesk Windows DRIVER                                                       2.2.32.0                      datronicsoft Inc.                           
+Sudden Strike 4 The Pacific War                                                                                                                          
+Sudden Strike 5                                                                                                                                          
+Tailscale                                                                      1.102.2                       Tailscale Inc.                              
+TDM-GCC                                                                        1.2105.1                      TDM                                         
+TeamViewer                                                                     15.69.5                       TeamViewer                                  
+Telegram Desktop                                                               7.2.9                         Telegram FZ-LLC                             
+Thonny 4.1.7                                                                   4.1.7                         Aivar Annamaa                               
+Tixati                                                                                                                                                   
+Trae (User)                                                                    2.9.4                         SPRING (SG) PTE. LTD                        
+TurboTop 2.8                                                                   2.8.0.21                      Savard Software                             
+Universal CRT Extension SDK                                                    10.1.19041.5609               Microsoft Corporation                       
+Universal CRT Headers Libraries and Sources                                    10.1.19041.5609               Microsoft Corporation                       
+Universal CRT Redistributable                                                  10.0.26624                    Microsoft Corporation                       
+Universal CRT Tools x64                                                        10.1.26100.3916               Microsoft Corporation                       
+Universal CRT Tools x86                                                        10.1.26100.3916               Microsoft Corporation                       
+Universal General MIDI DLS Extension SDK                                       10.1.26100.3916               Microsoft Corporation                       
+Update for  (KB2504637)                                                        1                             Microsoft Corporation                       
+Update for x64-based Windows Systems (KB5001716)                               8.94.0.0                      Microsoft Corporation                       
+UsbDk Runtime Libraries                                                        1.0.22                        Red Hat, Inc.                               
+UXP WebView Support                                                            1.1.0                         Adobe Inc.                                  
+vcpp_crt.redist.clickonce                                                      14.44.35211                   Microsoft Corporation                       
+Velorn 0.3.3                                                                   0.3.3                         Velorn contributors                         
+Visual Studio Build Tools 2019                                                 16.11.48                      Microsoft Corporation                       
+Visual Studio Community 2022                                                   17.14.6                       Microsoft Corporation                       
+VLC media player                                                               3.0.21                        VideoLAN                                    
+VMS version 2.5.8                                                              2.5.8                         Hangzhou Meari Technology Co.,Ltd.          
+Voicebox                                                                       0.5.0                         voicebox                                    
+VS Immersive Activate Helper                                                   17.0.157.0                    Microsoft Corporation                       
+VS JIT Debugger                                                                17.0.157.0                    Microsoft Corporation                       
+VS Script Debugging Common                                                     17.0.157.0                    Microsoft Corporation                       
+vs_communitymsi                                                                16.11.34930                   Microsoft Corporation                       
+vs_communitymsires                                                             17.14.36015                   Microsoft Corporation                       
+vs_communitysharedmsi                                                          17.14.36025                   Microsoft Corporation                       
+vs_communityx64msi                                                             17.14.36025                   Microsoft Corporation                       
+vs_CoreEditorFonts                                                             17.7.40001                    Microsoft Corporation                       
+vs_devenvsharedmsi                                                             17.14.36015                   Microsoft Corporation                       
+vs_devenx64vmsi                                                                17.14.36015                   Microsoft Corporation                       
+vs_filehandler_amd64                                                           17.14.36024                   Microsoft Corporation                       
+vs_filehandler_x86                                                             17.14.36024                   Microsoft Corporation                       
+vs_FileTracker_Singleton                                                       17.14.36015                   Microsoft Corporation                       
+vs_githubprotocolhandlermsi                                                    17.14.36015                   Microsoft Corporation                       
+vs_Graphics_Singletonx64                                                       17.14.36015                   Microsoft Corporation                       
+vs_Graphics_Singletonx86                                                       17.14.36015                   Microsoft Corporation                       
+vs_minshellinteropmsi                                                          16.10.31306                   Microsoft Corporation                       
+vs_minshellinteropsharedmsi                                                    17.14.36015                   Microsoft Corporation                       
+vs_minshellinteropx64msi                                                       17.14.36015                   Microsoft Corporation                       
+vs_minshellmsi                                                                 16.11.34902                   Microsoft Corporation                       
+vs_minshellmsires                                                              17.14.36015                   Microsoft Corporation                       
+vs_minshellsharedmsi                                                           17.14.36024                   Microsoft Corporation                       
+vs_minshellx64msi                                                              17.14.36015                   Microsoft Corporation                       
+vs_tipsmsi                                                                     17.14.36015                   Microsoft Corporation                       
+vs_vswebprotocolselectormsi                                                    17.14.36015                   Microsoft Corporation                       
+Vulkan SDK 1.4.341.1                                                           1.4.341.1                     LunarG Inc.                                 
+WinAppDeploy                                                                   10.1.19041.5609               Microsoft Corporation                       
+Windows App Certification Kit Native Components                                10.1.26100.3916               Microsoft Corporation                       
+Windows App Certification Kit SupportedApiList x86                             10.1.26100.3916               Microsoft Corporation                       
+Windows App Certification Kit x64                                              10.1.26100.3916               Microsoft Corporation                       
+Windows App Certification Kit x64 (OnecoreUAP)                                 10.1.26100.3916               Microsoft Corporation                       
+Windows Desktop Extension SDK                                                  10.1.19041.5609               Microsoft Corporation                       
+Windows Desktop Extension SDK Contracts                                        10.1.26100.3916               Microsoft Corporation                       
+Windows Driver Package - MediaTek Inc. (usbser) Ports  (01/05/2012 2.0000.0.1) 01/05/2012 2.0000.0.1         MediaTek Inc.                               
+Windows Driver Package - MediaTek Inc. (usbser) Ports  (12/24/2011 2.0000.0.0) 12/24/2011 2.0000.0.0         MediaTek Inc.                               
+Windows IoT Extension SDK                                                      10.1.26100.3916               Microsoft Corporation                       
+Windows IoT Extension SDK Contracts                                            10.1.26100.3916               Microsoft Corporation                       
+Windows Mobile Extension SDK                                                   10.1.19041.5609               Microsoft Corporation                       
+Windows Mobile Extension SDK Contracts                                         10.1.26100.3916               Microsoft Corporation                       
+Windows SDK                                                                    10.1.26100.3916               Microsoft Corporation                       
+Windows SDK AddOn                                                              10.1.0.0                      Microsoft Corporation                       
+Windows SDK ARM Desktop Tools                                                  10.1.19041.5609               Microsoft Corporation                       
+Windows SDK ARM64 Desktop Tools                                                10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Desktop Headers arm                                                10.1.19041.5609               Microsoft Corporation                       
+Windows SDK Desktop Headers arm64                                              10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Desktop Headers x64                                                10.1.19041.5609               Microsoft Corporation                       
+Windows SDK Desktop Headers x86                                                10.1.19041.5609               Microsoft Corporation                       
+Windows SDK Desktop Libs arm                                                   10.1.19041.5609               Microsoft Corporation                       
+Windows SDK Desktop Libs arm64                                                 10.1.19041.5609               Microsoft Corporation                       
+Windows SDK Desktop Libs x64                                                   10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Desktop Libs x86                                                   10.1.19041.5609               Microsoft Corporation                       
+Windows SDK Desktop Tools arm64                                                10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Desktop Tools x64                                                  10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Desktop Tools x86                                                  10.1.26100.3916               Microsoft Corporation                       
+Windows SDK DirectX x64 Remote                                                 10.1.26100.3916               Microsoft Corporation                       
+Windows SDK DirectX x86 Remote                                                 10.1.26100.3916               Microsoft Corporation                       
+Windows SDK EULA                                                               10.1.19041.5609               Microsoft Corporations                      
+Windows SDK Facade Windows WinMD Versioned                                     10.1.26100.3916               Microsoft Corporation                       
+Windows SDK for Windows Store Apps                                             10.1.26100.3916               Microsoft Corporation                       
+Windows SDK for Windows Store Apps Contracts                                   10.1.19041.5609               Microsoft Corporation                       
+Windows SDK for Windows Store Apps DirectX x86 Remote                          10.1.26100.3916               Microsoft Corporation                       
+Windows SDK for Windows Store Apps Headers                                     10.1.19041.5609               Microsoft Corporation                       
+Windows SDK for Windows Store Apps Headers OnecoreUap                          10.1.26100.3916               Microsoft Corporation                       
+Windows SDK for Windows Store Apps Libs                                        10.1.19041.5609               Microsoft Corporation                       
+Windows SDK for Windows Store Apps Metadata                                    10.1.26100.3916               Microsoft Corporation                       
+Windows SDK for Windows Store Apps Tools                                       10.1.26100.3916               Microsoft Corporation                       
+Windows SDK for Windows Store Managed Apps Libs                                10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Modern Non-Versioned Developer Tools                               10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Modern Versioned Developer Tools                                   10.1.26100.3916               Microsoft Corporation                       
+Windows SDK OnecoreUap Headers arm64                                           10.1.26100.3916               Microsoft Corporation                       
+Windows SDK OnecoreUap Headers x64                                             10.1.26100.3916               Microsoft Corporation                       
+Windows SDK OnecoreUap Headers x86                                             10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Redistributables                                                   10.1.26100.3916               Microsoft Corporation                       
+Windows SDK Signing Tools                                                      10.1.26100.3916               Microsoft Corporation                       
+Windows Software Development Kit - Windows 10.0.19041.5609                     10.1.19041.5609               Microsoft Corporation                       
+Windows Software Development Kit - Windows 10.0.26100.3916                     10.1.26100.3916               Microsoft Corporation                       
+Windows Subsystem for Linux                                                    2.7.1.0                       Microsoft Corporation                       
+Windows Team Extension SDK                                                     10.1.26100.3916               Microsoft Corporation                       
+Windows Team Extension SDK Contracts                                           10.1.26100.3916               Microsoft Corporation                       
+WinRT Intellisense Desktop - en-us                                             10.1.19041.5609               Microsoft Corporation                       
+WinRT Intellisense Desktop - Other Languages                                   10.1.26100.3916               Microsoft Corporation                       
+WinRT Intellisense IoT - en-us                                                 10.1.26100.3916               Microsoft Corporation                       
+WinRT Intellisense IoT - Other Languages                                       10.1.19041.5609               Microsoft Corporation                       
+WinRT Intellisense Mobile - en-us                                              10.1.19041.5609               Microsoft Corporation                       
+WinRT Intellisense PPI - en-us                                                 10.1.26100.3916               Microsoft Corporation                       
+WinRT Intellisense PPI - Other Languages                                       10.1.19041.5609               Microsoft Corporation                       
+WinRT Intellisense UAP - en-us                                                 10.1.26100.3916               Microsoft Corporation                       
+WinRT Intellisense UAP - Other Languages                                       10.1.26100.3916               Microsoft Corporation                       
+WPT Redistributables                                                           10.1.26100.3916               Microsoft                                   
+WPTx64 (DesktopEditions)                                                       10.1.26100.3916               Microsoft                                   
+WPTx64 (OnecoreUAP)                                                            10.1.26100.3916               Microsoft                                   
+XAMPP                                                                          8.2.12-0                      Apache Friends                              
+Xtreme Download Manager 2020                                                   7.2.11                        subhra Das Gupta                            
+yt-dlp                                                                         2025.10.22                    yt-dlp                                      
+Zoom Workplace                                                                 7.0.6 (43848)                 Zoom Communications, Inc.                   
+
+
+--- command-line tool versions
+git        : git version 2.47.1.windows.1
+node       : v24.15.0
+npm        : 11.12.1
+claude     : 2.1.278 (Claude Code)
+fvm        : 4.1.2
+flutter    : Flutter 3.44.8 • channel stable • https://github.com/flutter/flutter.git | Framework • revision 058e0af2c2 (9 weeks ago) • 2026-07-23 10:56:21 -0700
+docker     : Docker version 29.1.5, build 0e6fee6
+adb        : Android Debug Bridge version 1.0.41 | Version 36.0.0-13206524
+scrcpy     : scrcpy 3.3.4 <https://github.com/Genymobile/scrcpy> | 
+python     : Python 3.10.11
+--- Visual Studio instances
+Visual Studio Community 2022
+Visual Studio Build Tools 2019
+17.14.36212.18
+16.11.36128.20
+--- Windows Kits (SDK/WDK)
+10.0.19041.0 | km=False | wdf=False | iddcx=
+10.0.26100.0 | km=False | wdf=False | iddcx=
+WDK build props: 
+inf2cat present: False
+

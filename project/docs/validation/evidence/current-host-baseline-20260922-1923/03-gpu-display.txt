@@ -1,0 +1,51 @@
+﻿--- video controllers
+
+
+Name                 : Intel(R) Arc(TM) A770 Graphics
+DriverVersion        : 32.0.101.8737
+DriverDate           : 4/29/2026 6:00:00 AM
+InfFilename          : oem14.inf
+PNPDeviceID          : PCI\VEN_8086&DEV_56A0&SUBSYS_15131EF7&REV_08\6&A45CF21&0&00080008
+Status               : OK
+AdapterRAM           : 2147479552
+VideoModeDescription : 1920 x 1080 x 4294967296 colors
+CurrentRefreshRate   : 60
+
+Name                 : Intel(R) UHD Graphics 770
+DriverVersion        : 32.0.101.7088
+DriverDate           : 6/17/2026 6:00:00 AM
+InfFilename          : oem11.inf
+PNPDeviceID          : PCI\VEN_8086&DEV_A780&SUBSYS_7E071462&REV_04\3&11583659&0&10
+Status               : OK
+AdapterRAM           : 2147479552
+VideoModeDescription : 
+CurrentRefreshRate   : 
+
+
+
+--- DXGI adapters (LUID space used by IddCx and Desktop Duplication)
+LUID 0x00000000_0x0000f101 | Intel(R) Arc(TM) A770 Graphics | vendor 0x8086 device 0x56a0 | dedicated video 17047748608 bytes | flags 0x0
+LUID 0x00000000_0x0000f4d4 | Microsoft Basic Render Driver | vendor 0x1414 device 0x008c | dedicated video 0 bytes | flags 0x2
+LUID 0x00000000_0x0000f513 | Intel(R) UHD Graphics 770 | vendor 0x8086 device 0xa780 | dedicated video 134217728 bytes | flags 0x0
+--- active display paths (QueryDisplayConfig)
+output technology: 5 HDMI, 10 DisplayPort, 16 indirect wired, 17 indirect virtual
+active paths: 1
+path 0: 'BenQ GW2283' 1920x1080 @ 60.000 Hz | output technology 5 | adapter \\?\PCI#VEN_8086&DEV_56A0&SUBSYS_15131EF7&REV_08#6&a45cf21&0&00080008#{5b45201d-f2f2-4f3b-85bb-30ff1f953599}
+--- monitors (EDID-reported)
+BNQ BenQ GW2283 serial N6N01311019 year 2022 | instance DISPLAY\BNQ78E9\7&3a236007&b&UID41010_0
+--- display and monitor devices, present and hidden
+
+Status  Present Class   FriendlyName                   InstanceId                                                                Problem
+------  ------- -----   ------------                   ----------                                                                -------
+OK         True Display Intel(R) Arc(TM) A770 Graphics PCI\VEN_8086&DEV_56A0&SUBSYS_15131EF7&REV_08\6&A45CF21&0&00080008    CM_PROB_NONE
+OK         True Display Intel(R) UHD Graphics 770      PCI\VEN_8086&DEV_A780&SUBSYS_7E071462&REV_04\3&11583659&0&10         CM_PROB_NONE
+Unknown   False Display spacedesk Graphics Adapter     SWD\{1BAAD4AC-CD9D-4207-B4FF-C4F160604B13}\0000                   CM_PROB_PHANTOM
+Unknown   False Monitor Generic Non-PnP Monitor        DISPLAY\DEFAULT_MONITOR\1&1EFBCD86&0&UID256                       CM_PROB_PHANTOM
+OK         True Monitor Generic PnP Monitor            DISPLAY\BNQ78E9\7&3A236007&B&UID41010                                CM_PROB_NONE
+
+
+--- graphics settings: per-application GPU preferences
+C:\Program Files\BlueStacks_nxt\HD-GLCheck.exe = GpuPreference=2;
+C:\Program Files\BlueStacks_nxt\HD-Player.exe = GpuPreference=2;
+GraphicsFeaturesNotificationConfig = 1
+

@@ -1,0 +1,98 @@
+﻿--- user sessions
+ SESSIONNAME       USERNAME                 ID  STATE   TYPE        DEVICE 
+ services                                    0  Disc                        
+>console           SRPPC3                    1  Active                      
+ 31c5ce94259d4...                        65536  Listen                      
+ rdp-tcp                                 65537  Listen                      
+current session : Console
+--- RDP
+fDenyTSConnections: 0 (1 = inbound RDP denied)
+listeners/established on 3389: 2
+--- remote-control, capture and overlay processes
+
+Name                              ProcessId ExecutablePath                                                                 
+----                              --------- --------------                                                                 
+IntelGraphicsSoftware.Service.exe      5388                                                                                
+remoting_desktop.exe                  18724                                                                                
+remoting_host.exe                      7324                                                                                
+remoting_host.exe                      5252                                                                                
+scrcpy_tray.exe                        9276 E:\Code\Flutter\10\scrcpy_tray\build\windows\x64\runner\Release\scrcpy_tray.exe
+spacedeskService.exe                   5516                                                                                
+spacedeskServiceTray.exe              10492 C:\Program Files\datronicsoft\spacedesk\spacedeskServiceTray.exe               
+TeamViewer_Service.exe                 5896                                                                                
+
+
+--- their network connections
+
+      State LocalAddress  LocalPort RemoteAddress  RemotePort OwningProcess
+      ----- ------------  --------- -------------  ---------- -------------
+      Bound 0.0.0.0           59585 0.0.0.0                 0          7324
+      Bound 192.168.0.103     59273 0.0.0.0                 0          7324
+Established 192.168.0.103     59273 74.125.247.128       3478          7324
+     Listen 0.0.0.0           28252 0.0.0.0                 0          5516
+     Listen 127.0.0.1          5939 0.0.0.0                 0          5896
+
+
+--- top 20 processes by CPU time
+
+ProcessName        Id   CPUs WS_MB
+-----------        --   ---- -----
+remoting_host    7324 1221.7   134
+chrome          21084  866.8   369
+chrome          25344  637.8   541
+Code            29400  612.7   367
+chrome          25400  542.7   497
+xampp-control   23096  520.4    15
+chrome          14496  513.5   489
+aida64          16168  430.5    17
+explorer        11576  369.4   179
+chrome          21340  314.2   218
+chrome          27504  233.8   381
+claude          11988  207.9   313
+Code            20060  171.2   102
+tixati          22868  168.3    67
+claude           6152  159.8   295
+chrome          22480  156.9    96
+MSPCManagerCore 22112  152.3   124
+chrome          18868  148.2    85
+scrcpy_tray      9276  133.2    68
+chrome          11672  128.3   255
+
+
+--- GPU engine activity (non-zero), instance names carry pid and adapter LUID
+pid_1148_luid_0x00000000_0x0000f101_phys_0_eng_0_engtype_3d = 0.06%
+pid_18724_luid_0x00000000_0x0000f101_phys_0_eng_0_engtype_3d = 2.17%
+pid_20060_luid_0x00000000_0x0000f101_phys_0_eng_0_engtype_3d = 0.23%
+pid_2008_luid_0x00000000_0x0000f101_phys_0_eng_0_engtype_3d = 0.76%
+pid_21340_luid_0x00000000_0x0000f101_phys_0_eng_0_engtype_3d = 0.13%
+--- Defender
+RealTimeProtection=True Antivirus=True TamperProtected=True QuickScanAge=6 FullScanAge=395 Engine=1.1.26080.3 Signatures=1.459.332.0
+ExclusionPath=N/A: Must be an administrator to view exclusions ExclusionProcess=N/A: Must be an administrator to view exclusions DisableRealtimeMonitoring=False
+--- Windows Update
+
+Name          Status StartType
+----          ------ ---------
+UsoSvc       Running Automatic
+WaaSMedicSvc Stopped    Manual
+wuauserv     Running    Manual
+
+
+RebootRequired key: False
+PendingFileRenameOperations: True
+last 10 hotfixes:
+
+HotFixID  Description     InstalledOn           
+--------  -----------     -----------           
+KB5126256 Security Update 9/9/2026 12:00:00 AM  
+KB5072653 Security Update 11/23/2025 12:00:00 AM
+KB5071959 Security Update 11/12/2025 12:00:00 AM
+KB5071982 Security Update 11/12/2025 12:00:00 AM
+KB5066130 Update          10/17/2025 12:00:00 AM
+KB5066790 Security Update 10/17/2025 12:00:00 AM
+KB5063979 Update          9/10/2025 12:00:00 AM 
+KB5063261 Update          8/14/2025 12:00:00 AM 
+KB5063706 Security Update 7/9/2025 12:00:00 AM  
+KB5059504 Update          6/16/2025 12:00:00 AM 
+
+
+

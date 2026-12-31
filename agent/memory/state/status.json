@@ -1,55 +1,24 @@
 {
   "project": {
     "name": "TabBridge",
-    "phase": "decomposed (partial)",
+    "phase": "implementation",
     "harness_version": "2.1.0",
     "harness_branch": "main"
   },
-  "mode": "guided",
+  "mode": "auto",
   "progress": {
-    "done": 0,
-    "total": 31,
-    "percent": 0
+    "done": 35,
+    "total": 35,
+    "percent": 100
   },
   "current": null,
-  "next": [
-    "OPS-02"
-  ],
-  "todo": [
-    "OPS-02",
-    "OPS-03",
-    "OPS-04",
-    "SH-01a",
-    "SH-01b",
-    "SH-01c",
-    "SH-01d",
-    "SH-01e",
-    "SH-02",
-    "SH-03",
-    "SH-04",
-    "BE-01",
-    "BE-02",
-    "BE-03",
-    "BE-04",
-    "BE-05",
-    "BE-06",
-    "BE-07",
-    "BE-08",
-    "BE-09",
-    "BE-10",
-    "BE-11",
-    "BE-12",
-    "FE-01",
-    "FE-02",
-    "FE-03",
-    "FE-04",
-    "FE-05",
-    "FE-06",
-    "FE-07",
-    "INT-01",
-    "INT-02"
-  ],
+  "next": [],
+  "todo": [],
   "blockers": [
+    {
+      "what": "R-08 install without manual step (Play Protect prompt, PI-1)",
+      "on": "renderer APK signing/distribution (D-09)"
+    },
     {
       "what": "Mode 1 frame path",
       "on": "D-09"
@@ -84,7 +53,8 @@
     "D-10",
     "Q-03",
     "Q-05",
-    "HW"
+    "HW",
+    "EV"
   ],
   "agents": [
     {
@@ -119,7 +89,7 @@
     }
   ],
   "updated": {
-    "at": "2026-09-21",
-    "commit": "fb6dbab"
+    "at": "2026-12-13",
+    "commit": "task/phase-1-stabilization"
   }
 }

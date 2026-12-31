@@ -1,0 +1,20 @@
+﻿--- SHA-256 of D-09-relevant project files
+root: E:\Code\Claude Project\second_screen
+b6e01361c1f6249096ca0cb5999d6694e4ad9cb458a25d460f14d76b82fb8696  project\docs\validation\VP-002-d09-mode1-gate.md
+df8d6985d2dd37857b4b35f10519832392d2c20a8d7fbe2638f6c4b5f64025af  project\docs\validation\W-D09-host-prep.md
+4bf71436a8b88a33bdda5fd3a5a0ad7788d13cfa796df4dd98e0ea0a167cea41  project\docs\validation\README.md
+be5da1687c7054626c9be1075135971d459311dce79f54bcae0682652b43dc3d  project\docs\validation\harness\d09\capture-baseline.ps1
+a2e1f6a0eb029a11d3f6ca46143fecc2307fec61f28bd922e7f924348ebc3b0b  project\packaging\adb\fetch-adb.ps1
+855766d4f653f1acf620baad112968191ad27e66c358ee545cdc6c896ba2bc9f  project\packaging\adb\platform-tools.lock.json
+1e1c2280b90b3f01ad84cd8df4858b1b1995012814f3ca8893bcc3ba3848edec  project\packaging\adb\vendor\adb.exe
+9a56e72fe1372cb722a80c00b79dcecf2b37165884e470ed05f00c668c0043b0  project\packaging\adb\vendor\AdbWinApi.dll
+5e77ccb2f25cd3a97553745adf1cd28a5fe8137cf64613b7fef9c6f92ff91f37  project\packaging\adb\vendor\AdbWinUsbApi.dll
+c758212370db6f2beb6a4d645c6eef072c458071a479f910a53ffc6de06382cd  project\docs\ADR.md
+87c8f128b1a534ef3cdc731a8fc5ceee6e8c15adfc9f610a63e468ee356df285  project\docs\SRS.md
+--- capture script (copy kept beside this file)
+c436ce16736bf6107b92bb5cb217ba8b79d12e685a848c659eb59540488026ce  00-capture-script.ps1
+--- Windows installation media
+a887cfb353f0d55d5edc17398cd457118697c9fa4f4f5000945672a7883925e9  D:\SRPPC\Downloads\Windows.iso (verified twice this session)
+--- repository verification runners
+445ea25d209819e168296cdb8f9aa45cc41b486d1d2dd588db6c7025c1398169  verify.ps1
+1255755257206430e1966553cac2a08496b381a6f279b35d5d9cf48e63e12473  verify-full.ps1

@@ -1,0 +1,35 @@
+Android SDK Platform-Tools
+==========================
+
+TabBridge redistributes the Android Debug Bridge (adb) and its supporting
+libraries from the Android SDK Platform-Tools.
+
+  Component : Android SDK Platform-Tools
+  Version   : 36.0.0 (build 13206524, adb 1.0.41)
+  Files     : adb.exe, AdbWinApi.dll, AdbWinUsbApi.dll
+  Source    : https://dl.google.com/android/repository/platform-tools_r36.0.0-win.zip
+  Copyright : Copyright (C) The Android Open Source Project
+  Licence   : Apache License, Version 2.0
+
+These files are unmodified redistributions. TabBridge itself is proprietary
+and is not derived from them; it invokes adb as a separate executable.
+
+------------------------------------------------------------------------
+                         Apache License
+                   Version 2.0, January 2004
+                http://www.apache.org/licenses/LICENSE-2.0
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not
+use these files except in compliance with the License. You may obtain a copy
+of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
+
+The full licence text is distributed alongside this notice and is also
+available at the URL above.

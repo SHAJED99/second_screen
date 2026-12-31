@@ -7,7 +7,7 @@ Use an Android phone or tablet as a Windows second display, and drive Android wi
 ```
 AGENT.md  (you are here)
 │
-├── harness/                    pinned submodule, v2.0.0
+├── harness/                    pinned submodule, v2.1.0
 │                               changes go through the scope question
 │   ├── modes.md                auto · guided · strict + safety floor
 │   ├── workflow.md             main flow + idea flow
@@ -27,7 +27,9 @@ AGENT.md  (you are here)
 └── project/docs/               what we are building
     ├── idea.md → PRD.md → SRS.md
     ├── design.md
-    └── architecture.md
+    ├── architecture.md
+    ├── development.md      build, test, release
+    └── user-guide.md
 ```
 
 ## Load order
@@ -66,8 +68,8 @@ Working inside a stack folder? Read that folder's `AGENT.md` too.
 
 ## Commands
 
-`/init` `/adopt` `/migrate` `/next-task` `/status` `/mode` `/refresh-models`
-`/sync-map` `/upgrade-harness` — see `harness/commands/`.
+`/init-app` `/adopt` `/migrate` `/next-task` `/project-status` `/mode` `/refresh-models`
+`/sync-map` `/upgrade-harness` `/decompose` — see `harness/commands/`.
 
 ## Dashboard
 

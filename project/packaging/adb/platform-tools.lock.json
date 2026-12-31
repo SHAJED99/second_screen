@@ -1,0 +1,22 @@
+{
+  "_comment": [
+    "ADB-BIN. Pinned Android SDK Platform-Tools for TabBridge (ADR D-01, D-06).",
+    "The binary is NOT committed; fetch-adb.ps1 downloads and verifies it.",
+    "Versioned archives on dl.google.com are immutable, so sha256 is a true pin.",
+    "Chosen to match the version the hardware sweep ran on - see",
+    "project/docs/validation/2026-09-21-environment.md row E3."
+  ],
+  "version": "36.0.0",
+  "build": "13206524",
+  "adbVersion": "1.0.41",
+  "url": "https://dl.google.com/android/repository/platform-tools_r36.0.0-win.zip",
+  "sha256": "12c2841f354e92a0eb2fd7bf6f0f9bf8538abce7bd6b060ac8349d6f6a61107c",
+  "sizeBytes": 7138784,
+  "files": [
+    "adb.exe",
+    "AdbWinApi.dll",
+    "AdbWinUsbApi.dll"
+  ],
+  "license": "Apache-2.0",
+  "notice": "../third-party-licenses/NOTICE-android-platform-tools.txt"
+}

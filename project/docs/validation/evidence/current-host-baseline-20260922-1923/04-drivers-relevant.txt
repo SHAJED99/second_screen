@@ -1,0 +1,496 @@
+﻿--- driver store packages: display, monitor, indirect, virtual, USB, phone, capture
+Published Name:     oem78.inf
+Original Name:      ctachilddriver.inf
+Provider Name:      Intel Corporation
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     12/20/2023 1.0.0.18
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem75.inf
+Original Name:      ftdibus.inf
+Provider Name:      FTDI
+Class Name:         Universal Serial Bus controllers
+Class GUID:         {36fc9e60-c465-11cf-8056-444553540000}
+Driver Version:     10/28/2024 2.12.36.20
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem37.inf
+Original Name:      gscauxdriver.inf
+Provider Name:      Intel
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     06/17/2025 2525.8.1.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem23.inf
+Original Name:      gscheci.inf
+Provider Name:      Intel
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     04/29/2026 32.0.101.8737
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem93.inf
+Original Name:      hdbusext.inf
+Provider Name:      Intel Corporation
+Class Name:         Extensions
+Class GUID:         {e2f84ce7-8efa-411c-aa69-97454ca4cb57}
+Extension ID:       {69cb4edd-bafe-4f9a-9135-c1f284d6860d}
+Driver Version:     06/17/2026 32.0.101.7088
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem76.inf
+Original Name:      hdbusext.inf
+Provider Name:      Intel Corporation
+Class Name:         Extensions
+Class GUID:         {e2f84ce7-8efa-411c-aa69-97454ca4cb57}
+Extension ID:       {69cb4edd-bafe-4f9a-9135-c1f284d6860d}
+Driver Version:     04/29/2026 32.0.101.8737
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem10.inf
+Original Name:      heci.inf
+Provider Name:      Intel
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     02/08/2024 2406.5.5.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem24.inf
+Original Name:      intel_nf_i2c_child.inf
+Provider Name:      Intel Corporation
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     04/30/2024 31.100.2418.2
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem9.inf
+Original Name:      memcntrl.inf
+Provider Name:      Intel
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     09/24/2025 1.1.1.1
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem13.inf
+Original Name:      msiswacpi.inf
+Provider Name:      Micro-Star INT'L CO., LTD.
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     01/07/2026 1.0.0.15
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem39.inf
+Original Name:      msiswacpi.inf
+Provider Name:      Micro-Star INT'L CO., LTD.
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     07/07/2026 1.0.0.16
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem79.inf
+Original Name:      pmtchilddriver.inf
+Provider Name:      Intel Corporation
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     08/15/2025 1.0.0.19
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem46.inf
+Original Name:      qcfilter.inf
+Provider Name:      Qualcomm Incorporated
+Class Name:         Universal Serial Bus controllers
+Class GUID:         {36fc9e60-c465-11cf-8056-444553540000}
+Driver Version:     05/29/2019 1.0.6.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem53.inf
+Original Name:      qdbusb.inf
+Provider Name:      QUALCOMM
+Class Name:         Universal Serial Bus devices
+Class GUID:         {88bae032-5a81-49f0-bc3d-a4ff138216d6}
+Driver Version:     05/29/2019 1.0.2.1
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem83.inf
+Original Name:      spacedeskdriverandroidcontrol.inf
+Provider Name:      datronicsoft Technology GmbH
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     07/03/2025 1.0.481.12
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem84.inf
+Original Name:      spacedeskdriverandroidusb.inf
+Provider Name:      datronicsoft Technology GmbH
+Class Name:         Universal Serial Bus devices
+Class GUID:         {88bae032-5a81-49f0-bc3d-a4ff138216d6}
+Driver Version:     12/01/2025 1.0.486.13
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem99.inf
+Original Name:      spacedeskdriverbus.inf
+Provider Name:      datronicsoft
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     02/16/2026 1.0.491.50
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem95.inf
+Original Name:      spacedeskdriverhid.inf
+Provider Name:      datronicsoft
+Class Name:         System devices
+Class GUID:         {4d36e97d-e325-11ce-bfc1-08002be10318}
+Driver Version:     02/16/2026 1.0.491.36
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem94.inf
+Original Name:      spacedeskktminputmouse.inf
+Provider Name:      datronicsoft
+Class Name:         Mice and other pointing devices
+Class GUID:         {4d36e96f-e325-11ce-bfc1-08002be10318}
+Driver Version:     10/09/2024 1.0.462.11
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem16.inf
+Original Name:      ssudbus.inf
+Provider Name:      SAMSUNG Electronics Co., Ltd. 
+Class Name:         Universal Serial Bus controllers
+Class GUID:         {36fc9e60-c465-11cf-8056-444553540000}
+Driver Version:     09/23/2024 2.21.0.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem48.inf
+Original Name:      vboxusb.inf
+Provider Name:      Oracle Corporation
+Class Name:         Universal Serial Bus controllers
+Class GUID:         {36fc9e60-c465-11cf-8056-444553540000}
+Driver Version:     10/10/2024 7.1.4.15100
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem92.inf
+Original Name:      android_winusb.inf
+Provider Name:      LeMobile
+Class Name:         LeMobile Android Device
+Class GUID:         {3f966bd9-fa04-4ec5-991c-d326973b2b0e}
+Driver Version:     08/28/2016 11.0.0.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem43.inf
+Original Name:      android_winusb.inf
+Provider Name:      OPLUS, Inc.
+Class Name:         Android Phone
+Class GUID:         {3f966bd9-fa04-4ec5-991c-d326973b5128}
+Driver Version:     02/11/2015 4.5.0.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem54.inf
+Original Name:      android_winusb.inf
+Provider Name:      Google, Inc.
+Class Name:         Android Phone
+Class GUID:         {3f966bd9-fa04-4ec5-991c-d326973b5128}
+Driver Version:     08/28/2016 11.0.0.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem50.inf
+Original Name:      android_winusb.inf
+Provider Name:      Google, Inc.
+Class Name:         Android Phone
+Class GUID:         {3f966bd9-fa04-4ec5-991c-d326973b5128}
+Driver Version:     08/28/2014 11.0.0.0
+Signer Name:        Google Inc
+Published Name:     oem56.inf
+Original Name:      android_winusb.inf
+Provider Name:      Google, Inc.
+Class Name:         Android Phone
+Class GUID:         {3f966bd9-fa04-4ec5-991c-d326973b5128}
+Driver Version:     08/28/2014 11.0.0.0
+Signer Name:        Google LLC
+Published Name:     oem72.inf
+Original Name:      arduino_gemma.inf
+Provider Name:      libusb-win32
+Class Name:         libusb-win32 devices
+Class GUID:         {eb781aaf-9c70-4523-a5df-642a87eca567}
+Driver Version:     04/21/2015 1.0.0.0
+Signer Name:        Arduino LLC
+Published Name:     oem42.inf
+Original Name:      bertreader.inf
+Provider Name:      Intel Corporation
+Class Name:         BERT Reader
+Class GUID:         {bc930840-406a-4de0-a156-26a1e492bc9c}
+Driver Version:     07/03/2025 21.26.57.880
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem27.inf
+Original Name:      bertreader.inf
+Provider Name:      Intel Corporation
+Class Name:         BERT Reader
+Class GUID:         {bc930840-406a-4de0-a156-26a1e492bc9c}
+Driver Version:     05/07/2024 10.50.25.109
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem21.inf
+Original Name:      bertreader.inf
+Provider Name:      Intel Corporation
+Class Name:         BERT Reader
+Class GUID:         {bc930840-406a-4de0-a156-26a1e492bc9c}
+Driver Version:     04/10/2026 2.37.23.58
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem18.inf
+Original Name:      bertreader.inf
+Provider Name:      Intel Corporation
+Class Name:         BERT Reader
+Class GUID:         {bc930840-406a-4de0-a156-26a1e492bc9c}
+Driver Version:     02/01/2026 21.24.16.844
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem86.inf
+Original Name:      cui_dch.inf
+Provider Name:      Intel Corporation
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     06/17/2026 32.0.101.7088
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem87.inf
+Original Name:      cui_dch.inf
+Provider Name:      Intel Corporation
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     12/01/2025 32.0.101.7082
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem82.inf
+Original Name:      cui_dch.inf
+Provider Name:      Intel Corporation
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     03/03/2026 32.0.101.7085
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem28.inf
+Original Name:      dal.inf
+Provider Name:      Intel
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     07/11/2023 1.44.2023.710
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem2.inf
+Original Name:      e2f.inf
+Provider Name:      Intel
+Class Name:         Network adapters
+Class GUID:         {4d36e972-e325-11ce-bfc1-08002be10318}
+Driver Version:     03/05/2022 1.1.3.28
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem36.inf
+Original Name:      ibtpci.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem34.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem17.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem32.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem33.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem25.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem15.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem12.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     08/11/2022 22.160.0.4
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem35.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem31.inf
+Original Name:      ibtusb.inf
+Provider Name:      Intel Corporation
+Class Name:         Bluetooth
+Class GUID:         {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
+Driver Version:     03/28/2026 24.40.0.3
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem29.inf
+Original Name:      iclsclient.inf
+Provider Name:      Intel
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     12/06/2023 1.71.99.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem89.inf
+Original Name:      igs.inf
+Provider Name:      Intel Corporation
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     06/17/2026 32.0.101.7088
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem11.inf
+Original Name:      iigd_dch.inf
+Provider Name:      Intel Corporation
+Class Name:         Display adapters
+Class GUID:         {4d36e968-e325-11ce-bfc1-08002be10318}
+Driver Version:     06/17/2026 32.0.101.7088
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem14.inf
+Original Name:      iigd_dch_d.inf
+Provider Name:      Intel Corporation
+Class Name:         Display adapters
+Class GUID:         {4d36e968-e325-11ce-bfc1-08002be10318}
+Driver Version:     04/29/2026 32.0.101.8737
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem85.inf
+Original Name:      intcdaud.inf
+Provider Name:      Intel(R) Corporation
+Class Name:         Sound, video and game controllers
+Class GUID:         {4d36e96c-e325-11ce-bfc1-08002be10318}
+Driver Version:     06/16/2025 11.2.0.15
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem77.inf
+Original Name:      intcdaud.inf
+Provider Name:      Intel(R) Corporation
+Class Name:         Sound, video and game controllers
+Class GUID:         {4d36e96c-e325-11ce-bfc1-08002be10318}
+Driver Version:     06/16/2025 12.1.0.13
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem30.inf
+Original Name:      mewmiprov.inf
+Provider Name:      Intel
+Class Name:         Software components
+Class GUID:         {5c4c3332-344d-483c-8739-259e934c9cc8}
+Driver Version:     02/21/2024 2408.5.4.0
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem88.inf
+Original Name:      mshdadac.inf
+Provider Name:      Intel Corporation
+Class Name:         Sound, video and game controllers
+Class GUID:         {4d36e96c-e325-11ce-bfc1-08002be10318}
+Driver Version:     06/17/2026 32.0.101.7088
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem38.inf
+Original Name:      mshdadac.inf
+Provider Name:      Intel Corporation
+Class Name:         Sound, video and game controllers
+Class GUID:         {4d36e96c-e325-11ce-bfc1-08002be10318}
+Driver Version:     04/29/2026 32.0.101.8737
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem90.inf
+Original Name:      netwtw08.inf
+Provider Name:      Intel
+Class Name:         Network adapters
+Class GUID:         {4d36e972-e325-11ce-bfc1-08002be10318}
+Driver Version:     04/13/2026 24.40.0.4
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem40.inf
+Original Name:      netwtw08.inf
+Provider Name:      Intel
+Class Name:         Network adapters
+Class GUID:         {4d36e972-e325-11ce-bfc1-08002be10318}
+Driver Version:     11/11/2025 24.10.0.4
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem65.inf
+Original Name:      netwtw6e.inf
+Provider Name:      Intel
+Class Name:         Network adapters
+Class GUID:         {4d36e972-e325-11ce-bfc1-08002be10318}
+Driver Version:     11/11/2025 24.10.0.4
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem91.inf
+Original Name:      netwtw6e.inf
+Provider Name:      Intel
+Class Name:         Network adapters
+Class GUID:         {4d36e972-e325-11ce-bfc1-08002be10318}
+Driver Version:     04/13/2026 24.40.0.4
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem96.inf
+Original Name:      spacedeskdisplay.inf
+Provider Name:      datronicsoft
+Class Name:         Display adapters
+Class GUID:         {4d36e968-e325-11ce-bfc1-08002be10318}
+Class Version:      2.0
+Driver Version:     06/02/2025 10.2.398.176
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem97.inf
+Original Name:      spacedeskdriveraudio.inf
+Provider Name:      datronicsoft
+Class Name:         Sound, video and game controllers
+Class GUID:         {4d36e96c-e325-11ce-bfc1-08002be10318}
+Driver Version:     02/16/2026 1.0.491.19
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem98.inf
+Original Name:      spacedeskvideocapture.inf
+Provider Name:      datronicsoft
+Class Name:         Cameras
+Class GUID:         {ca3e7ab9-b4c3-4ae6-8251-579ef933890f}
+Driver Version:     10/16/2025 1.0.484.10
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+Published Name:     oem22.inf
+Original Name:      tevirtualmidi64.inf
+Provider Name:      Tobias Erichsen
+Class Name:         Sound, video and game controllers
+Class GUID:         {4d36e96c-e325-11ce-bfc1-08002be10318}
+Driver Version:     12/08/2019 1.3.0.43
+Signer Name:        Tobias Erichsen
+Published Name:     oem57.inf
+Original Name:      tvvirtualmonitordriver.inf
+Provider Name:      TeamViewer Germany GmbH
+Class Name:         Display adapters
+Class GUID:         {4d36e968-e325-11ce-bfc1-08002be10318}
+Class Version:      2.0
+Driver Version:     01/25/2024 11.24.54.284
+Signer Name:        Microsoft Windows Hardware Compatibility Publisher
+--- display/monitor/camera devices with their driver binding
+Monitor  OK     Generic PnP Monitor                    inf=monitor.inf service=monitor version=10.0.19041.5794 date=6/21/2006 6:00:00 AM instance=DISPLAY\BNQ78E9\7&3A236007&B&UID41010
+Monitor  Unknown Generic Non-PnP Monitor                inf=monitor.inf service=monitor version=10.0.19041.5794 date=6/21/2006 6:00:00 AM instance=DISPLAY\DEFAULT_MONITOR\1&1EFBCD86&0&UID256
+Display  OK     Intel(R) Arc(TM) A770 Graphics         inf=oem14.inf service=igfxnd version=32.0.101.8737 date=4/29/2026 6:00:00 AM instance=PCI\VEN_8086&DEV_56A0&SUBSYS_15131EF7&REV_08\6&A45CF21&0&00080008
+Display  OK     Intel(R) UHD Graphics 770              inf=oem11.inf service=igfxn version=32.0.101.7088 date=6/17/2026 6:00:00 AM instance=PCI\VEN_8086&DEV_A780&SUBSYS_7E071462&REV_04\3&11583659&0&10
+Display  Unknown spacedesk Graphics Adapter             inf=oem96.inf service=WUDFRd version=10.2.398.176 date=6/2/2025 6:00:00 AM instance=SWD\{1BAAD4AC-CD9D-4207-B4FF-C4F160604B13}\0000
+Get-PnpDevice : No Win32_PnPEntity objects found with property 'PNPClass' equal to 'Camera'.  Verify the value of the property and retry.
+At C:\Users\SRPPC3\AppData\Local\Temp\claude\e--Code-Claude-Project-second-screen\c3485857-a7d7-4185-a434-292d294f0ea0\scratchpad\host-snapshot.ps1:92 char:5
++     Get-PnpDevice -Class Display, Monitor, Camera, Image | ForEach-Ob ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Camera:String) [Get-PnpDevice], CimJobException
+    + FullyQualifiedErrorId : CmdletizationQuery_NotFound_PNPClass,Get-PnpDevice
+ 
+Get-PnpDevice : No Win32_PnPEntity objects found with property 'PNPClass' equal to 'Image'.  Verify the value of the property and retry.
+At C:\Users\SRPPC3\AppData\Local\Temp\claude\e--Code-Claude-Project-second-screen\c3485857-a7d7-4185-a434-292d294f0ea0\scratchpad\host-snapshot.ps1:92 char:5
++     Get-PnpDevice -Class Display, Monitor, Camera, Image | ForEach-Ob ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Image:String) [Get-PnpDevice], CimJobException
+    + FullyQualifiedErrorId : CmdletizationQuery_NotFound_PNPClass,Get-PnpDevice
+ 
+--- display class filter drivers (none expected)
+class UpperFilters= LowerFilters=
+--- UMDF hosted driver binaries present on disk (IddCx drivers live here)
+EhStorPwdDrv.dll                         10.0.19041.3636 (WinBuild.160101.0800)
+HidTelephony.dll                         10.0.19041.3636 (WinBuild.160101.0800)
+IddCx.dll                                10.0.19041.1 (WinBuild.160101.0800)
+Microsoft.Bluetooth.Profiles.HidOverGatt.dll 10.0.19041.1 (WinBuild.160101.0800)
+NfcCx.dll                                10.0.19041.5915 (WinBuild.160101.0800)
+PosCx.dll                                10.0.19041.1 (WinBuild.160101.0800)
+RdpIdd.dll                               10.0.19041.5794 (WinBuild.160101.0800)
+SDFLauncher.dll                          10.0.19041.1 (WinBuild.160101.0800)
+SecureUSBVideo.dll                       10.0.19041.6033 (WinBuild.160101.0800)
+SensorsCx.dll                            10.0.19041.4522 (WinBuild.160101.0800)
+SMCCx.dll                                10.0.19041.1 (WinBuild.160101.0800)
+spacedeskDisplayUmode1_4.dll             10.2.398.176
+spacedeskDriverHid.dll                   1.0.491.36
+UcmCx.dll                                10.0.19041.3636 (WinBuild.160101.0800)
+uiccspb.dll                              10.0.19041.1 (WinBuild.160101.0800)
+usbdr.dll                                10.0.19041.5965 (WinBuild.160101.0800)
+UsbXhciCompanion.dll                     10.0.19041.5794 (WinBuild.160101.0800)
+WpdFs.dll                                10.0.19041.3636 (WinBuild.160101.0800)
+WpdMtpDr.dll                             10.0.19041.1 (WinBuild.160101.0800)
+

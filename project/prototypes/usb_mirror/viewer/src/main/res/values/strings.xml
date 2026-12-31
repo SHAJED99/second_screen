@@ -1,0 +1,17 @@
+<resources>
+    <string name="controls">Show USB controls</string>
+    <string name="connecting">TabBridge &#183; Connecting over USB&#8230;</string>
+    <string name="stop">Stop USB</string>
+    <string name="enable">Enable touch</string>
+    <string name="disable">Disable touch</string>
+    <string name="hint">Three fingers for controls</string>
+    <string name="timeout">No video from Windows. Reconnect from the PC.</string>
+    <string name="ended">TabBridge session ended</string>
+    <string name="app_name">TabBridge USB</string>
+    <string name="setup">Connect this phone to your PC by USB and keep it unlocked.</string>
+    <string name="extend">Second screen</string>
+    <string name="extend_help">Open TabBridge on your PC, choose Extend and click Connect. The desktop will appear here automatically.</string>
+    <string name="mirror">Mirror your PC</string>
+    <string name="mirror_help">Choose Mirror in TabBridge on your PC to show the same desktop on both screens.</string>
+    <string name="fps">%1$d FPS</string>
+</resources>

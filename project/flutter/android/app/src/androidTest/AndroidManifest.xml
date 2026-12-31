@@ -1,0 +1,6 @@
+<!-- BE-11 uses the separate instrumentation package as its disposable APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:versionCode="1"
+    android:versionName="1.0.0">
+    <application android:label="TabBridge installation test" />
+</manifest>

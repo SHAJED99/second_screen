@@ -1,0 +1,50 @@
+﻿--- git state at capture time
+branch      : docs/D-09-host-w1-w6
+HEAD        : 76ca34e docs: capture-baseline records adapter LUIDs and GPU pinning (W-4)
+main        : eaa666f docs: ADR, SRS requirements, closed research and validation records
+status      : see below
+?? project/docs/validation/evidence/current-host-baseline-20260922-1923/
+--- D-09 documentation commits
+76ca34e docs: capture-baseline records adapter LUIDs and GPU pinning (W-4)
+c75113d docs: W-4 requires one adapter, pinned, not a disabled iGPU
+3dc2135 docs: record the approved 200 GB shrink of E:
+55a9d0a docs: correct the disconnect step and E: risk now that disk0 is the target
+645c6a3 docs: record D-09 host choices A-1, A-3, A-4 and the E: proposal
+8be76d1 docs: W-D09 host preparation runbook and baseline capture
+24b29e2 docs: VP-002 W-1/W-6 host corrections
+4e54036 docs: VP-002 readiness audit corrections
+--- branches
+  chore/closeout-bookkeeping                 500a00564462eb6aabae3b30ce1964ba6648281b chore: closeout bookkeeping
+* docs/D-09-host-w1-w6                       76ca34eb87f69a252d7690f45809d9b03e2a5765 docs: capture-baseline records adapter LUIDs and GPU pinning (W-4)
+  docs/D-09-measurement-gate                 506dcafd6953555255ccd3541995d8f00d4974a5 docs: D-09 Mode 1 measurement gate (VP-002)
+  docs/D-09-readiness-audit                  4e54036d9b197180442a17c1d0962912c807c15f docs: VP-002 readiness audit corrections
+  docs/gate-resolutions                      71f3c3440a55e1a6c0beffe8ecf16883c0ae6d3f docs: correct flutter/AGENT.md and record the three gate decisions
+  gate/adb-bin                               5ac5688f8ee618372c64862ed799c3f527010508 ADB-BIN: pin, fetch and verify bundled adb; ship its notice
+  main                                       eaa666ff8453488a2e3df5126786a2ed07e17104 docs: ADR, SRS requirements, closed research and validation records
+  task/BE-02-read-authorisation              dc0cee0d997cb840340aa4e60438099314f0c078 chore: mark BE-02 complete
+  task/BE-03-read-display-metrics            f78a5adae1e0c3fb24e25371268890d3ae7bed5d chore: mark BE-03 complete
+  task/BE-04-probe-uhid                      b849173d83e2584f94e9fd8c160cc59bd00fe6bc chore: mark BE-04 complete
+  task/BE-05-probe-aoa                       da3e5c79192d20236d8d8598ae970f28dc32aa12 chore: block INT-01 on INT-TRANSPORT
+  task/BE-06-capability-cache                0e2c686807d62c4130203e3e5dae63ed4a75cdd0 chore: mark BE-06 complete
+  task/BE-07-select-mode2-path               8075ad943e7e079dd8793399932809bbb0af314b chore: mark BE-07 complete and close the UI-STACK and REASONS gates
+  task/BE-08-derive-mode-availability        d6c643ee410d7f5690d087e8fc7834342c9dd32c chore: mark BE-08 complete
+  task/BE-09-connection-state-machine        37f2fbb13eeaf18126cade30410a84c24f563678 chore: raise ADB-BIN at the safety floor
+  task/BE-09a-usb-transport-events           ce412437da0c0f7a27cfa74dd2e69421261eb7f2 chore: mark BE-09a complete
+  task/BE-10-reachability-watcher            b1e47dc392352cc30e83ef0fe656d70282ec22b9 chore: mark BE-10 complete
+  task/BE-11-apk-install                     1add5f63245d00cad7a70de70ffcb63427f1a38b chore: block BE-05 on AOA-PROBE
+  task/BE-12-resolution-options              4d4bee12df59c8c44dec619ef2b722f4502479e3 chore: mark BE-12 complete
+  task/FE-01-app-shell-theme                 d22a3e9ac457f64f4bd8d6c5330c9a9e44b4d20e chore: mark FE-01 complete
+  task/FE-02-device-card-list                0326b6cb08fe15664f8b44b525045209f455a8c5 chore: mark FE-07 complete; EPIC-04 closes
+  task/INT-01-live-wiring                    352fb503e14b0efbdbd55ca52ad4c3eb59659e2e chore: mark BE-09a done in the task tree
+  task/INT-01a-json-boundary                 aed356769ee82a02d6870aa9f42bbcd2b28237a8 chore: mark INT-01a and BE-01 complete
+  task/INT-02-no-platform-logic-guard        da4f296bf834cac5a28cd477bf449247b2bd2985 chore: mark INT-02 complete and record three open blockers
+  task/OPS-01-opencode-free-models           eaa666ff8453488a2e3df5126786a2ed07e17104 docs: ADR, SRS requirements, closed research and validation records
+  task/OPS-02-flutter-workspace              cc74bb66888c911c35a0ff976c7c48b25b6be148 chore: mark OPS-02 complete
+  task/OPS-03-native-component-skeleton      aa5a005e6ecc581ea4cbc0a6f26dd27657c9baf1 OPS-03: add native component boundary
+  task/OPS-04-verification-runner            167e713cce6cc5db420d83d55fe6e77d6bbdbbcb OPS-04: add verification runners
+  task/SH-01-connection-axis-types           fad7175544ca225b2ed5bd408f9d0a9f701d22a1 chore: mark OPS-03, OPS-04 and SH-01a-e complete
+  task/SH-02-unavailability-reason           eda26bf2e23958f1eb83e80b5a28656d4f3d62c4 chore: mark SH-02 complete
+  task/SH-02b-extend-unavailability-reason   345e523b660ef1c45365124dcc011bc26d3831ad SH-02b: extend UnavailabilityReason for the three unrepresentable states
+  task/SH-03-device-identity-display-metrics 11ab2ae97ac87fc2c816bc0df777c44e2da2857a chore: mark SH-03 complete
+  task/SH-04-channel-schema                  22ba86742517e0f75a0d0dedb969e135cf0bc996 chore: mark SH-04 complete
+

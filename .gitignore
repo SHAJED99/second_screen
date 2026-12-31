@@ -6,6 +6,8 @@
 .dart_tool/
 build/
 .fvm/flutter_sdk
+__pycache__/
+/Amyuni-usbmmidd_v2.zip
 *.iml
 
 # php / laravel
