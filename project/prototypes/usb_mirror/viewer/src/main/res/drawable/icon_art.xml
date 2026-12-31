@@ -1,0 +1,22 @@
+<!-- Same drawing as project/site/tabbridge.svg, without its background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="128dp" android:height="128dp" android:viewportWidth="128" android:viewportHeight="128">
+    <path android:fillColor="#71859B" android:pathData="M50,82h16v14H50zM38,94h40v6H38z"/>
+    <path android:fillColor="#E8F6F4" android:pathData="M24,28h68a8,8 0,0 1,8 8v40a8,8 0,0 1,-8 8H24a8,8 0,0 1,-8 -8V36a8,8 0,0 1,8 -8z"/>
+    <path android:pathData="M25,33h66a4,4 0,0 1,4 4v38a4,4 0,0 1,-4 4H25a4,4 0,0 1,-4 -4V37a4,4 0,0 1,4 -4z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="58" android:startY="33" android:endX="58" android:endY="79"
+                android:startColor="#1F7F86" android:endColor="#68E6CB"/>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="@color/icon_background" android:pathData="M74,54h34a8,8 0,0 1,8 8v18a8,8 0,0 1,-8 8H74a8,8 0,0 1,-8 -8V62a8,8 0,0 1,8 -8z"/>
+    <path android:fillColor="#E8F6F4" android:pathData="M75,57h32a6,6 0,0 1,6 6v16a6,6 0,0 1,-6 6H75a6,6 0,0 1,-6 -6V63a6,6 0,0 1,6 -6z"/>
+    <path android:pathData="M76,61h30a3,3 0,0 1,3 3v14a3,3 0,0 1,-3 3H76a3,3 0,0 1,-3 -3V64a3,3 0,0 1,3 -3z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="91" android:startY="61" android:endX="91" android:endY="81"
+                android:startColor="#7A5FC0" android:endColor="#EC9AFA"/>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFF" android:strokeColor="@color/icon_background" android:strokeWidth="2.2" android:strokeLineJoin="round"
+        android:pathData="M83,62v19l5,-4.5l3.3,7.5l4,-1.8l-3.3,-7.3h6.5z"/>
+</vector>

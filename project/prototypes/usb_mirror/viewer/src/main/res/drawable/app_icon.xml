@@ -1,0 +1,11 @@
+<!-- Android 7: the full rounded icon. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <size android:width="128dp" android:height="128dp"/>
+            <corners android:radius="30dp"/>
+            <solid android:color="@color/icon_background"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/icon_art"/>
+</layer-list>

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Progress
@@ -9,7 +9,8 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
-| 2026-12-30 | FE-09 v0.19.1 | tested | TabBridge icon replaces the Flutter logo in the app, tray, shortcuts and setup; simpler drawing below 48 px. v0.19.0 is published; v0.19.1 is not. |
+| 2026-12-31 | FE-10 v0.19.2 | tested | Phone app uses the TabBridge icon: adaptive on Android 8+, rounded on Android 7. Viewer 0.19. Seen on an Android 15 emulator launcher; not on a real phone. Not published. |
+| 2026-12-30 | FE-09 v0.19.1 | tested | TabBridge icon replaces the Flutter logo in the app, tray, shortcuts and setup; simpler drawing below 48 px. v0.19.1 is published. |
 | 2026-12-30 | FE-08 v0.19.0 | tested | Share dialog, in-app Update from GitHub releases (SHA-256 checked, FFmpeg reused), thumbnail. Full update on an installed PC not tried yet. v0.18.3 was published on GitHub. |
 | 2026-12-30 | Extend review v0.18.3 | tested | A locked Windows, admin prompt, stalled encoder, frozen phone or PC mouse nudge no longer ends the session. Encoder accepted only after a valid frame. Viewer 0.17. Live on an Android 15 emulator with the main screen as source; the Amyuni monitor, a real lock and a real phone are untested |
 | 2026-12-30 | INT-04 v0.18.2 | tested | Smoother pointer: Android's acceleration is cancelled, no SurfaceFlinger polling, parked corner for one-jump arrival, height kept on return. Five Codex review rounds, last one clean. Live on an Android 15 emulator, both sides, with click, drag, scroll, typing, rotation. Selene kept rebooting (`2sec_reboot`), so the final build is untested on a real phone |
