@@ -5,7 +5,8 @@ status: accepted — follows ADR.md; D-09 and D-10 remain
 
 # Architecture — TabBridge
 
-Decisions and evidence: `ADR.md`. This file is the shape.
+Decisions and evidence: `ADR.md`. This file is the planned shape. The released app
+still uses the Python engine described in `development.md`.
 
 ## Shape
 

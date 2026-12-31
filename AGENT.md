@@ -27,7 +27,9 @@ AGENT.md  (you are here)
 └── project/docs/               what we are building
     ├── idea.md → PRD.md → SRS.md
     ├── design.md
-    └── architecture.md
+    ├── architecture.md
+    ├── development.md      build, test, release
+    └── user-guide.md
 ```
 
 ## Load order

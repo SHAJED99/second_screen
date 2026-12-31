@@ -44,13 +44,13 @@ Problem, in three lines:
 | F-25 Notifications | all | could | no |
 | F-26 Multiple Android devices | power user | could | no |
 | F-27 File transfer, audio forwarding | power user | could | no |
-| F-34 Copied text shared both ways while connected | all | should | yes |
 | F-28 Android touch input forwarding | power user | could | no |
 | F-29 Per-device profiles, automatic mode switching | power user | could | no |
 | **F-30 Runtime capability probe (UHID / AOA / renderer)** | all | **must** | yes |
 | **F-31 Automatic AOA fallback when UHID is unavailable** | all | **must** | yes |
 | **F-32 Auto-install the Android renderer APK over ADB** | all | **must** | yes |
 | **F-33 State the reason a mode is unavailable** | all | **must** | yes |
+| F-34 Copied text shared both ways while connected | all | should | yes |
 
 priority: `must` · `should` · `could`
 

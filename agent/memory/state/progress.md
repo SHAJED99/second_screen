@@ -9,6 +9,7 @@ at the bottom.
 
 | date | task | status | note |
 |---|---|---|---|
+| 2026-12-31 | OPS docs | done | README rewritten for users; details moved to `user-guide.md` and `development.md`; old prototype and version notes removed. |
 | 2026-12-31 | FE-10 v0.19.2 | tested | Phone app uses the TabBridge icon: adaptive on Android 8+, rounded on Android 7. Viewer 0.19. Seen on an Android 15 emulator launcher; not on a real phone. Also: Input Only no longer drops at byte 26, update check avoids the API limit, copied text shared both ways. Live on the emulator; not on a real phone. |
 | 2026-12-30 | FE-09 v0.19.1 | tested | TabBridge icon replaces the Flutter logo in the app, tray, shortcuts and setup; simpler drawing below 48 px. v0.19.1 is published. |
 | 2026-12-30 | FE-08 v0.19.0 | tested | Share dialog, in-app Update from GitHub releases (SHA-256 checked, FFmpeg reused), thumbnail. Full update on an installed PC not tried yet. v0.18.3 was published on GitHub. |

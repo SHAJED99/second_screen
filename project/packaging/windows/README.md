@@ -1,5 +1,7 @@
 # TabBridge setup build
 
+Testing and release steps are in [Development](../../docs/development.md).
+
 This personal Windows x64 test bundle is built locally. The EXE, APK,
 driver ZIP and FFmpeg binary are excluded from Git. End users only need
 the final EXE. The unsigned installer uses Windows .NET Framework and
@@ -26,7 +28,7 @@ Use the repository root and a Windows x64 development PC with Visual Studio
 in project/flutter with fvm flutter pub get first. The packager builds the
 Windows release from lib/usb_desktop.dart and bundles the native runtime.
 
-1. Build the viewer APK as described in the root README. Keep the same
+1. Build the viewer APK as described in [Development](../../docs/development.md#build-the-phone-app). Keep the same
    debug signing key for updates. Fetch ADB with the pinned fetch-adb.ps1.
 2. Put the unmodified vendor ZIP in the root as Amyuni-usbmmidd_v2.zip.
    Use the tested yt-dlp FFmpeg build N-121583-g4348bde2d2 with its
@@ -56,10 +58,8 @@ TABBRIDGE_TEST_MIRROR to 1 also displays the primary desktop on the phone.
 
 ## Limitations
 
-- No code signing, automatic updates or registered uninstaller in this build.
-- To remove the user app, stop the stream, remove the TabBridge USB shortcuts
-  and remove its version folder under %LOCALAPPDATA%\Programs\TabBridge.
-  Android and the machine-wide Amyuni driver are separate installations.
+- No code signing or registered uninstaller in this build. Users remove it as
+  described in the [user guide](../../docs/user-guide.md#remove-tabbridge).
 - Desktop Duplication and a working Windows graphics driver are required
   even with CPU encoding. Clean-PC driver setup still needs hardware testing.
 - Preserve the included third-party notices. Before external distribution
