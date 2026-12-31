@@ -43,7 +43,8 @@ Problem, in three lines:
 | F-24 Logging / debug mode | internal | should | yes |
 | F-25 Notifications | all | could | no |
 | F-26 Multiple Android devices | power user | could | no |
-| F-27 Clipboard sync, file transfer, audio forwarding | power user | could | no |
+| F-27 File transfer, audio forwarding | power user | could | no |
+| F-34 Copied text shared both ways while connected | all | should | yes |
 | F-28 Android touch input forwarding | power user | could | no |
 | F-29 Per-device profiles, automatic mode switching | power user | could | no |
 | **F-30 Runtime capability probe (UHID / AOA / renderer)** | all | **must** | yes |
@@ -90,7 +91,7 @@ Platform requirements surface as runtime capabilities.
 | Mirroring Windows in Mode 2 | Mode 2's whole point is that Android keeps its own UI (BRD §20) |
 | Any remote-control window as a prerequisite for input | the product principle is "move → cross edge → control", not "open → click → control" (BRD §7) |
 | Duplicating Android system settings in the Windows app | Windows is the control centre for *TabBridge*, not for Android (BRD §20) |
-| Multiple devices, clipboard sync, file transfer, audio, touch forwarding | BRD §21 — future, not v1 |
+| Multiple devices, file transfer, audio, touch forwarding | BRD §21 — future, not v1 |
 | A published OEM/device support list | ADR D-05 — compatibility is probed at runtime, not promised in advance |
 | Forking GPL components (Sunshine, Moonlight, Deskflow) | ADR D-01 — closed-source; GPL code is reference only |
 | Headless Mode 1 rendering with no APK | ADR D-06 — the APK is auto-installed instead; the headless path was never demonstrated |

@@ -186,12 +186,20 @@ class WireTests(unittest.TestCase):
             self.assertEqual(len(data), input_only.BLOCK)
 
     def test_resume_only_needs_the_phone_online(self):
-        with (patch("h264.stop_requested") as stop, patch("h264.online", side_effect=[False, True]),
-              patch("h264.usb_adb") as other):
+        with (patch("h264.stop_requested") as stop, patch("h264.online", side_effect=[False, False, True]),
+              patch("h264.usb_adb") as other, patch("builtins.print") as shown):
             stop.is_set.return_value = False
             input_only.wait_for_phone()
             self.assertEqual(stop.wait.call_count, 2)
             other.assert_not_called()
+            shown.assert_called_once()
+
+    def test_a_connected_phone_is_never_reported_as_missing(self):
+        with (patch("h264.stop_requested") as stop, patch("h264.online", return_value=True),
+              patch("builtins.print") as shown):
+            stop.is_set.return_value = False
+            input_only.wait_for_phone()
+            shown.assert_not_called()
 
     def test_key_table(self):
         for scan, extended, code in ((0x10, False, 0x14), (0x32, False, 0x10), (0x0b, False, 0x27),
@@ -270,9 +278,9 @@ class WriterTests(unittest.TestCase):
         link = input_only.Link.__new__(input_only.Link)
         link.curve = input_only.Curve(ratio)
         link.queue, link.ready = input_only.deque(), threading.Condition()
-        link.closed, link.process = threading.Event(), Mock()
+        link.closed, link.stream = threading.Event(), Mock()
         writes = []
-        link.process.stdin.write.side_effect = lambda data: writes.append(
+        link.stream.sendall.side_effect = lambda data: writes.append(
             (input_only.perf_counter(), data))
         thread = threading.Thread(target=link.write, daemon=True)
         thread.start()

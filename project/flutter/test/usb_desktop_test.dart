@@ -111,6 +111,10 @@ void main() {
     await tester.tap(find.text('Safe area'));
     await tester.pumpAndSettle();
     expect(s.safeArea, isFalse);
+    expect(s.clipboard, isTrue);
+    await tester.tap(find.text('Share copied text'));
+    await tester.pumpAndSettle();
+    expect(s.clipboard, isFalse);
     expect(s.scale, 'match');
     await tester.tap(find.text('Match main display').last);
     await tester.pumpAndSettle();

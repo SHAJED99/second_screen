@@ -53,6 +53,27 @@ def run_adb(selector, *args):
     return result.stdout.strip()
 
 
+def phone_stream(command):
+    """Run a command on the phone over a byte-exact stream.
+
+    adb.exe reads its input as Windows text, where byte 26 means the end of the file.
+    Talking to the adb server directly keeps every byte.
+    """
+    stream = socket.create_connection(
+        ("127.0.0.1", int(os.environ.get("ANDROID_ADB_SERVER_PORT", 5037))), 10)
+    try:
+        stream.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        for service in (f"host:transport:{target}", f"exec:{command}"):
+            data = service.encode()
+            stream.sendall(b"%04x" % len(data) + data)
+            if read_exact(stream, 4) != b"OKAY":
+                raise ConnectionError("USB phone disconnected")
+        return stream
+    except BaseException:
+        stream.close()
+        raise
+
+
 PACKAGE = "com.tabbridge.usbviewer"
 AUD = b"\x00\x00\x00\x01\x09"
 LIMIT = 4 * 1024 * 1024

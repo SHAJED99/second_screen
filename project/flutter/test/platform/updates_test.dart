@@ -1,7 +1,6 @@
 @TestOn('windows')
 library;
 
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabbridge/platform/updates.dart';
@@ -17,34 +16,30 @@ void main() {
 
   setUp(() async {
     tag = 'v99.0.0';
-    digest = 'sha256:$good';
+    digest = good;
     status = 200;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     host = 'http://127.0.0.1:${server.port}';
     final files = '$host/files/';
     server.listen((request) async {
       request.response.statusCode = status;
-      if (request.uri.path == '/latest') {
-        request.response.write(
-          jsonEncode({
-            'tag_name': tag,
-            'assets': [
-              {
-                'name': setupName,
-                'digest': digest,
-                'browser_download_url': '$files$setupName',
-              },
-            ],
-          }),
-        );
-      } else {
+      final path = request.uri.path;
+      if (path == '/latest') {
+        if (status == 200) {
+          request.response
+            ..statusCode = 302
+            ..headers.set('location', '$host/releases/tag/$tag');
+        }
+      } else if (path == '/files/$tag/SHA256SUMS.txt') {
+        request.response.write('${'1' * 64} *Other.apk\n$digest *$setupName\n');
+      } else if (path == '/files/$tag/$setupName') {
         request.response
           ..contentLength = 9
           ..write('installer');
       }
       await request.response.close();
     });
-    updates = Updates(api: '$host/latest', files: files);
+    updates = Updates(page: '$host/latest', files: files);
   });
   tearDown(() async {
     updates.dispose();
@@ -81,7 +76,7 @@ void main() {
   });
 
   test('A damaged download is never started', () async {
-    digest = 'sha256:${'0' * 64}';
+    digest = '0' * 64;
     bool closed = false;
     updates.exitApp = () async => closed = true;
     await updates.check();
@@ -102,26 +97,26 @@ void main() {
     expect(closed, isFalse);
   });
 
-  test(
-    'Files from another address or without a checksum are refused',
-    () async {
-      final strict = Updates(api: '$host/latest');
-      await strict.check();
-      expect(strict.available, isFalse);
-      expect(strict.error, isNotEmpty);
-      strict.dispose();
-      digest = '';
-      await updates.check();
-      expect(updates.available, isFalse);
-    },
-  );
+  test('A release without a checksum or a version is refused', () async {
+    digest = '';
+    await updates.check();
+    expect(updates.available, isFalse);
+    expect(updates.error, isNotEmpty);
+    tag = 'nightly';
+    await updates.check();
+    expect(updates.available, isFalse);
+  });
 
-  test('Only a manual check reports that the internet is down', () async {
-    status = 500;
+  test('Only a manual check reports a failure, with its real reason', () async {
+    status = 403;
     await updates.check(quiet: true);
     expect(updates.error, isEmpty);
     await updates.check();
-    expect(updates.error, isNotEmpty);
+    expect(updates.error, contains('Try again later'));
+    final offline = Updates(page: 'http://127.0.0.1:1/latest');
+    await offline.check();
+    expect(offline.error, contains('Check your internet'));
+    offline.dispose();
     // The dialog opens while the automatic check is still running.
     final automatic = updates.check(quiet: true);
     await updates.check();

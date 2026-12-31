@@ -42,11 +42,13 @@ enum UpdatePhase { idle, checking, current, available, downloading, installing }
 /// Finds, downloads and starts the newest published Windows installer.
 class Updates extends ChangeNotifier {
   Updates({
-    this.api =
-        'https://api.github.com/repos/SHAJED99/second_screen/releases/latest',
+    this.page = '$projectUrl/releases/latest',
     this.files = '$projectUrl/releases/download/',
   });
-  final String api, files;
+
+  /// Redirects to the newest release. Unlike GitHub's API, it has no small
+  /// hourly limit that everyone behind one internet address shares.
+  final String page, files;
 
   /// Closes the app so that the installer can continue.
   Future<void> Function()? exitApp;
@@ -104,47 +106,53 @@ class Updates extends ChangeNotifier {
     _set(UpdatePhase.checking);
     final client = _client();
     try {
-      final request = await client.getUrl(Uri.parse(api));
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      if (response.statusCode != 200) {
-        throw HttpException('GitHub replied ${response.statusCode}');
-      }
-      final body = await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 20));
-      _read(jsonDecode(body) as Map<String, dynamic>);
+      await _find(client);
       _set(available ? UpdatePhase.available : UpdatePhase.current);
-    } catch (_) {
+    } catch (e) {
+      final offline = e is SocketException || e is TimeoutException;
       // An automatic check must not disturb someone who is offline.
       _set(
         available ? UpdatePhase.available : UpdatePhase.idle,
-        _quiet ? '' : 'Could not check for updates. Check your internet.',
+        _quiet
+            ? ''
+            : offline
+            ? 'Could not reach GitHub. Check your internet.'
+            : 'GitHub could not answer the update check. Try again later.',
       );
     } finally {
       client.close(force: true);
     }
   }
 
-  void _read(Map<String, dynamic> release) {
-    final tag = (release['tag_name'] as String).replaceFirst('v', '');
+  Future<void> _find(HttpClient client) async {
+    const limit = Duration(seconds: 20);
+    final request = await client.getUrl(Uri.parse(page));
+    request.followRedirects = false;
+    final response = await request.close().timeout(limit);
+    final target = response.headers.value('location') ?? '';
+    final tag = RegExp(
+      r'/releases/tag/v(\d+\.\d+\.\d+)$',
+    ).firstMatch(target)?.group(1);
+    if (!response.isRedirect || tag == null) {
+      throw HttpException('GitHub replied ${response.statusCode}');
+    }
     if (!isNewer(tag, appVersion)) {
       latest = '';
       return;
     }
-    final asset = (release['assets'] as List)
-        .cast<Map<String, dynamic>>()
-        .firstWhere((a) => a['name'] == setupName);
-    final url = asset['browser_download_url'] as String;
-    final digest = asset['digest'] as String;
-    if (!url.startsWith(files) ||
-        !RegExp(r'^sha256:[0-9a-f]{64}$').hasMatch(digest)) {
-      throw const FormatException('Unexpected release file');
+    final sums = await (await client.getUrl(
+      Uri.parse('${files}v$tag/SHA256SUMS.txt'),
+    )).close().timeout(limit);
+    if (sums.statusCode != 200) {
+      throw HttpException('GitHub replied ${sums.statusCode}');
     }
-    _url = url;
-    _hash = digest.substring(7);
+    final hash = RegExp(
+      '^([0-9a-f]{64}) [ *]${RegExp.escape(setupName)}\\s*\$',
+      multiLine: true,
+    ).firstMatch(await sums.transform(utf8.decoder).join().timeout(limit));
+    if (hash == null) throw const FormatException('No checksum');
+    _url = '${files}v$tag/$setupName';
+    _hash = hash.group(1)!;
     latest = tag;
   }
 

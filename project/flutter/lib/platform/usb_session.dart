@@ -32,6 +32,8 @@ class Session extends ChangeNotifier {
   bool useMtt = false;
   bool get requestMtt => !setup && extend && useMtt;
   bool safeArea = false;
+  // Share copied text with the phone while connected.
+  bool clipboard = true;
   bool occupied = false;
   // Input Only: share the mouse and keyboard without any video.
   bool input = false, onPhone = false;
@@ -69,6 +71,7 @@ class Session extends ChangeNotifier {
     if (scales.containsKey(saved['scale'])) scale = saved['scale'] as String;
     useMtt = false;
     safeArea = saved['safeArea'] == true;
+    clipboard = saved['clipboard'] != false;
     input = saved['input'] == true;
     extend = !input && saved['extend'] != false;
     side = saved['side'] == 'left' ? 'left' : 'right';
@@ -85,6 +88,7 @@ class Session extends ChangeNotifier {
         jsonEncode({
           'scale': scale,
           'safeArea': safeArea,
+          'clipboard': clipboard,
           'extend': extend,
           'input': input,
           'side': side,
@@ -99,19 +103,26 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSafeArea(bool enabled) {
+  void setSafeArea(bool enabled) =>
+      _setLive('safe-area', enabled, () => safeArea = enabled);
+
+  void setClipboard(bool enabled) =>
+      _setLive('clipboard', enabled, () => clipboard = enabled);
+
+  /// Changes a setting that also applies to the open session.
+  void _setLive(String name, bool enabled, VoidCallback update) {
     try {
       final dir = signal;
-      if (dir != null && !stopping) updateArea(dir, enabled);
-      change(() => safeArea = enabled);
+      if (dir != null && !stopping) mark(dir, name, enabled);
+      change(update);
     } on FileSystemException {
-      error = 'Could not update the phone display. Reconnect and retry.';
+      error = 'Could not update the open session. Reconnect and retry.';
       notifyListeners();
     }
   }
 
-  void updateArea(Directory dir, bool enabled) {
-    final marker = File('${dir.path}/safe-area');
+  void mark(Directory dir, String name, bool enabled) {
+    final marker = File('${dir.path}/$name');
     if (enabled) {
       marker.createSync();
     } else if (marker.existsSync()) {
@@ -301,7 +312,8 @@ class Session extends ChangeNotifier {
     try {
       final folder = Directory.systemTemp.createTempSync('tabbridge-');
       signal = folder;
-      updateArea(folder, safeArea);
+      mark(folder, 'safe-area', safeArea);
+      mark(folder, 'clipboard', clipboard);
       final p = await Process.start(
         '$base\\engine\\TabBridge.exe',
         [
@@ -368,7 +380,8 @@ class Session extends ChangeNotifier {
   void cancelSignal() {
     final dir = signal;
     if (dir != null && dir.existsSync()) {
-      updateArea(dir, false);
+      mark(dir, 'safe-area', false);
+      mark(dir, 'clipboard', false);
       dir.deleteSync();
     }
     signal = null;

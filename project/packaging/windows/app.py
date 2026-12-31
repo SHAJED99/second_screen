@@ -10,6 +10,7 @@ import threading
 import h264
 import monitor
 import adaptive
+import clipboard
 import win32api
 import win32process
 
@@ -155,12 +156,16 @@ def gui():
         del sys.argv[index:index+3]
         parent = win32api.OpenProcess(0x00100000, False, int(pid))
 
-        h264.safe_area = os.path.isfile(os.path.join(folder, "safe-area"))
+        def marked(name):
+            return os.path.isfile(os.path.join(folder, name))
+        h264.safe_area = marked("safe-area")
+        clipboard.enabled = marked("clipboard")
 
         def listen():
             try:
                 while os.path.isdir(folder):
-                    h264.safe_area = os.path.isfile(os.path.join(folder, "safe-area"))
+                    h264.safe_area = marked("safe-area")
+                    clipboard.enabled = marked("clipboard")
                     if win32event.WaitForSingleObject(parent, 150) != win32event.WAIT_TIMEOUT:
                         break
             finally:
@@ -189,6 +194,8 @@ def gui():
     h264.touch_enabled = "--touch" in sys.argv and not mirror
     if not setup and "localabstract:tabbridge_" in h264.adb("forward", "--list"):
         raise RuntimeError("Close the other TabBridge session first.")
+    if not setup:
+        threading.Thread(target=clipboard.run, daemon=True).start()
     side = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--input=")), None)
     if side and not setup:
         if side not in ("left", "right"):

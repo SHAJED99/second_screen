@@ -44,7 +44,7 @@ version. Its source is `project/site`, published from the `gh-pages` branch.
 
 TabBridge asks GitHub for a newer release when it starts and every 12 hours.
 **Update** shows the result. **Update now** downloads the installer, checks its
-SHA-256 against GitHub, ends any phone session and opens the installer.
+SHA-256 against the release's `SHA256SUMS.txt`, ends any phone session and opens the installer.
 Updates reuse the FFmpeg copy that is already installed.
 
 ## Input Only
@@ -67,9 +67,20 @@ Disconnecting USB also returns control.
 The phone pointer follows the mouse in proportion: TabBridge cancels Android's own
 acceleration. On return, the Windows pointer appears at the phone pointer's height.
 
+## Copy and paste
+
+While a phone is connected in any mode, text copied on one device can be pasted on
+the other. Turn it off with **Settings > Share copied text**.
+
+- Only text, up to 100,000 characters. Images and files are not shared.
+- Text copied before connecting is not shared.
+- Text that a password manager marks as private is not shared.
+- The text travels over the USB cable. TabBridge does not store it.
+- Android may show "Shell pasted from your clipboard" when you copy on the phone.
+
 ## Stream an extended monitor
 
-Connect one authorised, unlocked phone with viewer **0.18** installed.
+Connect one authorised, unlocked phone with viewer **0.19** installed.
 The **TabBridge USB** icon opens connection instructions. Start streaming
 from Windows. The top-right FPS badge counts Android MediaCodec render
 callbacks each second. The display compositor may show fewer frames.

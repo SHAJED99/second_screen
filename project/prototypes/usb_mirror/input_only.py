@@ -9,6 +9,7 @@ import ctypes as c
 from ctypes import wintypes as w
 import math
 import re
+import socket
 import struct
 import subprocess
 import threading
@@ -358,19 +359,18 @@ class Link:
         self.ready = threading.Condition()
         self.closed = threading.Event()
         # toybox dd regroups arbitrary USB chunks into one write per event.
-        self.process = subprocess.Popen(
-            [str(h264.ADB), "-s", h264.target, "shell", "-T",
-             "dd ibs=4096 obs=512 of=/dev/uhid"],
-            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            bufsize=0, creationflags=h264.hidden)
+        self.stream = h264.phone_stream("dd ibs=4096 obs=512 of=/dev/uhid")
         try:
-            self.process.stdin.write(create_event())
-            self.process.wait(1)
-        except subprocess.TimeoutExpired:
-            pass
+            self.stream.sendall(create_event())
+            self.stream.settimeout(1)
+            self.stream.recv(BLOCK)     # dd only speaks when it stops.
+        except TimeoutError:
+            self.stream.settimeout(None)
         except OSError:
-            self.process.wait(5)
-        if self.process.poll() is not None:
+            self.stream.close()
+            raise ConnectionError("USB phone disconnected") from None
+        else:
+            self.stream.close()
             if not h264.online():
                 raise ConnectionError("USB phone disconnected")
             raise RuntimeError("This phone does not allow a virtual mouse and keyboard over USB debugging.")
@@ -379,7 +379,8 @@ class Link:
         self.writer.start()
 
     def watch(self):
-        self.process.wait()
+        with contextlib.suppress(OSError):
+            self.stream.recv(BLOCK)
         self.closed.set()
 
     def send(self, item):
@@ -417,12 +418,12 @@ class Link:
                     return
                 now = perf_counter()
                 if isinstance(item, bytes):
-                    self.process.stdin.write(report(item))
+                    self.stream.sendall(report(item))
                     continue
                 if item[0] == "park":
                     x, y, owed = 0.0, 0.0, False
                     self.curve.send(now, -SLAM * item[1], -SLAM)
-                    self.process.stdin.write(report(pointer(buttons, -SLAM * item[1], -SLAM)))
+                    self.stream.sendall(report(pointer(buttons, -SLAM * item[1], -SLAM)))
                     due = now + SETTLE
                     continue
                 if item[0] == "split":
@@ -431,13 +432,13 @@ class Link:
                     item = (buttons, *item[1:], 0, 0)
                 buttons, dx, dy, wheel, pan = item
                 if not retry and not self.moving(item):
-                    self.process.stdin.write(report(pointer(buttons, 0, 0, wheel, pan)))
+                    self.stream.sendall(report(pointer(buttons, 0, 0, wheel, pan)))
                     continue
                 x, y = x + dx, y + dy
                 move = self.curve.counts(now, x, y)
                 owed = False
                 if any(move):
-                    self.process.stdin.write(report(pointer(buttons, *move)))
+                    self.stream.sendall(report(pointer(buttons, *move)))
                     done = self.curve.send(now, *move)
                     x, y = x - done[0], y - done[1]
                     due = now + TICK
@@ -457,11 +458,11 @@ class Link:
             self.ready.notify()
         self.writer.join(2)
         with contextlib.suppress(OSError):
-            self.process.stdin.close()
-        try:
-            self.process.wait(3)
-        except subprocess.TimeoutExpired:
-            self.process.kill()
+            # adb keeps dd open for two more seconds, so remove the device first.
+            self.stream.settimeout(1)
+            self.stream.sendall(event(1, b""))
+            self.stream.shutdown(socket.SHUT_RDWR)
+        self.stream.close()
 
 
 def pointer_curve():
@@ -629,7 +630,8 @@ def session(side):
 
 def wait_for_phone():
     """Resume with the same phone, even while it is locked."""
-    print("Waiting for the same USB phone.", flush=True)
+    if not h264.online():
+        print("Waiting for the same USB phone.", flush=True)
     while True:
         h264.stop_requested.wait(1)
         h264.check_cancel()

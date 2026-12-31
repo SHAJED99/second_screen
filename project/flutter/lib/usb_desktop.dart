@@ -227,6 +227,15 @@ class Desktop extends StatelessWidget {
                   value: s.safeArea,
                   onChanged: s.setSafeArea,
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Share copied text'),
+                  subtitle: const Text(
+                    'Copy on one device and paste on the other while connected.',
+                  ),
+                  value: s.clipboard,
+                  onChanged: s.setClipboard,
+                ),
                 const Divider(),
                 DropdownButtonFormField<String>(
                   key: ValueKey(s.scale),

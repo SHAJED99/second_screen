@@ -85,4 +85,4 @@ Taken from BRD §20 — do not let these creep in:
 - mirroring Windows in Seamless Control mode
 - any remote-control window as a prerequisite for input
 - duplicating Android system settings inside the Windows app
-- multiple devices, clipboard sync, file transfer, audio forwarding (BRD §21 — future)
+- multiple devices, file transfer, audio forwarding (BRD §21 — future)
